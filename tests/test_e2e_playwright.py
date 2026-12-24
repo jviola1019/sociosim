@@ -1,4 +1,4 @@
-"""Real end-to-end browser test: a headless Chromium drives the actual stdlib
+"""Real end-to-end browser test: a headless Chromium drives the actual
 server, runs a real simulation, and asserts the dashboard renders. This is a
 non-synthetic integration test of the whole stack (server + JS + render), not
 mocked. Skipped automatically where Playwright/Chromium isn't installed; CI

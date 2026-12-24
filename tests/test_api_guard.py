@@ -14,9 +14,8 @@ JSON = {"Content-Type": "application/json"}
 
 
 @pytest.fixture
-def request_(monkeypatch):
+def request_():
     """request_(method, path, headers, body) -> (status, headers, parsed body)"""
-    monkeypatch.setenv("SOCIOSIM_TEST_BACKEND", "fastapi")
     servers = []
 
     def send(method, path, headers=None, body=None, **server_options):
@@ -113,10 +112,9 @@ def test_unreadable_json_is_the_senders_problem(request_, body):
     ("/api/run", {"Content-Type": "text/plain"}, 415),
     ("/api/nowhere", JSON, 404),
 ])
-def test_the_answer_survives_an_upload_nobody_wanted(path, headers, status, monkeypatch):
+def test_the_answer_survives_an_upload_nobody_wanted(path, headers, status):
     # Closing while the upload is still arriving reaches the client as a dropped
     # connection, not as the answer. The pause makes the upload arrive late.
-    monkeypatch.setenv("SOCIOSIM_TEST_BACKEND", "fastapi")
     server = start_live_server()
     conn = http.client.HTTPConnection("127.0.0.1", server.port, timeout=10)
     try:

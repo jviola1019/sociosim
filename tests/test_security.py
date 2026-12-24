@@ -9,8 +9,8 @@ import urllib.request
 import pytest
 
 from socio_sim.api import run_request, security
+from socio_sim.api.server import build_state
 from socio_sim.security import validate_llm_url
-from socio_sim.web import app
 from socio_sim.web.store import RunStore
 from tests.live_server import start_live_server
 
@@ -285,29 +285,15 @@ def test_remote_mode_protects_creative_endpoint():
 
 
 def test_non_loopback_serve_requires_explicit_allowed_hosts(monkeypatch):
-    class DummyServer:
-        instances = []
-
-        def __init__(self, *args, **kwargs):
-            self.args = args
-            DummyServer.instances.append(self)
-
-        def serve_forever(self):
-            return None
-
-        def shutdown(self):
-            return None
-
-    monkeypatch.setattr(app, "ThreadingHTTPServer", DummyServer)
     monkeypatch.setenv("SOCIOSIM_ACCESS_TOKEN", "remote-token")
     monkeypatch.delenv("SOCIOSIM_ALLOWED_HOSTS", raising=False)
     with pytest.raises(RuntimeError, match="SOCIOSIM_ALLOWED_HOSTS"):
-        app.serve(host="0.0.0.0", port=9876, open_browser=False)
+        build_state("0.0.0.0")
 
     monkeypatch.setenv("SOCIOSIM_ALLOWED_HOSTS", "console.example,10.0.0.5")
-    app.serve(host="0.0.0.0", port=9876, open_browser=False)
-    assert DummyServer.instances[-1].allowed_hosts == {"console.example", "10.0.0.5"}
-    assert DummyServer.instances[-1].expose_token is False
+    state = build_state("0.0.0.0")
+    assert state.allowed_hosts == {"console.example", "10.0.0.5"}
+    assert state.expose_token is False
 
 
 def test_wrong_content_type_415():
@@ -381,38 +367,16 @@ def test_build_config_rejects_ssrf_llm_url():
                            "llm_base_url": "http://169.254.169.254"})
 
 
-def test_f01_expose_token_hidden_when_access_token_env_set(monkeypatch, tmp_path):
+def test_f01_expose_token_hidden_when_access_token_env_set(monkeypatch):
     """F-01: expose_token must be False when SOCIOSIM_ACCESS_TOKEN is in env.
 
     If an operator sets their own token (e.g. because the loopback console is
     reverse-tunnelled), /api/meta must not hand it back to any page that asks.
     """
-    from socio_sim.web.app import serve
-    import socio_sim.web.app as _app
-
     monkeypatch.setenv("SOCIOSIM_ACCESS_TOKEN", "my-secret-token")
-    # Patch serve to capture the server object without actually binding
-    captured = {}
-
-    class _FakeServer:
-        def serve_forever(self): pass
-        def shutdown(self): pass
-
-    def _fake_make_server(addr, handler):
-        srv = _FakeServer()
-        srv.address = addr
-        captured['server'] = srv
-        return srv
-
-    monkeypatch.setattr(_app, "ThreadingHTTPServer", _fake_make_server)
-    # serve() opens a browser timer and blocks; call it in a thread and stop it
-    import threading as _t
-    t = _t.Thread(target=serve, kwargs={"open_browser": False}, daemon=True)
-    t.start()
-    t.join(timeout=2)
-    srv = captured.get('server')
-    assert srv is not None
-    assert srv.expose_token is False, (
+    state = build_state("127.0.0.1")
+    assert state.access_token == "my-secret-token"
+    assert state.expose_token is False, (
         "expose_token must be False when SOCIOSIM_ACCESS_TOKEN env var is set")
 
 
@@ -529,11 +493,10 @@ def test_f04_remote_bind_error_names_cleartext_token_risk(monkeypatch):
     """F-04: the guidance for non-loopback binds must say the token travels
     as cleartext HTTP and recommend a TLS-terminating proxy -- 'network
     authentication' language without that is misleading."""
-    import socio_sim.web.app as _app
     monkeypatch.delenv("SOCIOSIM_ACCESS_TOKEN", raising=False)
     monkeypatch.delenv("SOCIOSIM_ALLOWED_HOSTS", raising=False)
     with pytest.raises(RuntimeError, match="cleartext"):
-        _app.serve(host="0.0.0.0", port=0, open_browser=False)
+        build_state("0.0.0.0")
 
 
 def test_h02_evidence_gate_fails_closed_on_missing_sha_or_file(tmp_path, capsys):
