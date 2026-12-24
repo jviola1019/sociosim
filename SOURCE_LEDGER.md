@@ -28,15 +28,24 @@ operational-use claims.
   legitimate (it describes the *kind* of source — "no external empirical
   source" — common to all of them; the per-default identity is in the
   assumption entry, not the evidence record).
+- The click rate of scenario files comes from a published table: views and clicks
+  of 15 US Facebook campaigns, January to September 2015 (Gordon, Zettelmeyer,
+  Bhargava and Chapsky, Marketing Science 38(2), 2019, Table 1, read from the
+  authors' version of 2018-04-12). Record: `ev.external_aggregate.gordon_2019`;
+  counts: `socio_sim/scenario/click_rates.py`. The medians are 0.76% (all 15),
+  1.05% (7 online shops) and 0.23% (5 retailers). Using them for any other
+  business, platform or year is an assumption (`assumption.scenario.click_rate`).
 - Scenario files rest on these assumptions **without a measured source**:
-  - $8.00 per thousand ad views (`assumption.scenario.market_cpm_usd`). It needs
-    a cited source before the interface shows it as a default. Dollars only;
-    other currencies must state their own price.
+  - $8.00 per thousand ad views (`assumption.scenario.market_cpm_usd`), kept by
+    the owner's decision of 2026-12-24 and named as an assumption in every result
+    that uses it. No price that anyone can check was found. Marketing firms'
+    averages ran from $1.25 (Metricool, 2023, worldwide) to $18.20 (Birch, October
+    2026, US, quoted by Shopify); they do not share their data. The Markup's 2020
+    figures ($23 to $26) are checkable but cover two presidential campaigns.
+    Dollars only; other currencies must state their own price.
   - How much the price varies between views (`assumption.ads.market_price_spread`).
   - How soon a sale follows a click (`assumption.ads.sale_delay_p`).
-  - A 1.2% click rate for products without a category
-    (`assumption.scenario.click_rate`); the 5% purchase rate is
-    `Campaign.base_cvr`.
+  - The 5% purchase rate, `Campaign.base_cvr`.
   - What "low" and "high" harmful content and "slowly" and "quickly" changing
     connections mean, and the starting network (6 entries).
 - `socio_sim/evidence.py::missing_numeric_default_provenance()` mechanically

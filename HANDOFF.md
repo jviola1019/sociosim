@@ -1,5 +1,23 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-24 OWNER DECISIONS (branch feat/studio-02b-decisions, from main @ 4f651d9)
+
+- **Done:** all eleven questions left open by plan 2 are decided and carried out;
+  decisions, source and tasks are in
+  `docs/superpowers/plans/2026-12-24-studio-02b-owner-decisions.md`. PRs #12 and
+  #13 are merged. `main` requires the checks `test`, `controls` and `windows`.
+- **Where things are:** click rates and their table in
+  `socio_sim/scenario/click_rates.py`; `assumed_numbers` in `results.py`;
+  `expected_load` in `run_size.py`; `new_run_folder` in `run.py`.
+- **For plan 3:** show `results["assumed"]` beside the results and `expected_load`
+  beside "Simulated people". The default size (1,000 people, 4 weeks) takes about
+  3 minutes on the timed computer, so run sizes need choosing with the owner.
+- **Next:** plan 3, the interface, starting with mockups for the owner.
+- **Open:** the 5% purchase rate has no source and moves ad sales as much as the
+  click rate does. It is listed as an assumption with every result.
+- **Unchanged:** the engine, the web page, the other commands, saved runs and the
+  three locked stream hashes.
+
 ## Context-Reset Packet — 2026-12-24 STUDIO PLAN 2 (engine and scenarios, branch feat/studio-02-engine)
 
 - **Done:** all nine tasks of
@@ -12,15 +30,8 @@
 - **For plan 3:** build the form from `iter_controls()`, compile with
   `compile_scenario`, show `real_size_results`. A new control needs a case in
   `tests/test_controls_live.py` in the same commit.
-- **PR #13.** It builds on the maintenance branch (PR #12); merge that one first.
-- **Next:** plan 3, the interface. It starts with mockups for the owner and with
-  timed run sizes, before any interface code.
-- **Open, needs the owner:** a cited source for the $8.00 market price per
-  thousand views, before plan 3 shows it as a default; the 1.2% default click
-  rate, which has no source and is 3 to 40 times the sourced category rates; a `LICENSE` file; whether
-  "How alike are connected people?" is worth keeping (weak effect, see
-  `KNOWN_LIMITATIONS.md`); adding the `controls` and `windows` CI jobs to the
-  required checks.
+- **Merged** as PR #13 on 2026-12-24. The open questions it left are answered in
+  the packet above.
 - **Unchanged:** results of the web page, the other commands and saved runs, and
   the three locked stream hashes.
 

@@ -4,6 +4,27 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Changed (2026-12-24 owner's decisions on scenario files)
+- Without an entered click rate, a scenario uses 0.76%, the middle rate of 15 US
+  Facebook campaigns from 2015. Before, it was 1.2% without a source, so results
+  with the default rate are lower now.
+- Product categories are online shop (1.05%), retail (0.23%) and other (0.76%),
+  from the same study. The old names, with rates from Chinese display ads in
+  2013, are refused. The web page keeps them.
+- Every result lists the numbers the tool assumed, on screen and in
+  `results.json` under `assumed`.
+- A file must name its currency. It used to be read as US dollars.
+- Typical connections must be an even number. An odd one used to be rounded.
+- "How alike are connected people?" (`audience.similarity`) is gone: it changed
+  almost nothing.
+- Every scenario run gets its own folder in `out/`. It used to replace the last
+  run's results in `out/run`.
+- A run expected to take two minutes or more says how long, and how much memory.
+
+### Added (2026-12-24 owner's decisions)
+- `LICENSE` (MIT). The wheel check fails without it.
+- Merges into `main` now need the `controls` and `windows` checks as well as `test`.
+
 ### Added (2026-12-24 studio plan 2: scenarios at real size)
 - `python run.py --scenario FILE` runs a business described in a file: products,
   prices, audience, ad campaigns and rivals. Results are for the whole business,

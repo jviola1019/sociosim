@@ -29,8 +29,10 @@ This file tracks the evidence-first operating limits after the v4 remediation.
 
 ## Scenario Files
 
-- Results follow from the entered numbers and unmeasured defaults (click rate,
-  purchase rate, market price, price spread). They are not forecasts.
+- Results follow from the entered numbers and from defaults for the rest. They
+  are not forecasts. The purchase rate, market price and price spread have no
+  measured source. The click rate comes from 15 large US Facebook campaigns of
+  2015, whose own rates ran from 0.04% to 9.09%.
 - Only the first 4 weeks of a longer campaign are simulated. The rest is assumed
   to go the same way, so ad fatigue beyond week 4 is not shown.
 - The audience is a sample. A budget that buys less than one view for the
@@ -39,8 +41,12 @@ This file tracks the evidence-first operating limits after the v4 remediation.
   whole audience.
 - "Wrong removals reversed on appeal" changes little unless many posts are
   removed wrongly. At the default settings, 400 people file about 5 appeals.
-- "How alike are connected people?" has a weak effect. From 0% to 80%, harmful
-  views rose by about half a percentage point, in 19 of 24 paired runs.
+- The run report counts normal sales only among people a campaign is aimed at.
+  With the default ages, that leaves out under-18s, about 8% of people. The
+  printed normal sales are the number entered, for the whole business.
+- Expected time and memory come from runs timed on one computer. The largest run
+  timed was 10,000 people for 1 week (3.3 minutes, 1.2 GB); 10,000 people for 4
+  weeks is worked out from it, not timed.
 
 ## Assets
 

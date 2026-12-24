@@ -3,6 +3,43 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-24: owner's decisions after studio plan 2
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| OD-1 | P2 | The package said MIT, but there was no licence file | `LICENSE`; the wheel check fails without it | **DONE** (`d125391`) |
+| OD-2 | P1 | The 1.2% default click rate had no source, and categories used Chinese display ads from 2013 | Median rates of 15 US Facebook campaigns from 2015 | **DONE** (`a404ee3`) |
+| OD-3 | P1 | Results did not say which numbers the tool had assumed | Listed with every result | **DONE** (`33ab89d`) |
+| OD-4 | P2 | A missing currency was read as US dollars, odd connections were rounded, and one control did almost nothing | Refused, refused, removed | **DONE** (`70ddc90`) |
+| OD-5 | P2 | A second scenario run replaced the first one's results | A folder for every run | **DONE** (`ee2a003`) |
+| OD-6 | P3 | Nothing warned of a long run | Expected time and memory before it starts | **DONE** (`ee2a003`) |
+| OD-7 | P3 | Two checks on normal sales repeated the entered number | They count what the simulation sells | **DONE** (`17b0ad3`) |
+| OD-8 | P2 | `controls` and `windows` could fail without blocking a merge | Required on `main`; read back: `test`, `controls`, `windows`, up to date before merging | **DONE** (GitHub setting) |
+
+OD-6, runs of the example at other sizes on one computer (16 threads, 15 GB).
+"Twice" means the run was repeated to check it, as the command does up to 2,000
+people. Tests ran beside some of them, so times are on the high side:
+
+| People | Weeks | Twice | Seconds | Peak memory |
+|---:|---:|---|---:|---:|
+| 100 | 1 | no | 2.5 | 133 MB |
+| 300 | 1 | no | 7.4 | 153 MB |
+| 1,000 | 1 | no | 25.3 | 241 MB |
+| 300 | 4 | no | 22.5 | 254 MB |
+| 3,000 | 1 | no | 57.2 | 457 MB |
+| 1,000 | 4 | no | 86.9 | 615 MB |
+| 10,000 | 1 | no | 199.6 | 1,204 MB |
+| 1,000 | 1 | yes | 43.1 | 305 MB |
+| 1,000 | 4 | yes | 193.2 | 879 MB |
+
+OD-7, found on the way: the simulation counts normal sales only among people the
+campaign is aimed at. Over 16 seeds it sold 111.9 against 110.2 expected with the
+default ages, and 120.8 against 120.0 with all ages. Behaviour kept, written down
+in `KNOWN_LIMITATIONS.md`.
+
+New checks were tried against broken code: with normal sales switched off, all
+three normal-sales checks failed.
+
 ## Session 2026-12-24: studio plan 2, engine and scenarios
 
 | ID | Sev | Issue | Fix | Status |
