@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SocioSim Studio mockup</title>
+<meta name="claude:search" content="Clickable mockup of a planning app for advertising. A person describes a product, an audience, a budget and their costs in five steps, runs a simulation, then reads a verdict, a feed, marketing results and linked financial statements. White and ink-blue interface with a crowd of 300 dots, one per simulated person. Also a prototype, app design, UI concept, marketing simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to the page</a>
+<header class="top" id="top"></header>
+<aside class="notice" id="notice" aria-label="About this mockup"><p>This is a clickable mockup. Results come from one real run of the trail shoe example. Parts marked <span class="tag">Sample</span> are not built yet.
+  <button class="link" type="button" id="hide-notice">Hide</button></p></aside>
+<nav id="subnav"></nav>
+<main id="main" tabindex="-1"></main>
+<dialog class="drawer" id="prefs" aria-labelledby="prefs-title"></dialog>
+<div id="explain" popover></div>
+<div id="menu" popover></div>
+<div id="tip" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+<script src="setup.js"></script>
+<script src="results.js"></script>
+<script>{ start(); }</script>
+</body>
+</html>
