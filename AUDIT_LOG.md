@@ -20,7 +20,27 @@ fb52c53  tests: 55/55 jobs, 494 passed, 0 failed, 1 skipped   lint 0   5 scans 0
 f1232f8  tests: 57/57 jobs, 528 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (new server)
 f1232f8  tests: 57/57 jobs, 528 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (old server)
 37dc66e  tests: 58/58 jobs, 531 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (old server deleted)
+0dfcc9e  tests: 58/58 jobs, 539 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (newest package versions, as CI installs; coverage 93%, gate 85%)
 ```
+
+Tried by hand on Windows 11 with Chromium at `37dc66e`, in an empty folder:
+
+```text
+second console: 1 ... Port 8791 is already in use, perhaps by another SocioSim window. Close it, or choose another port: --port 8792
+quick run finished in 36 s; cards: 8 | seed 42, 106771 events, packs eu_dsa,ftc
+report: 7811 bytes, "# SocioSim Run Report"
+history: Hands-on try | count 1; reopened from history: ok
+browser errors: []
+Ctrl+C: "Stopped.", exit 0 after 1.4 s
+```
+
+Refused-upload tests repeated 42 times under load: old server 4 failed, new server 0.
+The busy-port test also passes on Windows; CI runs it on Linux only.
+
+One independent review of the whole branch: no critical findings. It asked for a
+real Ctrl+C test (added: a separate process, a running simulation, a real
+interrupt; it fails when the handler or the background thread setting is broken)
+and for the output above to be recorded here.
 
 ## Session 2026-07-14/15: statistical-validity sweep + genuine aggregate match + release hardening
 
