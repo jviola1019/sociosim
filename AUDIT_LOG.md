@@ -3,6 +3,33 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-24: deferred maintenance (from main @ 090337c)
+
+`main` is green after the plan 1 merge: run 51533830426, success on the exact
+merge commit.
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| DM-1 | P3 | A public `--bind` without its settings ended in a traceback | The reason is printed; exit code 1 | **DONE** |
+| DM-2 | P3 | `--bind ::1` was listed as a local address but could not start | IPv6 socket; brackets in the printed address | **DONE** |
+| DM-3 | P3 | The security layer passed websocket requests through unchecked. No route or installed package handles them, so nothing was reachable | Refused before any route | **DONE** |
+| DM-4 | P2 | Windows-only behaviour (ports, Ctrl+C, file names, uploads, locks) was never tested in CI | `windows` job in `ci.yml` | **DONE** |
+| DM-5 | P3 | GitHub actions targeted the retired Node 20 | checkout 7.0.1, setup-python 7.1.0, upload-artifact 7.0.2, pinned by commit | **DONE** |
+| DM-6 | P2 | setuptools stops accepting `license = {text = ...}` after 2027-02-18, which would break every build | `license = "MIT"`, setuptools 77 or later | **DONE** |
+| DM-7 | P2 | The licence inventory left 46 of 69 packages blank | Reads `License-Expression` and classifiers too, and names packages that state none | **DONE** |
+| DM-8 | P3 | Three appeal rates sat in the code with no recorded assumption | Named and recorded; outputs unchanged | **DONE** |
+| DM-9 | P3 | An example command used `qwen2.5:3b`, whose licence is research-only | `qwen2.5:1.5b` (Apache-2.0) | **DONE** |
+
+New tests were checked by breaking a copy of the code on purpose: two ways of
+skewing the ad and ad-free groups, a different prior in `prob_diff_positive`,
+and a reviewer that ignores its accuracy setting. Each break made its test fail.
+
+Accepted, no change: Uvicorn's own answer to an unreadable request is a plain
+400 without our security headers; it carries no content from the application.
+
+Open, needs the owner: the package says MIT, but the repository has no
+`LICENSE` file.
+
 ## Session 2026-12-23: studio plan 1, server foundation
 
 | ID | Sev | Where | Finding | Fix | Evidence | Status |
@@ -102,13 +129,13 @@ Two "errors" from the prior report closed, plus a whole-repo statistical audit
 | Q-TRAV | P1 | web/app.py:355-356 | Static-file path traversal (no containment) | resolve()+is_relative_to() | traversal returns 404 | **DONE** (P5a) |
 | Q-CLAUDE | P2 | content/claude_adapter.py:54-91 | Prompt hardcodes TOPICS[0]/casual; cache key ignores topic/tick | Key by model/full prompt/topic/stance/tick; build prompt from generated item | cache-key uniqueness | **DONE** |
 | Q-KINDS | P2 | logs/events.py:16-33 | policy_gap/follow/unfollow declared, never emitted; graph static (no churn) | Removed dead kinds + corrected spec (churn deferred) | dead-kinds-removed | **DONE** (P5b) |
-| Q-REVIEW | P2 | moderation/workflow.py:106-157 | Reviewer ground-truth heuristic + uncited appeal magic | Document/expose params | reviewer convergence | OPEN |
+| Q-REVIEW | P2 | moderation/workflow.py:106-157 | Reviewer ground-truth heuristic + uncited appeal magic | Document/expose params | reviewer convergence | **DONE** (2026-12-24): accuracy, delay and appeal-grant rate are settings; the three appeal rates left in the code are named and recorded as assumptions; `test_reviewers_are_right_as_often_as_the_setting_says`, `test_appeal_and_reversal_rates_match_the_recorded_assumptions` |
 | S1 | P2 | web/static/app.js:79-84 | Presets are additive, not reset -> stale values persist across preset switches | Reset to defaults then apply overrides | preset-applies-clean-state | **DONE** (P6) |
 | S2 | P2 | web/app.py:100-101 | SBM block_sizes hardcoded [500,500], ignores n_agents | Derive blocks from n_agents | sbm-respects-n | **DONE** (P5b) |
 | S3 | P1* | engine.py:50-62 (UI) | No campaign-level marketing controls in UI (budget/bid/targeting/variants) | Add campaign editor feeding campaigns | campaign-editor roundtrip | **DONE (row was stale; verified 2026-07-11)** — the campaign editor shipped in P6/S9: web `#addCampaign` rows → `_normalize_campaign_specs` (bid/budget/segment/market/economics, per-field provenance, reserve-price validation) → `_campaigns_fn` → engine campaigns; exercised end-to-end by test_e2e_playwright + test_campaigns |
 | S4 | P2 | UI | No n_replicates control (blocked on Q-MC) | Expose in Research mode | live-research-http | **DONE** (P6) |
 | S5 | P3 | index.html:56; config.py:160 | tick_hours UI allows non-divisors of 24 -> validation error | Constrain to divisor select | n/a | **DONE** (P6) |
-| S6 | P3 | engine.py:96; web | Classifier global-only; political base rate not exposed; homophily attr hardcoded | Optional per-category; expose political rate | n/a | OPEN |
+| S6 | P3 | engine.py:96; web | Classifier global-only; political base rate not exposed; homophily attr hardcoded | Optional per-category; expose political rate | n/a | **CLOSED** (2026-12-24): the approved control catalogue keeps one classifier setting for all categories and one definition of similar people (political side); harmful-post shares become controls in studio plan 2 (`harmful_shares`) |
 | Q-CSS | P3 | web/static/style.css:1-4 | Header advertises aurora-mesh/tilt/spotlight/magnetic not implemented | Corrected comment to match implementation | n/a | **DONE** (P6) |
 | Q-DOC | P3 | usage.md:9,99; ethics.md:28 | "110+ tests" (108); content_mode drift; "MC built in" overclaim | Correct docs | n/a | **DONE** |
 
@@ -234,11 +261,9 @@ re-randomization across MC replicates. Findings, all fixed test-first:
 Of the audit's 13 named test gaps, the four highest-value are now covered:
 engine-level holdout-leakage over a full simulation, attribution-window
 boundary exactness (W in, W+1 out), the never-serving/empty-arm output
-contract, and the negative-lift screen direction. Remaining gaps (e.g. a
-statistical arm-composition-neutrality stress test under cap/budget
-pressure, prob_diff_positive reference values) are recorded as open
-test-debt, not defects — the underlying properties were verified correct
-by inspection.
+contract, and the negative-lift screen direction. The two gaps named here as
+open test debt were closed on 2026-12-24: who is compared under tight caps and
+budgets, and reference values for prob_diff_positive.
 
 **Backend rename (deferred since R6/R9) — DONE.** `calibration_implausibility`
 → `aggregate_fit_implausibility`; `posterior_calibrated_mc` →

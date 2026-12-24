@@ -1,5 +1,20 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-24 DEFERRED MAINTENANCE (from main @ 090337c, branch chore/deferred-maintenance)
+
+- **State:** studio plan 1 is merged (PR #11) and `main` is green. This branch
+  clears the leftovers; findings DM-1 to DM-9 are in `AUDIT_LOG.md`.
+- **Next:** studio plan 2 on `feat/studio-02-engine`:
+  `docs/superpowers/plans/2026-12-23-studio-02-engine-and-scenarios.md`. Plan 3
+  begins with mockups for the owner, before any interface code.
+- **Open, needs the owner:** a `LICENSE` file (the package says MIT, the
+  repository has none). A cited source for the $8.00 market ad price is due
+  before plan 3.
+- **Known advisory:** Pillow 13.0.0 (CVE-2026-137940) has no fixed release. Only
+  the optional `asset` extra installs it, and the project does not use the
+  affected function.
+- **Unchanged:** the engine's outputs and the three locked stream hashes.
+
 ## Context-Reset Packet — 2026-12-23 STUDIO PLAN 1 (server foundation, from main @ da45646, branch feat/studio-01-foundation)
 
 - **Objective:** the owner approved the SocioSim Studio redesign on 2026-12-23
@@ -19,14 +34,6 @@
   host; fixed, earlier versions are affected. (2) CI on main has been red since
   newer axe-core and Chromium versions arrived; fixed here. (3) The
   installed-wheel check tested the checkout; fixed.
-- **Not done / next:** the owner merges plan 1. Plan 2 (fair ad pricing, even
-  spending, summed sales, the scenario file) is approved and starts from the
-  merged main on `feat/studio-02-engine`. Plan 3 begins with mockups for the
-  owner, before any interface code.
-- **Open risks:** the owner's local `.venv` holds outdated development packages
-  with known advisories (`pip-audit` lists them); a fresh install has none.
-  `run.py` names `qwen2.5:3b` as an example model; its licence may be
-  research-only and has not been checked.
 - **Unchanged:** the engine, its outputs and the three locked stream hashes.
 
 ## Context-Reset Packet — 2026-07-17 SPRINT 13 (fail-closed evidence + protocol integrity, audit of main @ e7ca1f9, branch feat/sprint12-markets-ux)

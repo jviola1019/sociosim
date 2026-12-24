@@ -10,8 +10,8 @@ on it.
 
 | Plan | Delivers | Spec phase | Status |
 |---|---|---|---|
-| [1 Foundation](2026-12-23-studio-01-foundation.md) | Existing fixes committed; FastAPI server with today's behaviour | 0, 1 | Built, waiting for the owner's merge |
-| [2 Engine and scenarios](2026-12-23-studio-02-engine-and-scenarios.md) | Fair ad pricing, even spending, summed sales, a scenario file you can run, the "no dead controls" test | 2 | Approved, starts after 1 is merged |
+| [1 Foundation](2026-12-23-studio-01-foundation.md) | Existing fixes committed; FastAPI server with today's behaviour | 0, 1 | Merged 2026-12-24 (PR #11) |
+| [2 Engine and scenarios](2026-12-23-studio-02-engine-and-scenarios.md) | Fair ad pricing, even spending, summed sales, a scenario file you can run, the "no dead controls" test | 2 | In progress on `feat/studio-02-engine` |
 | 3 Interface | React guided setup, five result tabs, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | After 2 |
 | 4 Pictures and feed | Product pictures, lettering check, representative feed, ad cards, post text | 4 | After 3 |
 | 5 Audience growth | Monthly model, behaviour and recovery tests, pre-registered history test | 5 | After 3 |

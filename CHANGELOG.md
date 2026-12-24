@@ -4,6 +4,20 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Fixed (2026-12-24 deferred maintenance)
+- `--bind` to a public address without its token or host list prints the reason
+  instead of a traceback. The exit code is 1.
+- `--bind ::1` works.
+- The licence inventory names a licence for packages that use the newer metadata
+  field. It left 46 of 69 blank.
+- The package states its licence in the current format; the old one stops
+  working in builds after 2027-02-18. Building now needs setuptools 77 or later.
+- The example command names a model with an open licence (`qwen2.5:1.5b`).
+
+### Changed (2026-12-24 deferred maintenance)
+- CI also tests on Windows, and its actions run on Node 24.
+- The security layer refuses websocket requests. Nothing used them.
+
 ### Changed (2026-12-23 studio plan 1: new server foundation)
 - **BREAKING**: `socio_sim.web.app` is gone. `python run.py --web` now runs a
   FastAPI application on Uvicorn, started by `socio_sim.api.server.serve`. The
