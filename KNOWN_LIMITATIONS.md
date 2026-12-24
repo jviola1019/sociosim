@@ -27,6 +27,19 @@ This file tracks the evidence-first operating limits after the v4 remediation.
 - ROAS, CAC, LTV, conversion value, and frequency assumptions are scenario
   inputs, not measured business returns.
 
+## Scenario Files
+
+- Results follow from the entered numbers and unmeasured defaults (click rate,
+  purchase rate, market price, price spread). They are not forecasts.
+- Only the first 4 weeks of a longer campaign are simulated. The rest is assumed
+  to go the same way, so ad fatigue beyond week 4 is not shown.
+- The audience is a sample. A budget that buys less than one view for the
+  sampled people shows no views, and the result says so.
+- Rivals pay the market price of your longest campaign and advertise to your
+  whole audience.
+- "How alike are connected people?" has a weak effect. From 0% to 80%, harmful
+  views rose by about half a percentage point, in 19 of 24 paired runs.
+
 ## Assets
 
 - v4 assets are deterministic project-owned synthetic decorative PNGs with

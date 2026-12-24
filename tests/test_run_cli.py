@@ -7,9 +7,13 @@ C-02: the CLI must apply the same targets_metadata_complete gate the web
 A-04: the implausibility cutoff must carry its provenance label.
 """
 
+import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import run as run_cli
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _fake_analysis(**over):
@@ -51,3 +55,10 @@ def test_a04_implausibility_cutoff_carries_provenance_label(capsys):
     run_cli._print_diagnostics(_fake_analysis(), n_replicates=1)
     out = capsys.readouterr().out
     assert "3-sigma" in out, "cutoff 3.0 must cite its convention, not read as measured"
+
+
+def test_every_option_is_in_the_usage_page():
+    source = (ROOT / "run.py").read_text(encoding="utf-8")
+    usage = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
+    options = re.findall(r'add_argument\("(--[a-z-]+)"', source)
+    assert options and [o for o in options if f"`{o}`" not in usage] == []

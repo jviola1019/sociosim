@@ -163,3 +163,10 @@ def test_windows_behaviour_is_tested_on_windows():
     for name in ("server_start", "live_server", "api_guard", "security", "store", "ops",
                  "llm_cache", "determinism_regression"):
         assert f"tests/test_{name}.py" in runs, name
+
+
+def test_the_controls_test_runs_in_its_own_job():
+    """The coverage step leaves it out, so another job has to run it."""
+    jobs = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))["jobs"]
+    assert any("pytest" in _step_runs(step) and "tests/test_controls_live.py" in _step_runs(step)
+               for step in jobs["controls"]["steps"])
