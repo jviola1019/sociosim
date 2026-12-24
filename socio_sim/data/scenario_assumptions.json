@@ -419,17 +419,21 @@
       "value": 800,
       "units": "US cents per 1,000 views",
       "scope": "Scenario defaults a user can change",
-      "rationale": "A round starting figure without a cited source; one must be found before the interface shows it as a default. Used for dollar scenarios only."
+      "rationale": "A round starting figure, not a measured price; kept by the owner's decision of 2026-12-24 because no source anyone can check was found. Marketing firms report averages from about $1 (Metricool 2023, worldwide) to $18 (Birch, October 2026, US, quoted by Shopify) without sharing their data. Results name it as an assumption whenever it is used. Dollar scenarios only."
     },
     {
       "id": "assumption.scenario.click_rate",
       "evidence_id": "ev.scenario_assumption.default_parameters",
-      "label": "Click rate without a product category",
-      "path": "socio_sim.scenario.definition.DEFAULT_CLICK_RATE",
-      "value": 0.012,
+      "label": "Click rate when none is entered",
+      "path": "socio_sim.scenario.click_rates.typical_click_rate",
+      "value": {
+        "other": 0.0076,
+        "online_shop": 0.0105,
+        "retail": 0.0023
+      },
       "units": "clicks per view",
       "scope": "Scenario defaults a user can change",
-      "rationale": "The same demo figure as the web campaign editor (assumption.web.campaign_editor_defaults). Not a measured click rate."
+      "rationale": "Median click rate of 15 US Facebook campaigns from 2015 (Gordon et al. 2019, Table 1; ev.external_aggregate.gordon_2019): all 15, the 7 online shops, the 5 retailers. Rivals use the median of all 15. Using it for another business, platform or year is an assumption."
     },
     {
       "id": "assumption.scenario.connections",

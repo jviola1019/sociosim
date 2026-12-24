@@ -6,11 +6,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from socio_sim.ads.campaigns import Campaign, campaigns_from_specs
-from socio_sim.ads.markets import vertical_base_ctr
 from socio_sim.config import (CATEGORIES, HARMFUL_CATEGORIES, RunConfig,
                               _default_base_rates)
 from socio_sim.content.generate import TOPICS
-from socio_sim.scenario.definition import (DEFAULT_CLICK_RATE, MARKET_CPM_USD_MINOR,
+from socio_sim.scenario.click_rates import typical_click_rate
+from socio_sim.scenario.definition import (MARKET_CPM_USD_MINOR,
                                            AdCampaign, Audience, Scenario)
 from socio_sim.scenario.money import to_major
 
@@ -81,11 +81,10 @@ def compile_scenario(s: Scenario) -> CompiledRun:
     specs = []
     for i, c in enumerate(s.campaigns):
         product = s.products[c.product]
-        category_rate = vertical_base_ctr(product.category) if product.category else DEFAULT_CLICK_RATE
         specs.append(spec(
             f"c{i}", product.name, total_budget_minor(c), c.weeks, market_cpm_minor(c),
             c.max_cpm_minor, _targeting(a, c.only_ages, c.only_interests),
-            base_ctr=category_rate if c.click_rate is None else c.click_rate,
+            base_ctr=typical_click_rate(product.category) if c.click_rate is None else c.click_rate,
             base_cvr=c.purchase_rate, conversion_value=major(product.price_minor),
             baseline_daily_rate=product.weekly_sales / 7 / a.people))
     for i, r in enumerate(s.rivals):
@@ -94,7 +93,7 @@ def compile_scenario(s: Scenario) -> CompiledRun:
         specs.append(spec(
             f"r{i}", r.name, r.budget_minor, longest.weeks, market_cpm_minor(longest),
             r.max_cpm_minor, _targeting(a, [], []),
-            base_ctr=DEFAULT_CLICK_RATE, baseline_daily_rate=0.0, holdout_fraction=0.0))
+            base_ctr=typical_click_rate("other"), baseline_daily_rate=0.0, holdout_fraction=0.0))
 
     half = round(a.connections / 2)
     graph_kind, graph_params = (

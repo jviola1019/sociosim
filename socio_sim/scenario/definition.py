@@ -15,16 +15,15 @@ from pydantic import (AfterValidator, BaseModel, ConfigDict, Field, ValidationEr
                       model_validator)
 
 from socio_sim.ads.campaigns import Campaign
-from socio_sim.ads.markets import ADVERTISER_VERTICALS
 from socio_sim.agents.personas import AGE_GROUPS
 from socio_sim.config import (DEFAULT_CLASSIFIER_PRECISION, DEFAULT_CLASSIFIER_RECALL,
                               HARMFUL_CATEGORIES, RunConfig, _default_base_rates)
 from socio_sim.content.generate import TOPICS
+from socio_sim.scenario.click_rates import PRODUCT_CATEGORIES
 from socio_sim.scenario.money import CURRENCIES
 
-#: Scenario assumptions, recorded in scenario_assumptions.json.
+#: A scenario assumption, recorded in scenario_assumptions.json.
 MARKET_CPM_USD_MINOR = 800
-DEFAULT_CLICK_RATE = 0.012
 
 
 @dataclass(frozen=True)
@@ -62,8 +61,7 @@ class _Part(BaseModel):
 
 class Product(_Part):
     name: Annotated[Text, Control("Name", 1)]
-    category: Annotated[Literal[tuple(ADVERTISER_VERTICALS)] | None,
-                        Control("Product category", 1)] = None
+    category: Annotated[Literal[PRODUCT_CATEGORIES], Control("Product category", 1)] = "other"
     price_minor: Annotated[Price, Control("Price", 1, unit="money")]
     weekly_sales: Annotated[int, Field(ge=0), Control(
         "Normal weekly sales", 1, unit="sales a week, without ads")] = 0
@@ -143,7 +141,7 @@ class AdCampaign(_Part):
     # None: the going price, whatever it is.
     max_cpm_minor: Annotated[Price | None, Control(
         "Highest price you'd pay per thousand views", 3, advanced=True, unit="money")] = None
-    # None: the product category's sourced rate, or DEFAULT_CLICK_RATE without one.
+    # None: the typical rate of the product's category.
     click_rate: Annotated[Share | None, Control(
         "Click rate", 3, advanced=True, unit="%")] = None
     purchase_rate: Annotated[Share, Control(

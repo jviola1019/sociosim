@@ -114,7 +114,7 @@ CASES = [
     ads("ads.kept_ad_free", 0.05, 0.5, "ad views", "down"),
     ads("ads.daily_limit", 1, 12, "ad views", "up"),
     # Products and campaigns
-    ads("products[].category", "apparel_footwear", "software", "ad clicks", "changes"),
+    ads("products[].category", "retail", "online_shop", "ad clicks", "up"),
     ads("products[].price_minor", 5_000, 20_000, "return on spend", "up"),
     ads("products[].weekly_sales", 0, 40, "normal sales", "up"),
     ads("campaigns[].product", 0, 1, "return on spend", "up", given={"products": [
