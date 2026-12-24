@@ -110,6 +110,21 @@ def test_static_symlink_escape_is_contained(tmp_path):
         link.unlink()
 
 
+@pytest.mark.parametrize("suffix", [
+    "//host.invalid/share/x", "\\\\host.invalid\\share\\x", "C:/Windows/win.ini", "../app.py",
+    "assets/../../store.py", "app.js:stream", "app.js\x00", "",
+])
+def test_static_path_never_looks_outside_the_folder(suffix, monkeypatch):
+    """On Windows, looking at //host/share already signs in to that host with the
+    user's credentials, and any web page can request /static///host/share/x."""
+    from pathlib import Path
+    from socio_sim.api.static_files import STATIC_DIR, safe_static_path
+    looked_at = []
+    monkeypatch.setattr(Path, "resolve", lambda self, strict=False: looked_at.append(self) or self)
+    assert safe_static_path(suffix) is None
+    assert set(looked_at) <= {STATIC_DIR}
+
+
 def test_unknown_run_export_is_rejected():
     srv = start_live_server()
     base = srv.base
