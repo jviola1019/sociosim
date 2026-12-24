@@ -30,8 +30,12 @@ class Guard:
         self.state = state
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http":
+        if scope["type"] == "lifespan":
             await self.app(scope, receive, send)
+            return
+        if scope["type"] != "http":
+            # No route uses websockets, and the checks below cannot read them.
+            await send({"type": "websocket.close", "code": 1008})
             return
 
         uploading = True

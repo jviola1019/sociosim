@@ -16,6 +16,12 @@ from socio_sim.content.items import ContentItem
 from socio_sim.logs.events import EventLog
 from socio_sim.policy.engine import PolicyDecision, PolicyEngine
 
+# Scenario assumptions, recorded in scenario_assumptions.json. Authors appeal a
+# removal at MIN + PER_ATTITUDE x their attitude to moderation (0 to 1).
+APPEAL_RATE_MIN = 0.2
+APPEAL_RATE_PER_ATTITUDE = 0.6
+JUSTIFIED_REMOVAL_REVERSAL_RATE = 0.05
+
 
 @dataclass
 class _Review:
@@ -139,7 +145,7 @@ class ModerationSystem:
 
     def _resolve_appeal(self, appeal: _Appeal, tick: int):
         grant_p = (self.cfg.appeal_grant_fp_rate
-                   if appeal.was_false_positive else 0.05)
+                   if appeal.was_false_positive else JUSTIFIED_REMOVAL_REVERSAL_RATE)
         granted = self.rng.random() < grant_p
         if granted:
             appeal.item.status = "visible"
@@ -157,7 +163,7 @@ class ModerationSystem:
         if not d.appeal_allowed:
             return
         attitude = float(self.personas.moderation_attitude[item.author_id])
-        if self.rng.random() < 0.2 + 0.6 * attitude:
+        if self.rng.random() < APPEAL_RATE_MIN + APPEAL_RATE_PER_ATTITUDE * attitude:
             was_fp = not (set(d.matched_categories) & item.true_categories)
             self.pending_appeals.append(_Appeal(
                 item=item, decision=d, was_false_positive=was_fp,

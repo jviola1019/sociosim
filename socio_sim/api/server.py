@@ -60,7 +60,7 @@ def make_server(state: ServerState) -> uvicorn.Server:
 
 
 def _listen(host: str, port: int) -> socket.socket:
-    sock = socket.socket()
+    sock = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
     # On Windows, SO_REUSEADDR would let a second console take over a port that
     # is in use; elsewhere it only skips the wait after a restart.
     option = getattr(socket, "SO_EXCLUSIVEADDRUSE", socket.SO_REUSEADDR)
@@ -76,7 +76,13 @@ def _listen(host: str, port: int) -> socket.socket:
 
 def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) -> int:
     """Run the console until Ctrl+C. Returns the process exit code."""
-    state = build_state(host)
+    host = host.strip("[]")
+    address = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+    try:
+        state = build_state(host)
+    except RuntimeError as exc:
+        print(exc)
+        return 1
     try:
         sock = _listen(host, port)
     except OSError as exc:
@@ -84,14 +90,14 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) 
             print(f"Port {port} is already in use, perhaps by another SocioSim window. "
                   f"Close it, or choose another port: --port {port + 1}")
         else:
-            print(f"Could not start on {host}:{port}: {exc.strerror or exc}")
+            print(f"Could not start on {address}: {exc.strerror or exc}")
         return 1
     if host not in LOOPBACK_HOSTS:
         print(f"WARNING: binding {host} exposes the console beyond loopback — "
               "use only on a trusted host/network. All traffic (including "
               "the access token) is cleartext HTTP; front with a "
               "TLS-terminating reverse proxy on untrusted networks.")
-    url = f"http://{host}:{port}"
+    url = f"http://{address}"
     print(f"SocioSim web console running at {url}")
     print("Research use only. Press Ctrl+C to stop.", flush=True)
     if open_browser:

@@ -1,8 +1,10 @@
 import numpy as np
+import pytest
 
 from socio_sim.agents.personas import Personas
 from socio_sim.config import RunConfig
 from socio_sim.content.items import ContentItem
+from socio_sim.evidence import scenario_assumptions
 from socio_sim.logs.events import EventLog
 from socio_sim.moderation.workflow import ModerationSystem
 from socio_sim.policy.engine import PolicyEngine
@@ -132,3 +134,32 @@ def test_determinism():
         mod.process_queues(tick=10)
         return log.stream_hash()
     assert run() == run()
+
+
+@pytest.mark.parametrize("accuracy", [0.6, 0.92])
+def test_reviewers_are_right_as_often_as_the_setting_says(accuracy):
+    mod, _, _ = setup(("EU",), human_review_accuracy=accuracy, human_review_delay_ticks=1)
+    posts = [item(id=str(i), true_categories={"harassment"} if i % 2 else set())
+             for i in range(4000)]
+    for post in posts:
+        mod.handle(post, scores={"harassment": 0.6}, tick=0, context={"user_flagged": True})
+    assert len(mod.pending_reviews) == len(posts)
+    mod.process_queues(tick=1)
+    right = np.mean([(p.status == "removed") == bool(p.true_categories) for p in posts])
+    assert right == pytest.approx(accuracy, abs=4 * np.sqrt(accuracy * (1 - accuracy) / 4000))
+
+
+def test_appeal_and_reversal_rates_match_the_recorded_assumptions():
+    mod, log, personas = setup(("EU",), human_review_delay_ticks=1)
+    assumed = {k: scenario_assumptions()[f"assumption.moderation.{k}"]["value"] for k in (
+        "appeal_rate_min", "appeal_rate_per_attitude", "justified_removal_reversal_rate")}
+    personas.moderation_attitude[:] = 0.5
+    for i in range(8000):       # all truly hateful, so every removal is justified
+        mod.handle(item(id=str(i), true_categories={"hate"}), scores={"hate": 0.95}, tick=0)
+    filed = len(mod.pending_appeals)
+    mod.process_queues(tick=1)
+    granted = sum(a["data"].get("granted", False) for a in log.by_kind("appeal"))
+    expected = assumed["appeal_rate_min"] + 0.5 * assumed["appeal_rate_per_attitude"]
+    assert filed / 8000 == pytest.approx(expected, abs=0.0224)
+    assert granted / filed == pytest.approx(
+        assumed["justified_removal_reversal_rate"], abs=0.0138)

@@ -152,3 +152,14 @@ def test_release_verifies_syft_checksum_before_generating_the_sbom():
     # The verified install step must appear before the first syft invocation
     # that produces the SBOM.
     assert text.index("sha256sum --check --strict") < text.index("spdx-json")
+
+
+def test_windows_behaviour_is_tested_on_windows():
+    """Ports, Ctrl+C, file names, uploads and file locks work differently there,
+    and the Linux job skips or cannot see those paths."""
+    jobs = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))["jobs"]
+    runs = " ".join(_step_runs(step) for job in jobs.values()
+                    if job["runs-on"].startswith("windows") for step in job["steps"])
+    for name in ("server_start", "live_server", "api_guard", "security", "store", "ops",
+                 "llm_cache", "determinism_regression"):
+        assert f"tests/test_{name}.py" in runs, name

@@ -1,12 +1,14 @@
 """What the outer security layer promises whatever the route behind it does:
 headers on every answer, no internal detail in errors, no unread uploads."""
 
+import asyncio
 import http.client
 import json
 import time
 
 import pytest
 
+from socio_sim.api.guard import Guard
 from tests.live_server import start_live_server
 
 SMALL_RUN = {"profile": "test", "n_agents": 40, "n_ticks": 6, "verify_replay": False}
@@ -130,3 +132,22 @@ def test_the_answer_survives_an_upload_nobody_wanted(path, headers, status):
     finally:
         conn.close()
         server.stop()
+
+
+def test_websockets_are_refused_before_any_route_sees_them():
+    """No route uses them, and the checks above only read ordinary requests.
+    Called directly: the server has no websocket support installed today."""
+    async def no_route(scope, receive, send):
+        raise AssertionError("a websocket reached the application")
+
+    sent = []
+
+    async def receive():
+        return {"type": "websocket.connect"}
+
+    async def send(message):
+        sent.append(message["type"])
+
+    asyncio.run(Guard(no_route, state=None)(
+        {"type": "websocket", "path": "/api/runs", "headers": []}, receive, send))
+    assert sent == ["websocket.close"]

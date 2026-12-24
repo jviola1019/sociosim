@@ -206,8 +206,7 @@ def _context_aware_errors(rel: str, text: str) -> list[str]:
             if _IMPORT_LINE_RE.match(line):
                 continue
             # Dict/attribute access on a code identifier (e.g. study['calibration']),
-            # not prose -- the identifier's own naming is tracked separately
-            # (see AUDIT_LOG.md R9-OVERCLAIM deferred backend-rename note).
+            # not prose.
             if scan_text[max(0, m.start() - 2):m.start()] in ("['", '["'):
                 continue
             start = max(0, m.start() - WINDOW)

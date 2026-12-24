@@ -1,4 +1,6 @@
 import numpy as np
+import pytest
+from scipy import stats
 
 from socio_sim.ads.auction import AdSystem
 from socio_sim.ads.campaigns import Campaign
@@ -454,3 +456,41 @@ def test_engine_run_never_serves_a_holdout_agent():
             f"holdout agent {e['actor_id']} was served campaign {cid}")
         checked += 1
     assert checked == len(priced)
+
+
+@pytest.mark.parametrize("budget", [0.4, 1e6], ids=["budget runs out", "budget lasts"])
+def test_caps_and_budgets_do_not_skew_who_is_compared(budget):
+    """The ad and ad-free groups may differ only in the ads they saw. With one ad
+    a day and a small budget, who gets measured, and when, must stay unrelated
+    to the group a person was assigned to."""
+    from socio_sim.engine import Simulation
+    assigned = {"a": [], "b": []}       # per person: holdout?, measured?
+    measured = {"a": [], "b": []}       # holdout?, first tick, two personal traits
+    for seed in range(1, 13):
+        cfg = RunConfig.test(root_seed=seed, jurisdictions=("US",), n_ticks=24,
+                             holdout_fraction=0.4, ad_frequency_cap_per_day=1)
+        result = Simulation(cfg, campaigns=[
+            Campaign(id="a", advertiser="A", bid=0.05, budget=budget),
+            Campaign(id="b", advertiser="B", bid=0.04, budget=budget)]).run()
+        people = result.ads.personas
+        first = {}
+        for e in result.log.by_kind("ad_opportunity"):
+            first.setdefault((e["data"]["campaign_id"], e["actor_id"]), e["tick"])
+        for cid in assigned:
+            for aid in range(cfg.n_agents):
+                holdout = result.ads.in_holdout(cid, aid)
+                assigned[cid].append((holdout, (cid, aid) in first))
+                if (cid, aid) in first:
+                    measured[cid].append((holdout, first[cid, aid],
+                                          people.base_conversion[aid],
+                                          people.ad_responsiveness[aid]))
+    for cid in assigned:
+        holdout, entered = np.array(assigned[cid]).T
+        table = [[np.sum((holdout == h) & (entered == e)) for e in (0, 1)] for h in (0, 1)]
+        assert min(map(min, table)) > 50, "too few people for this test to mean anything"
+        assert stats.fisher_exact(table).pvalue > 0.001, (cid, table)
+        rows = np.array(measured[cid], dtype=float)
+        ad_free = rows[:, 0] == 1
+        for i, trait in enumerate(("first tick", "base_conversion", "ad_responsiveness"), 1):
+            p = stats.mannwhitneyu(rows[ad_free, i], rows[~ad_free, i]).pvalue
+            assert p > 0.001, (cid, trait, p)

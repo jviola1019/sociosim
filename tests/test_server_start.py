@@ -8,15 +8,34 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 from socio_sim.api.server import serve
 
 
-def test_busy_port_is_explained(capsys):
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
+def _has_ipv6_loopback() -> bool:
+    try:
+        with socket.socket(socket.AF_INET6) as s:
+            s.bind(("::1", 0))
+        return True
+    except OSError:
+        return False
+
+
+both_loopbacks = pytest.mark.parametrize("host,family", [
+    ("127.0.0.1", socket.AF_INET),
+    pytest.param("::1", socket.AF_INET6, marks=pytest.mark.skipif(
+        not _has_ipv6_loopback(), reason="this computer has no IPv6 loopback")),
+])
+
+
+@both_loopbacks
+def test_busy_port_is_explained(host, family, capsys):
+    with socket.socket(family) as s:
+        s.bind((host, 0))
         s.listen()
         port = s.getsockname()[1]
-        assert serve(port=port, open_browser=False) == 1
+        assert serve(host, port, open_browser=False) == 1
     out = capsys.readouterr().out
     assert f"Port {port} is already in use" in out and f"--port {port + 1}" in out
 
@@ -29,13 +48,22 @@ def test_an_address_this_computer_does_not_have_is_not_called_busy(monkeypatch, 
     assert "Could not start on 192.0.2.1:8765" in out and "in use" not in out
 
 
+@pytest.mark.parametrize("token,missing", [
+    ("", "SOCIOSIM_ACCESS_TOKEN"), ("token", "SOCIOSIM_ALLOWED_HOSTS")])
+def test_a_public_address_without_its_settings_is_explained(token, missing, monkeypatch, capsys):
+    monkeypatch.setenv("SOCIOSIM_ACCESS_TOKEN", token)
+    monkeypatch.delenv("SOCIOSIM_ALLOWED_HOSTS", raising=False)
+    assert serve(host="0.0.0.0", open_browser=False) == 1
+    assert missing in capsys.readouterr().out
+
+
 # Runs in its own process: a real console, a real simulation, a real interrupt.
 _START_A_RUN_THEN_INTERRUPT = """
 import json, signal, sys, threading, time, urllib.request
 from socio_sim.api.server import serve
 
-port = int(sys.argv[1])
-base = f"http://127.0.0.1:{port}"
+host, port = sys.argv[1], int(sys.argv[2])
+base = f"http://[{host}]:{port}" if ":" in host else f"http://{host}:{port}"
 
 def call(path, body=None, **headers):
     data = body and json.dumps(body).encode()
@@ -55,21 +83,25 @@ def use_then_interrupt():
     signal.raise_signal(signal.SIGINT)
 
 threading.Thread(target=use_then_interrupt, daemon=True).start()
-sys.exit(serve(port=port, open_browser=False))
+print("base", base)
+sys.exit(serve(host, port, open_browser=False))
 """
 
 
-def test_ctrl_c_is_quick_and_clean_while_a_simulation_runs(tmp_path):
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
+@both_loopbacks
+def test_ctrl_c_is_quick_and_clean_while_a_simulation_runs(host, family, tmp_path):
+    with socket.socket(family) as s:
+        s.bind((host, 0))
         port = s.getsockname()[1]
     env = {k: v for k, v in os.environ.items() if not k.startswith("SOCIOSIM_")}
     done = subprocess.run(
-        [sys.executable, "-c", _START_A_RUN_THEN_INTERRUPT, str(port)], cwd=tmp_path,
+        [sys.executable, "-c", _START_A_RUN_THEN_INTERRUPT, host, str(port)], cwd=tmp_path,
         env=env | {"PYTHONPATH": str(Path(__file__).parents[1])},
         capture_output=True, text=True, timeout=60)
     ended = time.time()
-    assert "job running" in done.stdout, done.stderr
+    assert "job running" in done.stdout, done.stdout + done.stderr
+    base = done.stdout.split("base ")[1].split()[0]
+    assert f"running at {base}\n" in done.stdout
     assert (done.returncode, done.stderr) == (0, "")
     assert done.stdout.rstrip().endswith("Stopped.")
     assert ended - float(done.stdout.split("interrupted at ")[1].split()[0]) < 6
