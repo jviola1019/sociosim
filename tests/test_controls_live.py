@@ -30,7 +30,7 @@ TIGHT = 4_000       # runs out within the week
 
 #: One campaign and one equal rival for a week, both with money to spare.
 BASE = {
-    "name": "Base", "products": [{"name": "Shoe", "price_minor": 5_000}],
+    "name": "Base", "currency": "USD", "products": [{"name": "Shoe", "price_minor": 5_000}],
     "audience": {"people": 10_000}, "platform": {}, "ads": {},
     "campaigns": [{"budget_minor": AMPLE, "weeks": 1, "market_cpm_minor": 800}],
     "rivals": [{"name": "Rival", "budget_minor": AMPLE}],
@@ -89,7 +89,6 @@ CASES = [
     Case("audience.connection_style", "social_network", "communities", "median connections", "changes"),
     Case("audience.connections", 4, 24, "median connections", "up"),
     Case("audience.friends_know", 0, 1, "clustering", "up"),
-    Case("audience.similarity", 0, 0.8, "harmful views", "up"),
     Case("audience.connection_change", "never", "quickly", "ties", "changes"),
     Case("audience.leaving_monthly", 0, 0.8, "post views", "down"),
     # Platform
@@ -114,15 +113,15 @@ CASES = [
     ads("ads.kept_ad_free", 0.05, 0.5, "ad views", "down"),
     ads("ads.daily_limit", 1, 12, "ad views", "up"),
     # Products and campaigns
-    ads("products[].category", "apparel_footwear", "software", "ad clicks", "changes"),
+    ads("products[].category", "retail", "online_shop", "ad clicks", "up"),
     ads("products[].price_minor", 5_000, 20_000, "return on spend", "up"),
-    ads("products[].weekly_sales", 0, 40, "normal sales", "up"),
+    ads("products[].weekly_sales", 0, 5_000, "normal sales", "up"),
     ads("campaigns[].product", 0, 1, "return on spend", "up", given={"products": [
         {"name": "Cheap", "price_minor": 5_000}, {"name": "Dear", "price_minor": 20_000}]}),
     ads("campaigns[].budget_minor", TIGHT, 4 * TIGHT, "ad views", "up"),
     ads("campaigns[].budget_is", "total", "per_day", "spend", "up",
         given={"campaigns[].budget_minor": TIGHT}),
-    ads("campaigns[].weeks", 1, 2, "normal sales", "up", given={"products[].weekly_sales": 40}),
+    ads("campaigns[].weeks", 1, 2, "normal sales", "up", given={"products[].weekly_sales": 5_000}),
     ads("campaigns[].market_cpm_minor", 800, 3_200, "ad views", "down",
         given={"campaigns[].budget_minor": TIGHT}),
     ads("campaigns[].max_cpm_minor", 400, 1_600, "ad views", "up"),
@@ -163,7 +162,9 @@ def _outcome(scenario_file: str) -> dict:
         "ad clicks": yours["clicks"],
         "spend": yours["spend_minor"],
         "return on spend": yours["return_on_spend"],
-        "normal sales": real["products"][0]["normal_sales"],
+        # What the simulation sells, not the entered number repeated.
+        "normal sales": sum(e["data"]["campaign_id"] == "c0"
+                            for e in result.log.by_kind("organic_conversion")),
         "disclosure": [measured["disclosure_present"], measured["ftc_disclosure_inserted"]],
         "event fingerprint": result.log.stream_hash()}
 

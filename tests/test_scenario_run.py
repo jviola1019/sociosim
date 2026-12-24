@@ -6,17 +6,21 @@ import os
 import subprocess
 import sys
 from decimal import Decimal
+from math import sqrt
 from pathlib import Path
 
 import pytest
 
 import run as run_cli
+from socio_sim.agents.personas import AGE_GROUPS
+from socio_sim.config import RunConfig
 from socio_sim.engine import Simulation
 from socio_sim.scenario import Scenario
 from socio_sim.scenario.compile import compile_scenario
 from socio_sim.scenario.definition import read_scenario
 from socio_sim.scenario.money import to_minor
-from socio_sim.scenario.results import real_size_results
+from socio_sim.scenario.results import assumed_numbers, real_size_results
+from socio_sim.scenario.run_size import expected_load
 
 ROOT = Path(__file__).parents[1]
 KEYS = ("views", "clicks", "ad_sales")
@@ -90,6 +94,21 @@ def test_normal_sales_cover_the_longest_campaign():
     assert compile_scenario(s).campaign_specs[0]["baseline_daily_rate"] == 40 / 7 / 10_000
 
 
+def test_normal_sales_are_what_the_simulation_sells():
+    simulated = []
+    for seed in range(1, 5):
+        # Every age: the simulation counts only people the campaign is aimed at.
+        s = scenario(people=10_000, weekly_sales=5_000, weeks=2, simulated=100,
+                     audience={"ages": AGE_GROUPS.tolist()})
+        s.run.random_seed = seed
+        c = compile_scenario(s)
+        result = Simulation(c.config, campaigns=c.campaigns(c.config)).run(write=False)
+        simulated.append(len(result.log.by_kind("organic_conversion")))
+    expected = real_size_results(result, s, c)["products"][0]["normal_sales"] / c.people_scale
+    assert expected == pytest.approx(100)
+    assert abs(sum(simulated) / 4 - expected) <= 3 * sqrt(expected / 4)
+
+
 @pytest.mark.parametrize("change,why", [
     ({"budget": "0"}, "no budget"),
     # Half a hundredth: only a currency with three decimals can say it.
@@ -131,6 +150,38 @@ def test_each_campaign_keeps_its_own_product_length_and_price():
         assert r["sales_value_minor"] == pytest.approx(r["ad_sales"] * price, abs=1)
 
 
+def test_numbers_nobody_entered_are_listed_once():
+    s = scenario(cpm=None)
+    s.products[0].category = "online_shop"
+    s.products.append(s.products[0].model_copy(update={"category": "retail"}))
+    own = {"product": 1, "budget_minor": 1, "click_rate": 0.0, "purchase_rate": 0.05, "market_cpm_minor": 1}
+    s.campaigns += [s.campaigns[0], type(s.campaigns[0])(**own)]
+    assert assumed_numbers(s) == [
+        "Ads cost USD 8.00 per thousand views. This is our assumption, not a measured price. "
+        "Marketing firms report averages from about $1 to $18. If you have an ad account, use its price.",
+        "1.05% of views get a click. This is the middle of 7 large US Facebook ad campaigns by online shops "
+        "from 2015, which ranged from 0.63% to 9.09%. Use your own rate if you know it.",
+        "5% of clicks lead to a sale. This is our assumption, not a measured rate. "
+        "Use your own rate if you know it."]
+    s.campaigns = s.campaigns[-1:]
+    assert assumed_numbers(s) == []
+    s.rivals = scenario(rivals=[{"name": "R", "budget_minor": 1}]).rivals
+    assert assumed_numbers(s) == [
+        "Rivals pay the market price of your longest campaign, run for as long, advertise to your "
+        "whole audience, and get a click on 0.76% of views. This is our assumption, not a measurement."]
+
+
+@pytest.mark.parametrize("category,line", [
+    ("other", "0.76% of views get a click. This is the middle of 15 large US Facebook ad campaigns "
+              "from 2015, which ranged from 0.04% to 9.09%."),
+    ("retail", "0.23% of views get a click. This is the middle of 5 large US Facebook ad campaigns "
+               "by retailers from 2015, which ranged from 0.12% to 3.33%.")])
+def test_a_click_rate_we_chose_names_its_source(category, line):
+    s = scenario()
+    s.products[0].category = category
+    assert any(x.startswith(line) for x in assumed_numbers(s))
+
+
 def test_views_need_no_excuse():
     assert run(scenario())["why_no_views"] is None
 
@@ -157,6 +208,8 @@ def test_the_example_runs_from_the_command_line(tmp_path):
          "--out", str(tmp_path)], cwd=ROOT, capture_output=True, text=True, timeout=300)
     assert out.returncode == 0, out.stderr
     assert "Ad sales" in out.stdout and "synthetic" in out.stdout.lower()
+    assert "What we assumed" in out.stdout and "not a measured price" in out.stdout
+    assert len(json.loads((tmp_path / "results.json").read_text())["assumed"]) == 3
 
 
 def test_what_the_command_prints_and_saves(tmp_path, capsys):
@@ -183,6 +236,69 @@ def test_names_the_console_cannot_show_do_not_stop_the_run(tmp_path):
                          env=os.environ | {"PYTHONIOENCODING": "cp1252"})
     assert out.returncode == 0, out.stderr
     assert "Campaign 1: ?" in out.stdout
+
+
+def test_a_second_run_keeps_the_first(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    file = tmp_path / "my shoe.json"
+    file.write_text(scenario(people=100, budget="0").model_dump_json(), encoding="utf-8")
+    assert run_cli.run_scenario(file) == run_cli.run_scenario(file) == 0
+    assert {p.parent.name for p in tmp_path.glob("out/*/results.json")} == {"my shoe", "my shoe-2"}
+    printed = capsys.readouterr().out
+    assert "my shoe-2" in printed
+    # The same holds for a folder the user names.
+    assert run_cli.run_scenario(file, "mine") == run_cli.run_scenario(file, "mine") == 0
+    assert (tmp_path / "mine/results.json").exists() and (tmp_path / "mine-2/results.json").exists()
+    assert "This should take about" not in printed      # a short run needs no warning
+
+
+#: One computer (16 threads, 15 GB), 2026-12-24: people, weeks, seconds, peak MB.
+#: Runs of up to 2,000 people include the second run that checks the first.
+MEASURED = [(1000, 1, 43.1, 305), (1000, 4, 193.2, 879), (3000, 1, 57.2, 457),
+            (10_000, 1, 199.6, 1204)]
+
+
+@pytest.mark.parametrize("people,weeks,seconds,mb", MEASURED)
+def test_the_expected_time_and_memory_are_near_the_measured_ones(people, weeks, seconds, mb):
+    minutes, gb = expected_load(RunConfig(n_agents=people, n_ticks=weeks * 168))
+    assert 1 / 1.5 < minutes * 60 / seconds < 1.5
+    assert 1 / 1.5 < gb * 1024 / mb < 1.5
+
+
+def test_the_expected_time_grows_with_the_run():
+    def minutes(people, weeks=1):
+        return expected_load(RunConfig(n_agents=people, n_ticks=weeks * 168))[0]
+    assert minutes(1000) < minutes(2000) and minutes(2001) < minutes(10_000)
+    assert minutes(1000, 1) < minutes(1000, 4)
+    # Runs of up to 2,000 people are run twice, so one person more takes half the time.
+    assert minutes(2001) == pytest.approx(minutes(2000) / 2, rel=0.01)
+
+
+@pytest.mark.parametrize("people,said", [
+    (10**9, "Each stands for 10,000,000 of your 1,000,000,000."),
+    (10**6, "Each stands for 10,000 of your 1,000,000."),
+    (50_000, "Each stands for 500 of your 50,000."), (150, "Each stands for 1.5 of your 150.")])
+def test_a_large_audience_is_written_out(tmp_path, monkeypatch, capsys, people, said):
+    def stop(*_, **__):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(run_cli, "run_and_analyze", stop)
+    file = tmp_path / "s.json"
+    file.write_text(scenario(people=people, simulated=100).model_dump_json(), encoding="utf-8")
+    with pytest.raises(KeyboardInterrupt):
+        run_cli.run_scenario(file, str(tmp_path / "out"))
+    assert said in capsys.readouterr().out
+
+
+def test_a_long_run_says_so_before_it_starts(tmp_path, monkeypatch, capsys):
+    def stop(*_, **__):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(run_cli, "run_and_analyze", stop)
+    file = tmp_path / "big.json"
+    file.write_text(scenario(simulated=10_000, weeks=4).model_dump_json(), encoding="utf-8")
+    with pytest.raises(KeyboardInterrupt):
+        run_cli.run_scenario(file, str(tmp_path / "out"))
+    assert ("This should take about 13 minutes and 4.8 GB of memory. That is a guide from one "
+            "computer; yours may be slower or faster.") in capsys.readouterr().out
 
 
 def test_a_missing_or_broken_file_is_explained(tmp_path):

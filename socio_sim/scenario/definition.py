@@ -15,16 +15,15 @@ from pydantic import (AfterValidator, BaseModel, ConfigDict, Field, ValidationEr
                       model_validator)
 
 from socio_sim.ads.campaigns import Campaign
-from socio_sim.ads.markets import ADVERTISER_VERTICALS
 from socio_sim.agents.personas import AGE_GROUPS
 from socio_sim.config import (DEFAULT_CLASSIFIER_PRECISION, DEFAULT_CLASSIFIER_RECALL,
                               HARMFUL_CATEGORIES, RunConfig, _default_base_rates)
 from socio_sim.content.generate import TOPICS
+from socio_sim.scenario.click_rates import PRODUCT_CATEGORIES
 from socio_sim.scenario.money import CURRENCIES
 
-#: Scenario assumptions, recorded in scenario_assumptions.json.
+#: A scenario assumption, recorded in scenario_assumptions.json.
 MARKET_CPM_USD_MINOR = 800
-DEFAULT_CLICK_RATE = 0.012
 
 
 @dataclass(frozen=True)
@@ -62,8 +61,7 @@ class _Part(BaseModel):
 
 class Product(_Part):
     name: Annotated[Text, Control("Name", 1)]
-    category: Annotated[Literal[tuple(ADVERTISER_VERTICALS)] | None,
-                        Control("Product category", 1)] = None
+    category: Annotated[Literal[PRODUCT_CATEGORIES], Control("Product category", 1)] = "other"
     price_minor: Annotated[Price, Control("Price", 1, unit="money")]
     weekly_sales: Annotated[int, Field(ge=0), Control(
         "Normal weekly sales", 1, unit="sales a week, without ads")] = 0
@@ -75,16 +73,13 @@ class Audience(_Part):
     people: Annotated[int, Field(ge=100, le=1_000_000_000), Control(
         "How many people?", 2, unit="people")]
     ages: Annotated[Ages, Field(min_length=1), Control("Ages", 2)] = AGE_GROUPS.tolist()[1:]
-    interests: Annotated[Interests, Control("Interests", 2)] = []       # empty: any
+    interests: Annotated[Interests, Control("Main interests", 2)] = []  # empty: any
     connection_style: Annotated[Literal["social_network", "communities"], Control(
         "How are people connected?", 2, advanced=True)] = "social_network"
-    connections: Annotated[int, Field(ge=2, le=50), Control(
+    connections: Annotated[int, Field(ge=2, le=50, multiple_of=2), Control(
         "Typical connections per person", 2, advanced=True)] = 10
     friends_know: Annotated[Share, Control(
         "Do friends know each other?", 2, advanced=True, unit="%")] = 0.3
-    similarity: Annotated[Share, Control(
-        "How alike are connected people?", 2, advanced=True, unit="%"
-    )] = RunConfig.homophily_rewire_fraction
     connection_change: Annotated[Literal["never", "slowly", "quickly"], Control(
         "How fast do connections change?", 2, advanced=True)] = "never"
     leaving_monthly: Annotated[float, Field(ge=0, le=0.9), Control(
@@ -95,7 +90,8 @@ class Platform(_Part):
     harmful_level: Annotated[Literal["low", "typical", "high"], Control(
         "How much harmful content?", 2, advanced=True)] = "typical"
     harmful_shares: Annotated[dict[Literal[HARMFUL_CATEGORIES], Share], Control(
-        "Adjust each type", 2, advanced=True, unit="% of posts")] = {}
+        "Set one harmful type yourself (replaces the level above)", 2, advanced=True,
+        unit="% of posts")] = {}
     ai_share: Annotated[Share, Control(
         "Posts made with AI", 2, advanced=True, unit="%")] = _default_base_rates()["ai_generated"]
     flag_precision: Annotated[float, Field(ge=0.01, le=1), Control(
@@ -124,7 +120,7 @@ class Platform(_Part):
 class AdRules(_Part):
     label_ads: Annotated[bool, Control("Label ads as ads", 3, advanced=True)] = True
     kept_ad_free: Annotated[float, Field(ge=0.05, le=0.5), Control(
-        "People kept ad-free, to compare against", 3, advanced=True, unit="%"
+        "People kept from seeing each campaign, to compare against", 3, advanced=True, unit="%"
     )] = RunConfig.holdout_fraction
     daily_limit: Annotated[int, Field(ge=1, le=20), Control(
         "Most ads per person per day", 3, advanced=True, unit="ads"
@@ -143,7 +139,7 @@ class AdCampaign(_Part):
     # None: the going price, whatever it is.
     max_cpm_minor: Annotated[Price | None, Control(
         "Highest price you'd pay per thousand views", 3, advanced=True, unit="money")] = None
-    # None: the product category's sourced rate, or DEFAULT_CLICK_RATE without one.
+    # None: the typical rate of the product's category.
     click_rate: Annotated[Share | None, Control(
         "Click rate", 3, advanced=True, unit="%")] = None
     purchase_rate: Annotated[Share, Control(
@@ -151,7 +147,7 @@ class AdCampaign(_Part):
     # Empty: everyone in the audience.
     only_ages: Annotated[Ages, Control("Show only to these ages", 3, advanced=True)] = []
     only_interests: Annotated[Interests, Control(
-        "Show only to these interests", 3, advanced=True)] = []
+        "Show only to people whose main interest is", 3, advanced=True)] = []
 
 
 class Rival(_Part):
@@ -173,7 +169,7 @@ class RunSize(_Part):
 class Scenario(_Part):
     schema_version: Literal[1] = 1
     name: Annotated[Text, Control("Scenario name", 5)]
-    currency: Annotated[Literal[tuple(CURRENCIES)], Control("Currency", 1)] = "USD"
+    currency: Annotated[Literal[tuple(CURRENCIES)], Control("Currency", 1)]
     products: Annotated[list[Product], Field(min_length=1, max_length=20)]
     audience: Audience
     platform: Platform = Field(default_factory=Platform)

@@ -317,7 +317,7 @@
       "time_window": "2013 (dataset released 2014)",
       "known_limitations": [
         "desktop DISPLAY real-time bidding in China, not social-feed advertising (this simulator's ad surface)",
-        "no named, publicly verifiable primary source for a social-feed CTR was found; commercial aggregator figures rest on proprietary, non-auditable samples and are deliberately not used"
+        "as of 2026-07-13, no named, publicly verifiable primary source for a social-feed CTR was found; commercial aggregator figures rest on proprietary, non-auditable samples and are deliberately not used; ev.external_aggregate.gordon_2019 was found later and is used for scenario files only"
       ],
       "valid_uses": [
         "aggregate-fit diagnostic on synthetic ad click-through"
@@ -332,6 +332,39 @@
         "any claim about social-feed ad performance"
       ],
       "verification_status": "value_verified_against_source"
+    },
+    {
+      "id": "ev.external_aggregate.gordon_2019",
+      "kind": "external_aggregate",
+      "source_title": "A Comparison of Approaches to Advertising Measurement: Evidence from Big Field Experiments at Facebook (Marketing Science 38(2), 2019, doi:10.1287/mksc.2018.1135)",
+      "source_url": "https://www.kellogg.northwestern.edu/faculty/gordon_b/files/fb_comparison.pdf",
+      "source_version_or_revision": "authors' version, 2018-04-12, Table 1",
+      "source_sha256": "f1844925865cb4f3a01e25d08c7b6395c3b758ac495da7abfe2d585f3f15879f",
+      "retrieved_at": "2026-12-24",
+      "license": "copyrighted article; only published counts are used",
+      "data_scope": "ad views and clicks of 15 campaigns; the median click rate of all 15, of 7 online shops and of 5 retailers",
+      "units": "clicks per ad view [0,1]",
+      "population": "15 large US ad campaigns on Facebook, chosen by the authors for comparing measurement methods",
+      "time_window": "January to September 2015",
+      "known_limitations": [
+        "large campaigns on one platform in 2015; the authors say the sample does not represent all Facebook advertising",
+        "the paper does not define what counts as a click",
+        "rates range from 0.04% to 9.09%; a median of 5 or 7 campaigns is rough",
+        "read from the authors' version, not compared with the journal's typeset table"
+      ],
+      "valid_uses": [
+        "starting click rate in a scenario file when the user enters none"
+      ],
+      "invalid_uses": [
+        "validation claims",
+        "calibration claims",
+        "realism claims",
+        "real-platform prediction",
+        "pass/fail seals",
+        "decision guidance",
+        "any claim about today's click rates"
+      ],
+      "verification_status": "value_derived_from_verified_source"
     },
     {
       "id": "ev.external_aggregate.youtube_ab587_2024h1",

@@ -3,6 +3,67 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-24: owner's decisions after studio plan 2
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| OD-1 | P2 | The package said MIT, but there was no licence file | `LICENSE`; the wheel check fails without it | **DONE** (`d125391`) |
+| OD-2 | P1 | The 1.2% default click rate had no source, and categories used Chinese display ads from 2013 | Median rates of 15 US Facebook campaigns from 2015 | **DONE** (`a404ee3`) |
+| OD-3 | P1 | Results did not say which numbers the tool had assumed | Listed with every result | **DONE** (`33ab89d`) |
+| OD-4 | P2 | A missing currency was read as US dollars, odd connections were rounded, and one control did almost nothing | Refused, refused, removed | **DONE** (`70ddc90`) |
+| OD-5 | P2 | A second scenario run replaced the first one's results | A folder for every run | **DONE** (`ee2a003`) |
+| OD-6 | P3 | Nothing warned of a long run | Expected time and memory before it starts | **DONE** (`ee2a003`) |
+| OD-7 | P3 | Two checks on normal sales repeated the entered number | They count what the simulation sells | **DONE** (`17b0ad3`) |
+| OD-8 | P2 | `controls` and `windows` could fail without blocking a merge | Required on `main`; read back: `test`, `controls`, `windows`, up to date before merging | **DONE** (GitHub setting) |
+| OD-9 | P2 | Found in review: a folder named with `--out` was overwritten; "1e+04" for large audiences; what is assumed for rivals was not listed; the study's campaigns were not called large | Fixed | **DONE** (`9673329`) |
+| OD-10 | P3 | Found in review: two campaigns for one product each count its normal sales | No printed figure adds them up; written down in `KNOWN_LIMITATIONS.md` | **KEPT** |
+
+OD-6, runs of the example at other sizes on one computer (16 threads, 15 GB).
+"Twice" means the run was repeated to check it, as the command does up to 2,000
+people. Tests ran beside some of them, so times are on the high side:
+
+| People | Weeks | Twice | Seconds | Peak memory |
+|---:|---:|---|---:|---:|
+| 100 | 1 | no | 2.5 | 133 MB |
+| 300 | 1 | no | 7.4 | 153 MB |
+| 1,000 | 1 | no | 25.3 | 241 MB |
+| 300 | 4 | no | 22.5 | 254 MB |
+| 3,000 | 1 | no | 57.2 | 457 MB |
+| 1,000 | 4 | no | 86.9 | 615 MB |
+| 10,000 | 1 | no | 199.6 | 1,204 MB |
+| 1,000 | 1 | yes | 43.1 | 305 MB |
+| 1,000 | 4 | yes | 193.2 | 879 MB |
+
+10,000 people for 4 weeks was not timed; the warning's 13 minutes and 4.8 GB are
+worked out from the runs above. 2,001 people take about half as long as 2,000,
+because only runs of up to 2,000 are run twice.
+
+OD-7, found on the way: the simulation counts normal sales only among people the
+campaign is aimed at. Over 16 seeds it sold 111.9 against 110.2 expected with the
+default ages, and 120.8 against 120.0 with all ages. Behaviour kept, written down
+in `KNOWN_LIMITATIONS.md`.
+
+New checks were tried against broken code: with normal sales switched off, all
+three normal-sales checks failed.
+
+Full checks:
+
+```text
+17b0ad3  tests: 68/68 jobs, 687 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (before the review; see below)
+d51da0d  tests: 68/68 jobs, 698 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (final code)
+```
+
+The seed study was reproduced on both commits (`committed artifact verification:
+OK`). A wheel built from a clean clone of `4c0a7f7` passed `scripts/wheel_qa.py`
+and holds the licence.
+
+In the check of `17b0ad3`, `tests/test_lens.py` did not run: Python stopped with
+`TypeError: 'frame' object is not callable` inside its own `pathlib` while pytest
+was loading the file. The 6 tests passed in all 12 repeats and in the final check.
+The cause is not known.
+
+CI on `d51da0d` passed: `test`, `controls` and `windows`, run 51656371243.
+
 ## Session 2026-12-24: studio plan 2, engine and scenarios
 
 | ID | Sev | Issue | Fix | Status |

@@ -48,20 +48,27 @@ python run.py --scenario examples/scenario_trail_shoe.json
 Campaign 1: Trail shoe, 4 weeks
   Spent            USD 4,999.23 of USD 5,000.00
   Views            620,000
-  Clicks           6,185 (1.00% of views)
-  Ad sales         309, on top of normal sales
-  Sales value      USD 39,892.30
-  Return on spend  7.98 times the spend
+  Clicks           3,917 (0.63% of views)
+  Ad sales         196, on top of normal sales
+  Sales value      USD 25,265.12
+  Return on spend  5.05 times the spend
 
 Normal sales in 4 weeks, without ads
   Trail shoe: 160
 ```
 
 These are simulated results, not a forecast. They follow from the numbers in the
-file and from defaults nobody has measured for your business: a 1.2% click rate
-(lower in the result, because people tire of scrolling), a 5% purchase rate and
-$8.00 per thousand ad views. Put in your own rates before drawing conclusions.
-How to write a file: `docs/usage.md`.
+file and from three the file leaves out, which every run lists under "What we
+assumed":
+
+- a click rate of 0.76%, the middle of 15 large US Facebook campaigns from 2015
+  ([Gordon and others, 2019](https://doi.org/10.1287/mksc.2018.1135)). The result
+  is a little lower, because people tire of ads;
+- a price of $8.00 per thousand ad views and a purchase rate of 5%, which are our
+  assumptions, not measurements.
+
+Put in your own numbers before drawing conclusions. How to write a file:
+`docs/usage.md`.
 
 ### Web console security model
 
@@ -176,3 +183,8 @@ retention notes: `docs/RELEASE.md`. Optional env vars: `.env.example`.
 Do not use SocioSim outputs to target, rank, enforce against, or predict real
 people, organizations, platforms, campaigns, or public events. Policy mappings
 are research approximations and are not legal advice.
+
+## Licence
+
+MIT, see `LICENSE`. The bundled benchmark samples keep their own licences,
+listed in `docs/DATA_MANIFEST.md`.

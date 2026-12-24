@@ -47,7 +47,7 @@ it cannot measure this.
 
 "Step" is the new location. **Adv** means under Advanced.
 
-Of the 69 controls, 27 are kept with clearer names, 20 merge into fewer choices, 7 are redesigned, 4 move out of setup and 11 are retired. Retired controls still load from old saved runs, so past results can be repeated.
+Of the 69 controls, 25 are kept with clearer names, 20 merge into fewer choices, 8 are redesigned, 4 move out of setup and 12 are retired. Retired controls still load from old saved runs, so past results can be repeated.
 
 | Today | Measured | Decision | Becomes | Step |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ Of the 69 controls, 27 are kept with clearer names, 20 merge into fewer choices,
 | Triangle swaps | Weak | **Merge** | Same field | 2 Adv |
 | Degree exponent | Weak | **Move** | Scenario file only | File |
 | Rewire chance | Weak | **Move** | Scenario file only | File |
-| Homophily | Real | **Keep** | "How alike are connected people?" | 2 Adv |
+| Homophily | Weak: half a percentage point of harmful views, as expected in 19 of 24 pairs | **Retire** | Owner's decision of 2026-12-24; the engine keeps its default | - |
 | Follow rate | Small | **Merge** | "How fast do connections change?" | 2 Adv |
 | Unfollow rate | Weak | **Merge** | Same field | 2 Adv |
 | Churn rate | Real | **Redesign** | "People leaving per month", which also feeds the audience model | 2 Adv |
@@ -106,7 +106,7 @@ Of the 69 controls, 27 are kept with clearer names, 20 merge into fewer choices,
 | Feed size | Real | **Keep** | "Posts seen per visit" | 2 Adv |
 | Ads on | Real | **Retire** | A budget of 0 means no ads. "Without ads" becomes a standard comparison | - |
 | Ad disclosure | Label only | **Keep** | "Label ads as ads"; on by default | 3 Adv |
-| Holdout share | Real | **Keep** | "People kept ad-free, to compare against" | 3 Adv |
+| Holdout share | Real | **Keep** | "People kept from seeing each campaign, to compare against" | 3 Adv |
 | Frequency cap | Real | **Keep** | "Most ads per person per day" | 3 Adv |
 | Ad slot interval | Position only | **Retire** | Its help text is wrong: a visit never shows more than one ad | - |
 | Baseline conversion | Calculator | **Keep** | Filled in from the run | Marketing |
@@ -126,7 +126,7 @@ Of the 69 controls, 27 are kept with clearer names, 20 merge into fewer choices,
 | Today | Measured | Decision | Becomes | Step |
 |---|---|---|---|---|
 | Advertiser | Name only | **Keep** | Business name | 1 |
-| Vertical | Sets click rate | **Keep** | Product category; suggests a sourced click rate | 1 |
+| Vertical | Sets click rate | **Redesign** | Product category: online shop, retail or other, with click rates from a 2015 Facebook study (owner's decision of 2026-12-24) | 1 |
 | Segment | Real | **Keep** | "Show only to" these ages | 3 Adv |
 | Market | Real | **Keep** | "Show only to" these interests, by name | 3 Adv |
 | Bid | Dead alone; all-or-nothing against a rival | **Redesign** | Market price and highest price per thousand views | 3 Adv |

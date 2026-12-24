@@ -1,6 +1,7 @@
 """A scenario is what a business user fills in. Every field is a labelled
 control, and amounts are exact in every currency."""
 
+import json
 import re
 from decimal import Decimal
 from typing import get_args
@@ -9,6 +10,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from socio_sim.scenario import Scenario, iter_controls
+from socio_sim.scenario.definition import read_scenario
 from socio_sim.scenario.money import CURRENCIES, to_major, to_minor
 
 
@@ -83,6 +85,23 @@ def test_sales_cannot_exceed_the_audience():
 def test_mistakes_in_a_file_are_named(change, why):
     with pytest.raises(ValidationError, match=why):
         scenario(**change)
+
+
+@pytest.mark.parametrize("part,change,line", [
+    (None, {"currency": None}, "currency: Field required"),
+    ("audience", {"similarity": 0.2}, "audience.similarity: Extra inputs are not permitted"),
+    ("audience", {"connections": 7}, "audience.connections: Input should be a multiple of 2"),
+    ("products", {"category": "software"},
+     "products.0.category: Input should be 'online_shop', 'retail' or 'other'")])
+def test_an_older_file_gets_one_clear_line(part, change, line):
+    doc = json.loads(scenario().model_dump_json())
+    at = doc if part is None else doc[part][0] if part == "products" else doc[part]
+    at |= change
+    if at.get("currency", "") is None:
+        del at["currency"]
+    with pytest.raises(ValueError) as e:
+        read_scenario(json.dumps(doc))
+    assert str(e.value).splitlines() == [line]
 
 
 def test_a_saved_scenario_reads_back_the_same():

@@ -5,10 +5,11 @@ from __future__ import annotations
 from socio_sim.ads.campaigns import Campaign
 from socio_sim.ads.measure import measure_campaign
 from socio_sim.engine import RunResult
+from socio_sim.scenario.click_rates import study_rates, typical_click_rate
 from socio_sim.scenario.compile import (MAX_WEEKS, CompiledRun, longest_weeks,
                                         market_cpm_minor, total_budget_minor)
 from socio_sim.scenario.definition import AdCampaign, Scenario
-from socio_sim.scenario.money import CURRENCIES
+from socio_sim.scenario.money import CURRENCIES, to_major
 
 
 def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
@@ -32,9 +33,38 @@ def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
             "return_on_spend": sales_value / spend if spend else None,
             "why_no_views": None if views else _why_no_views(result, entered, ran)})
     weeks = longest_weeks(s)
-    return {"currency": s.currency, "campaigns": campaigns,
+    return {"currency": s.currency, "assumed": assumed_numbers(s), "campaigns": campaigns,
             "products": [{"name": p.name, "normal_sales": p.weekly_sales * weeks}
                          for p in s.products]}
+
+
+def assumed_numbers(s: Scenario) -> list[str]:
+    """One plain line for every number the results rest on that nobody entered."""
+    own = "Use your own rate if you know it."
+    lines = []
+    for c in s.campaigns:
+        if c.market_cpm_minor is None:
+            lines.append(
+                f"Ads cost {s.currency} {to_major(market_cpm_minor(c), s.currency)} per thousand views. "
+                "This is our assumption, not a measured price. Marketing firms report averages "
+                "from about $1 to $18. If you have an ad account, use its price.")
+        if c.click_rate is None:
+            category = s.products[c.product].category
+            rates = study_rates(category)
+            by = {"online_shop": " by online shops", "retail": " by retailers", "other": ""}[category]
+            lines.append(
+                f"{typical_click_rate(category):.2%} of views get a click. This is the middle of "
+                f"{len(rates)} large US Facebook ad campaigns{by} from 2015, which ranged from "
+                f"{rates[0]:.2%} to {rates[-1]:.2%}. {own}")
+        if "purchase_rate" not in c.model_fields_set:
+            lines.append(f"{c.purchase_rate:.0%} of clicks lead to a sale. "
+                         f"This is our assumption, not a measured rate. {own}")
+    if s.rivals:
+        lines.append(
+            "Rivals pay the market price of your longest campaign, run for as long, advertise to your "
+            f"whole audience, and get a click on {typical_click_rate('other'):.2%} of views. "
+            "This is our assumption, not a measurement.")
+    return list(dict.fromkeys(lines))
 
 
 def _why_no_views(result: RunResult, entered: AdCampaign, ran: Campaign) -> str:

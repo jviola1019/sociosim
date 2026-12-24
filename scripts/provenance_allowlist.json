@@ -853,5 +853,20 @@
     "classification": "technical_constant",
     "value": "4",
     "justification": "Longest simulated stretch: waiting time against length; longer campaigns are scaled up and the output says so."
+  },
+  "socio_sim/scenario/run_size.py::SECONDS_PER_PERSON_WEEK": {
+    "classification": "technical_constant",
+    "value": "0.02",
+    "justification": "Running time fitted to timed runs (AUDIT_LOG.md, OD-6); used only to warn before a long run."
+  },
+  "socio_sim/scenario/run_size.py::MB_PER_PERSON_WEEK": {
+    "classification": "technical_constant",
+    "value": "0.12",
+    "justification": "Memory fitted to timed runs (AUDIT_LOG.md, OD-6); used only to warn before a long run."
+  },
+  "socio_sim/scenario/run_size.py::MB_AT_START": {
+    "classification": "technical_constant",
+    "value": "120",
+    "justification": "Memory of a run before anyone is simulated (AUDIT_LOG.md, OD-6)."
   }
 }

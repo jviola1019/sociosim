@@ -1,0 +1,20 @@
+"""How long a scenario takes to run, and how much memory it needs."""
+
+from socio_sim.config import RunConfig
+from socio_sim.pipeline import REPLAY_AGENT_LIMIT
+from socio_sim.scenario.compile import HOURS_PER_WEEK
+
+# Fitted to timed runs on one computer; the table is in AUDIT_LOG.md (OD-6).
+SECONDS_PER_PERSON_WEEK = 0.02
+MB_PER_PERSON_WEEK = 0.12
+MB_AT_START = 120
+
+
+def expected_load(cfg: RunConfig) -> tuple[float, float]:
+    """Minutes and gigabytes. A guide: other computers and settings differ."""
+    size = cfg.n_agents * cfg.n_ticks / HOURS_PER_WEEK
+    # Smaller runs are run twice, to check that they repeat exactly.
+    twice = cfg.n_agents <= REPLAY_AGENT_LIMIT
+    minutes = size * SECONDS_PER_PERSON_WEEK / 60 * (2 if twice else 1)
+    megabytes = MB_AT_START + size * MB_PER_PERSON_WEEK * (1.5 if twice else 1)
+    return minutes, megabytes / 1024
