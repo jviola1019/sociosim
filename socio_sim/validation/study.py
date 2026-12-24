@@ -143,8 +143,8 @@ def saltelli_study(cfg: RunConfig, bounds: dict, n_base: int = 8,
 
 def aggregate_fit_implausibility(cfg: RunConfig) -> dict:
     """Implausibility I = max standardized discrepancy of observed vs targets
-    (history-matching cutoff 3.0). Named for what it is -- an aggregate-fit
-    diagnostic -- not a calibration claim (deferred R9 backend rename)."""
+    (history-matching cutoff 3.0). An aggregate-fit diagnostic, not a
+    calibration claim."""
     result = Simulation(cfg).run()
     observed = compute_observed(result, summarize_run(result))
     targets = load_targets(cfg.benchmark)

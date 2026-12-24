@@ -11,7 +11,7 @@ Examples
     python run.py                         # template mode (no LLM, fastest)
     python run.py --llm                   # auto Ollama: start + pull + run
     python run.py --llm --profile quick   # 1,000 agents x 7 days
-    python run.py --llm --model qwen2.5:3b --agents 300 --ticks 72
+    python run.py --llm --model qwen2.5:1.5b --agents 300 --ticks 72
 
 Everything is reproducible: outputs land in out/<run-name>/ with an
 events.jsonl audit log and a manifest.json that replays bit-identically.
