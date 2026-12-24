@@ -786,14 +786,47 @@
   },
   "socio_sim/ads/auction.py::ExpectedAds.clicks": {
     "classification": "technical_constant",
+    "value": "0.0",
     "justification": "Running total; every total starts at zero."
   },
   "socio_sim/ads/auction.py::ExpectedAds.ad_sales": {
     "classification": "technical_constant",
+    "value": "0.0",
     "justification": "Running total; every total starts at zero."
   },
   "socio_sim/ads/auction.py::ExpectedAds.ad_sales_in_run": {
     "classification": "technical_constant",
+    "value": "0.0",
     "justification": "Running total; every total starts at zero."
+  },
+  "socio_sim/scenario/definition.py::AdCampaign.product": {
+    "classification": "technical_constant",
+    "value": "0",
+    "justification": "Position of the first product in the list."
+  },
+  "socio_sim/scenario/definition.py::AdCampaign.weeks": {
+    "classification": "scenario_assumption",
+    "value": "4",
+    "justification": "Starting length of a campaign, about a month; the user's own choice, not a claim."
+  },
+  "socio_sim/scenario/definition.py::Audience.leaving_monthly": {
+    "classification": "scenario_assumption",
+    "value": "0.0",
+    "justification": "Nobody leaves unless the user says so."
+  },
+  "socio_sim/scenario/definition.py::Product.weekly_sales": {
+    "classification": "scenario_assumption",
+    "value": "0",
+    "justification": "No sales without ads unless the user enters them."
+  },
+  "socio_sim/scenario/definition.py::RunSize.simulated_people": {
+    "classification": "technical_constant",
+    "value": "1000",
+    "justification": "Size of the simulated crowd: precision against waiting time."
+  },
+  "socio_sim/scenario/definition.py::Scenario.schema_version": {
+    "classification": "technical_constant",
+    "value": "1",
+    "justification": "Version of the file format."
   }
 }

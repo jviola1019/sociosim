@@ -412,6 +412,46 @@
       "rationale": "Sales follow the click after 3 ticks on average (geometric delay). Existing engine value, named so that summed and counted sales use the same number. A modeling choice; not a measured purchase delay."
     },
     {
+      "id": "assumption.scenario.market_cpm_usd",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Market price per thousand views, US dollars",
+      "path": "socio_sim.scenario.definition.MARKET_CPM_USD_MINOR",
+      "value": 800,
+      "units": "US cents per 1,000 views",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "A round starting figure without a cited source; one must be found before the interface shows it as a default. Used for dollar scenarios only."
+    },
+    {
+      "id": "assumption.scenario.click_rate",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Click rate without a product category",
+      "path": "socio_sim.scenario.definition.DEFAULT_CLICK_RATE",
+      "value": 0.012,
+      "units": "clicks per view",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "The same demo figure as the web campaign editor (assumption.web.campaign_editor_defaults). Not a measured click rate."
+    },
+    {
+      "id": "assumption.scenario.connections",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Typical connections per person",
+      "path": "socio_sim.scenario.definition.Audience.connections",
+      "value": 10,
+      "units": "connections",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "The average the engine's default network gives (5 new ties per joining person). A modeling choice; not a measured count."
+    },
+    {
+      "id": "assumption.scenario.friends_know",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Do friends know each other?",
+      "path": "socio_sim.scenario.definition.Audience.friends_know",
+      "value": 0.3,
+      "units": "probability",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "Chance that a new tie closes a triangle; the engine's existing fallback for this network type. A modeling choice; not a measured rate."
+    },
+    {
       "id": "assumption.moderation.appeal_rate_min",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Lowest chance that an author appeals a removal",
