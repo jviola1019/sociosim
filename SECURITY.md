@@ -1,8 +1,10 @@
 # Security Posture & Threat Model — SocioSim web console
 
 SocioSim is a **single-user, localhost research tool**. The web console is a
-Python stdlib (`http.server`) app serving a vanilla-JS UI over a JSON API. This
-document states what is protected, how, and what is explicitly out of scope.
+FastAPI application on Uvicorn (`socio_sim/api/`) serving a vanilla-JS UI over
+a JSON API. One outer layer, `Guard` (`socio_sim/api/guard.py`), wraps the whole
+application: every request passes its checks before any route runs, and every
+response, including a crash, leaves through it. This document states what is protected, how, and what is explicitly out of scope.
 Grounded in OWASP Top 10 (2021), OWASP ASVS, the OWASP Secure Headers & SSRF
 Prevention cheat sheets, and MDN security-header guidance (framework names
 cited inline below; this repo bundles no copies of those documents).
@@ -20,15 +22,23 @@ cited inline below; this repo bundles no copies of those documents).
 ## Controls (implemented)
 | # | Control | What it stops | Where |
 |---|---------|---------------|-------|
-| 1 | **Bind `127.0.0.1`** by default; require explicit token + allowed hosts on non-loopback bind | LAN/internet exposure (OWASP A05) | `serve()` / `run.py --bind` |
-| 2 | **Per-session access token** (`secrets.token_urlsafe(32)`), required on state-changing POST/DELETE and protected GETs whenever the auto-token is not exposed, constant-time compare; served via same-origin `/api/meta` **only when bound to loopback AND no `SOCIOSIM_ACCESS_TOKEN` is configured** — setting the env var means the operator supplies the token out-of-band (e.g. a reverse-tunneled loopback console) and it is never auto-revealed; remote exports use headers, not query-token URLs | Browser CSRF / forged mutation / token leakage (A01) | `Handler._token_ok`, `serve()` `expose_token` |
-| 3 | **Host allow-list on every route** plus Origin/Referer allow-list on mutations (loopback by default; foreign Host/Origin → 403) | CSRF & **DNS-rebinding** (loopback is reachable from a browser page) | `_host_allowed`, `Handler._origin_ok` |
-| 4 | **Security headers** on every response: CSP (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | XSS blast-radius, MIME sniffing, clickjacking (CWE-79/1021) | `Handler._security_headers` |
-| 5 | **JSON body-size limit** (2 MB), valid non-negative `Content-Length`, and `Content-Type: application/json` required | Oversized-body DoS, malformed-body hangs/crashes, type confusion (ASVS V5) | `Handler.do_POST` |
+| 1 | **Bind `127.0.0.1`** by default; require explicit token + allowed hosts on non-loopback bind | LAN/internet exposure (OWASP A05) | `build_state` (`api/server.py`) / `run.py --bind` |
+| 2 | **Per-session access token** (`secrets.token_urlsafe(32)`), required on state-changing POST/DELETE and protected GETs whenever the auto-token is not exposed, constant-time compare; served via same-origin `/api/meta` **only when bound to loopback AND no `SOCIOSIM_ACCESS_TOKEN` is configured** — setting the env var means the operator supplies the token out-of-band (e.g. a reverse-tunneled loopback console) and it is never auto-revealed; remote exports use headers, not query-token URLs | Browser CSRF / forged mutation / token leakage (A01) | `Guard._token_ok`, `build_state` `expose_token` |
+| 3 | **Host allow-list on every route** plus Origin/Referer allow-list on mutations (loopback by default; foreign Host/Origin → 403) | CSRF & **DNS-rebinding** (loopback is reachable from a browser page) | `host_allowed` (`api/security.py`), `Guard._origin_ok` |
+| 4 | **Security headers** on every response: CSP (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` | XSS blast-radius, MIME sniffing, clickjacking (CWE-79/1021) | `SECURITY_HEADERS` (`api/security.py`), added by `Guard` |
+| 5 | **JSON body-size limit** (2 MB), a stated `Content-Length` (chunked uploads → 411), and `Content-Type: application/json` required; a refused upload is discarded for at most 2 seconds | Oversized-body DoS, malformed-body hangs/crashes, type confusion (ASVS V5) | `Guard._refusal` |
 | 6 | **SSRF allow-list with IP pinning** on `llm_base_url`: http(s) only; loopback by default; private/RFC1918 hosts require explicit `SOCIOSIM_LLM_ALLOWED_HOSTS`; block link-local incl. cloud-metadata `169.254.169.254`, multicast, reserved. The allow-list check runs on every transport call and returns the exact IP it checked; the TCP connection is made to **that pinned IP** (original hostname kept for the Host header and TLS SNI/certificate checks), so no second DNS lookup exists for a rebinding server to exploit. Any 3xx response is a hard error, never followed | SSRF to internal/metadata services incl. DNS-rebind TOCTOU (A10 / CWE-918) | `validate_llm_url`, `_PinnedHTTP(S)Connection` |
-| 7 | **Path jail** on `/static/` (canonicalize + contain to dir) | Path traversal / symlink escape (CWE-22) | `safe_static_path` |
-| 8 | No client input reflected into response headers | CRLF/header injection (stdlib caveat, bpo-32084) | response builders |
-| 9 | **Token-bucket rate limit on state-changing POSTs** (60/min, burst 20 → HTTP 429). A local DoS guard against runaway scripts/browser loops — NOT authentication and not an enterprise WAF | Runaway-request DoS on the single-user server | `_RateLimiter`, `Handler.do_POST` |
+| 7 | **Path jail** on `/static/`: only plain names separated by single slashes are looked up at all, then canonicalize + contain to dir | Path traversal / symlink escape (CWE-22); a web page making Windows sign in to a remote host through `/static///host/share` (CWE-73) | `safe_static_path` (`api/static_files.py`) |
+| 8 | No client input reflected into response headers | CRLF/header injection | `socio_sim/api/routes/` |
+| 9 | **Token-bucket rate limit on state-changing POSTs** (60/min, burst 20 → HTTP 429). A local DoS guard against runaway scripts/browser loops — NOT authentication and not an enterprise WAF | Runaway-request DoS on the single-user server | `RateLimiter` (`api/security.py`), `Guard._refusal` |
+| 10 | **No internal detail in errors**: a crash answers `{"error": "internal error"}`; the traceback goes to the server's own log. FastAPI's interactive docs and schema pages are off | Information disclosure (A05) | `api/app.py` |
+
+Two properties of the server software to know about:
+- A request so malformed that Uvicorn cannot read it as HTTP gets Uvicorn's own
+  plain-text 400, without the security headers. It never reaches the application.
+- FastAPI depends on `opentelemetry-api`. That package only defines interfaces
+  and sends nothing unless a separate SDK and exporter are installed and set up.
+  SocioSim installs neither.
 
 ## LLM response-cache trust model (summary)
 

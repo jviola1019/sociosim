@@ -1,7 +1,7 @@
 """Run registry — a lightweight SQLite database of completed runs.
 
 Gives the web console persistent history: every finished run is recorded so it
-can be reopened, compared, or exported later. Stdlib sqlite3 only (no install).
+can be reopened, compared, or exported later. Uses Python's own sqlite3.
 One row per run; the full JSON result payload is stored alongside summary
 columns used for the history list and comparisons.
 """
