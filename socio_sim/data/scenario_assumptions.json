@@ -319,7 +319,7 @@
       "value": 0.92,
       "units": "probability",
       "scope": "Synthetic platform-mechanics scenario default",
-      "rationale": "Probability the simulated human reviewer reaches the policy-correct decision. Scenario assumption; not a measured reviewer-accuracy study (see AUDIT_LOG.md Q-REVIEW, still open: reviewer ground-truth heuristic needs its own writeup)."
+      "rationale": "Probability the simulated human reviewer reaches the policy-correct decision. Scenario assumption; not a measured reviewer-accuracy study. A post counts as violating when it truly belongs to a harmful category or to a category the rule names."
     },
     {
       "id": "assumption.runconfig.human_review_delay_ticks",
@@ -390,6 +390,36 @@
       "units": "probability",
       "scope": "Synthetic platform-mechanics scenario default",
       "rationale": "Watts-Strogatz rewiring probability fallback default."
+    },
+    {
+      "id": "assumption.moderation.appeal_rate_min",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Lowest chance that an author appeals a removal",
+      "path": "socio_sim.moderation.workflow.APPEAL_RATE_MIN",
+      "value": 0.2,
+      "units": "probability",
+      "scope": "Synthetic moderation-workflow mechanics",
+      "rationale": "Chance of an appeal from an author with the lowest attitude to moderation. A modeling choice; not a measured appeal rate."
+    },
+    {
+      "id": "assumption.moderation.appeal_rate_per_attitude",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Rise in appeal chance with attitude to moderation",
+      "path": "socio_sim.moderation.workflow.APPEAL_RATE_PER_ATTITUDE",
+      "value": 0.6,
+      "units": "probability per unit of moderation attitude [0,1]",
+      "scope": "Synthetic moderation-workflow mechanics",
+      "rationale": "Added in proportion to the author's simulated attitude, so appeal chances run from 0.2 to 0.8. A modeling choice; not a measured relationship."
+    },
+    {
+      "id": "assumption.moderation.justified_removal_reversal_rate",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Chance that a justified removal is reversed on appeal",
+      "path": "socio_sim.moderation.workflow.JUSTIFIED_REMOVAL_REVERSAL_RATE",
+      "value": 0.05,
+      "units": "probability",
+      "scope": "Synthetic moderation-workflow mechanics",
+      "rationale": "Error rate of the simulated appeal reviewer when the post did break the rule. A modeling choice; not a measured reversal rate."
     },
     {
       "id": "assumption.auction.reserve_price",

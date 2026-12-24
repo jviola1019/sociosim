@@ -1,6 +1,7 @@
 """Proportion-statistics helpers: Newcombe, BH-FDR, two-proportion p-value."""
 
 import numpy as np
+import pytest
 
 from socio_sim.stats import (benjamini_hochberg, newcombe_diff_ci,
                              two_proportion_p)
@@ -83,3 +84,21 @@ def test_prob_diff_positive_symmetry_and_separation():
     # arm 1 clearly lower -> near 0
     assert prob_diff_positive(20, 100, 80, 100) < 0.01
     assert np.isnan(prob_diff_positive(1, 0, 1, 10))
+
+
+@pytest.mark.parametrize("x1,n1,x2,n2", [
+    (3, 200, 1, 80),        # rare sales, small ad-free group: the usual case here
+    (1, 5, 0, 5),           # tiny groups, where the prior matters most
+    (260, 2000, 230, 2000),
+])
+def test_prob_diff_positive_matches_exact_integration(x1, n1, x2, n2):
+    from scipy import integrate
+    from scipy import stats as ss
+
+    from socio_sim.stats import prob_diff_positive
+    one = ss.beta(x1 + 0.5, n1 - x1 + 0.5)
+    two = ss.beta(x2 + 0.5, n2 - x2 + 0.5)
+    # Integrating over the quantile avoids the peak at 0 that rare events cause.
+    exact, _ = integrate.quad(lambda q: two.cdf(one.ppf(q)), 0, 1)
+    # Four standard errors of the 20,000 draws, at most.
+    assert prob_diff_positive(x1, n1, x2, n2) == pytest.approx(exact, abs=0.0142)
