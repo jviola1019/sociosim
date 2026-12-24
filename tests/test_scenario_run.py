@@ -16,7 +16,7 @@ from socio_sim.scenario import Scenario
 from socio_sim.scenario.compile import compile_scenario
 from socio_sim.scenario.definition import read_scenario
 from socio_sim.scenario.money import to_minor
-from socio_sim.scenario.results import real_size_results
+from socio_sim.scenario.results import assumed_numbers, real_size_results
 
 ROOT = Path(__file__).parents[1]
 KEYS = ("views", "clicks", "ad_sales")
@@ -131,6 +131,34 @@ def test_each_campaign_keeps_its_own_product_length_and_price():
         assert r["sales_value_minor"] == pytest.approx(r["ad_sales"] * price, abs=1)
 
 
+def test_numbers_nobody_entered_are_listed_once():
+    s = scenario(cpm=None)
+    s.products[0].category = "online_shop"
+    s.products.append(s.products[0].model_copy(update={"category": "retail"}))
+    own = {"product": 1, "budget_minor": 1, "click_rate": 0.0, "purchase_rate": 0.05, "market_cpm_minor": 1}
+    s.campaigns += [s.campaigns[0], type(s.campaigns[0])(**own)]
+    assert assumed_numbers(s) == [
+        "Ads cost USD 8.00 per thousand views. This is our assumption, not a measured price. "
+        "Marketing firms report averages from about $1 to $18. If you have an ad account, use its price.",
+        "1.05% of views get a click. This is the middle of 7 US Facebook ad campaigns by online shops "
+        "from 2015, which ranged from 0.63% to 9.09%. Use your own rate if you know it.",
+        "5% of clicks lead to a sale. This is our assumption, not a measured rate. "
+        "Use your own rate if you know it."]
+    s.campaigns = s.campaigns[-1:]
+    assert assumed_numbers(s) == []
+
+
+@pytest.mark.parametrize("category,line", [
+    ("other", "0.76% of views get a click. This is the middle of 15 US Facebook ad campaigns "
+              "from 2015, which ranged from 0.04% to 9.09%."),
+    ("retail", "0.23% of views get a click. This is the middle of 5 US Facebook ad campaigns "
+               "by retailers from 2015, which ranged from 0.12% to 3.33%.")])
+def test_a_click_rate_we_chose_names_its_source(category, line):
+    s = scenario()
+    s.products[0].category = category
+    assert any(x.startswith(line) for x in assumed_numbers(s))
+
+
 def test_views_need_no_excuse():
     assert run(scenario())["why_no_views"] is None
 
@@ -157,6 +185,8 @@ def test_the_example_runs_from_the_command_line(tmp_path):
          "--out", str(tmp_path)], cwd=ROOT, capture_output=True, text=True, timeout=300)
     assert out.returncode == 0, out.stderr
     assert "Ad sales" in out.stdout and "synthetic" in out.stdout.lower()
+    assert "What we assumed" in out.stdout and "not a measured price" in out.stdout
+    assert len(json.loads((tmp_path / "results.json").read_text())["assumed"]) == 3
 
 
 def test_what_the_command_prints_and_saves(tmp_path, capsys):

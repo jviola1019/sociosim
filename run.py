@@ -331,6 +331,10 @@ def run_scenario(path: Path, out_dir: str) -> int:
     print(f"\nNormal sales in {length(longest_weeks(s))}, without ads")
     for p in results["products"]:
         print(f"  {p['name']}: {p['normal_sales']:,}")
+    if results["assumed"]:
+        print("\nWhat we assumed, because the file does not say")
+        for line in results["assumed"]:
+            print(f"  - {line}")
     print(f"\nResults:  {out / 'results.json'}")
     print(f"Report:   {out / 'report.md'} (the simulated people, not scaled up: harmful posts, "
           "moderation, engagement, network)")

@@ -33,10 +33,20 @@ and sales value for the whole business, in its own currency, and saves them as
 - The click rate (`click_rate`) is the average person's before they tire. In a
   run it ends up lower, by about a sixth in the example; the output shows both
   the clicks and their share of views.
-- **A product category changes the click rate a lot.** Categories use click rates
-  measured on Chinese display ads in 2013, from 0.03% to 0.44%. Without a
-  category the rate is 1.2%, which has no measured source. If you know your own
-  rate, enter it.
+- **If you know your own numbers, enter them.** For a price, click rate or
+  purchase rate you leave out, the tool assumes one and lists it under "What we
+  assumed", and in `results.json` under `assumed`.
+- Without a click rate, the product's `category` decides: `online_shop` 1.05%,
+  `retail` 0.23%, `other` 0.76%. These are the middle rates of 15 US Facebook
+  campaigns from 2015 ([Gordon and others, 2019](https://doi.org/10.1287/mksc.2018.1135)).
+  Single campaigns in that study ranged from 0.04% to 9.09%.
+- `interests` and `only_interests` match a person's **main** interest only.
+  Someone who likes sports second-most is not reached by an ad for sports fans.
+- Each campaign keeps its own group of people from seeing it
+  (`ads.kept_ad_free`), to compare against. Someone kept from one campaign can
+  still see another.
+- A share set in `platform.harmful_shares` replaces the overall `harmful_level`
+  for that type. The level still applies to the types you leave out.
 - Ad sales come on top of normal sales. They include sales shortly after the
   campaign ends. If your purchase rate counts people who would have bought
   anyway, so do the ad sales.

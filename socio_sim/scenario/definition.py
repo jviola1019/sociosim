@@ -73,7 +73,7 @@ class Audience(_Part):
     people: Annotated[int, Field(ge=100, le=1_000_000_000), Control(
         "How many people?", 2, unit="people")]
     ages: Annotated[Ages, Field(min_length=1), Control("Ages", 2)] = AGE_GROUPS.tolist()[1:]
-    interests: Annotated[Interests, Control("Interests", 2)] = []       # empty: any
+    interests: Annotated[Interests, Control("Main interests", 2)] = []  # empty: any
     connection_style: Annotated[Literal["social_network", "communities"], Control(
         "How are people connected?", 2, advanced=True)] = "social_network"
     connections: Annotated[int, Field(ge=2, le=50), Control(
@@ -93,7 +93,8 @@ class Platform(_Part):
     harmful_level: Annotated[Literal["low", "typical", "high"], Control(
         "How much harmful content?", 2, advanced=True)] = "typical"
     harmful_shares: Annotated[dict[Literal[HARMFUL_CATEGORIES], Share], Control(
-        "Adjust each type", 2, advanced=True, unit="% of posts")] = {}
+        "Set one harmful type yourself (replaces the level above)", 2, advanced=True,
+        unit="% of posts")] = {}
     ai_share: Annotated[Share, Control(
         "Posts made with AI", 2, advanced=True, unit="%")] = _default_base_rates()["ai_generated"]
     flag_precision: Annotated[float, Field(ge=0.01, le=1), Control(
@@ -122,7 +123,7 @@ class Platform(_Part):
 class AdRules(_Part):
     label_ads: Annotated[bool, Control("Label ads as ads", 3, advanced=True)] = True
     kept_ad_free: Annotated[float, Field(ge=0.05, le=0.5), Control(
-        "People kept ad-free, to compare against", 3, advanced=True, unit="%"
+        "People kept from seeing each campaign, to compare against", 3, advanced=True, unit="%"
     )] = RunConfig.holdout_fraction
     daily_limit: Annotated[int, Field(ge=1, le=20), Control(
         "Most ads per person per day", 3, advanced=True, unit="ads"
@@ -149,7 +150,7 @@ class AdCampaign(_Part):
     # Empty: everyone in the audience.
     only_ages: Annotated[Ages, Control("Show only to these ages", 3, advanced=True)] = []
     only_interests: Annotated[Interests, Control(
-        "Show only to these interests", 3, advanced=True)] = []
+        "Show only to people whose main interest is", 3, advanced=True)] = []
 
 
 class Rival(_Part):
