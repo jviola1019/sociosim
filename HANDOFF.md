@@ -16,7 +16,8 @@
 - **Next:** plan 3, the interface. It starts with mockups for the owner and with
   timed run sizes, before any interface code.
 - **Open, needs the owner:** a cited source for the $8.00 market price per
-  thousand views, before plan 3 shows it as a default; a `LICENSE` file; whether
+  thousand views, before plan 3 shows it as a default; the 1.2% default click
+  rate, which has no source and is 3 to 40 times the sourced category rates; a `LICENSE` file; whether
   "How alike are connected people?" is worth keeping (weak effect, see
   `KNOWN_LIMITATIONS.md`); adding the `controls` and `windows` CI jobs to the
   required checks.

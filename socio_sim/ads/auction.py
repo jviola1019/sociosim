@@ -51,6 +51,7 @@ class AdSystem:
         self.expected = {c.id: ExpectedAds() for c in campaigns}
         self.personas = personas
         self._mean_habit = float(np.mean(personas.base_conversion))
+        self._mean_response = 0.5 + float(np.mean(personas.ad_responsiveness))
         self.state = state
         self.engine = engine
         self.log = log
@@ -221,10 +222,11 @@ class AdSystem:
     def simulate_response(self, agent_id: int, creative: ContentItem, tick: int):
         campaign = next(c for c in self.campaigns if c.id == creative.campaign_id)
         fatigue_mult = 1.0 / (1.0 + float(self.state.fatigue[agent_id]))
-        p_click = np.clip(
-            campaign.base_ctr
-            * (0.5 + float(self.personas.ad_responsiveness[agent_id]))
-            * fatigue_mult, 0, 1)
+        response = 0.5 + float(self.personas.ad_responsiveness[agent_id])
+        if self.market_priced:
+            # An entered click rate is the average person's; people keep their differences.
+            response /= self._mean_response
+        p_click = np.clip(campaign.base_ctr * response * fatigue_mult, 0, 1)
         p_sale = float(p_click) * campaign.base_cvr
         expected = self.expected[campaign.id]
         expected.clicks += float(p_click)

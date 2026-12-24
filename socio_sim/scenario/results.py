@@ -32,7 +32,7 @@ def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
             "return_on_spend": sales_value / spend if spend else None,
             "why_no_views": None if views else _why_no_views(result, entered, ran)})
     weeks = longest_weeks(s)
-    return {"campaigns": campaigns,
+    return {"currency": s.currency, "campaigns": campaigns,
             "products": [{"name": p.name, "normal_sales": p.weekly_sales * weeks}
                          for p in s.products]}
 
@@ -47,10 +47,13 @@ def _why_no_views(result: RunResult, entered: AdCampaign, ran: Campaign) -> str:
         return "highest price below the market"
     if ran.initial_budget < ran.market_cpm / 1000:
         return "too few simulated people for a budget this small"
-    chances = [e for e in result.log.by_kind("ad_opportunity")
-               if e["data"]["campaign_id"] == ran.id and not e["data"]["holdout"]]
-    if not chances:
+    matches = [e for e in result.log.by_kind("ad_opportunity")
+               if e["data"]["campaign_id"] == ran.id]
+    if not matches:
         return "no simulated person matches"
+    chances = [e for e in matches if not e["data"]["holdout"]]
+    if not chances:
+        return "everyone who matches is kept ad-free"
     blocked = [e for e in result.log.by_kind("ad_auction")
                if e["data"]["campaign_id"] == ran.id and "blocked_rule" in e["data"]]
     if len(blocked) == len(chances):

@@ -3,6 +3,36 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-24: studio plan 2, engine and scenarios
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| ST2-01 | P1 | Equal ad offers always went to the first campaign in the list, and the price paid did not depend on the market | Market price per thousand views, highest price per campaign, ties settled by seeded chance (scenario files) | **DONE** (`e8d2308`) |
+| ST2-02 | P2 | A budget was spent as fast as people came by | Even spending over the campaign's length | **DONE** (`a60a695`) |
+| ST2-03 | P2 | Sales without ads could not be entered | Normal weekly sales as an input | **DONE** (`c0f1ce7`) |
+| ST2-04 | P2 | One run counts a handful of ad sales, mostly luck | Known chances summed beside the counts | **DONE** (`36f0360`) |
+| ST2-05 | P2 | Several settings could change nothing without anyone noticing | `tests/test_controls_live.py`, its own CI job | **DONE** (`3191668`) |
+| ST2-06 | P1 | Found in review: an entered click rate of 4% came out as 3.1% for people who had not tired | The entered rate is now the average person's | **DONE** |
+| ST2-07 | P2 | Found in review: "no simulated person matches" was shown when all who matched were in the ad-free group | Its own reason | **DONE** |
+| ST2-08 | P2 | Found in review: the scenario command left out the run report, so 21 controls moved nothing it showed; `results.json` had no currency; an unspent budget had no explanation; ad sales did not say they come on top of normal sales | Report saved, currency added, both lines added | **DONE** |
+| ST2-09 | P3 | The usage page listed 23 of 32 command line options | All listed; a test keeps it so | **DONE** (`5aa6144`) |
+
+New tests were checked against deliberately broken code: two controls cut off
+from the engine, the old click rate, and results matched to the wrong campaign.
+Each break made its test fail.
+
+Full checks:
+
+```text
+139dc13  tests: 65/65 jobs, 598 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (tasks 1 to 6)
+2116d1e  tests: 66/66 jobs, 618 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (task 7)
+5aa6144  tests: 67/67 jobs, 620 passed, 0 failed, 1 skipped   lint 0   5 scans 0   coverage 94% (gate 85%)   (before the review)
+```
+
+Measured on the way: "How alike are connected people?" moves harmful views by
+about half a percentage point from 0% to 80%, and in the expected direction in
+19 of 24 paired runs. The planned check passes; the control is weak.
+
 ## Session 2026-12-24: deferred maintenance (from main @ 090337c)
 
 `main` is green after the plan 1 merge: run 51533830426, success on the exact

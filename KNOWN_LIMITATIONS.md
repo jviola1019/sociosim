@@ -37,6 +37,8 @@ This file tracks the evidence-first operating limits after the v4 remediation.
   sampled people shows no views, and the result says so.
 - Rivals pay the market price of your longest campaign and advertise to your
   whole audience.
+- "Wrong removals reversed on appeal" changes little unless many posts are
+  removed wrongly. At the default settings, 400 people file about 5 appeals.
 - "How alike are connected people?" has a weak effect. From 0% to 80%, harmful
   views rose by about half a percentage point, in 19 of 24 paired runs.
 

@@ -279,7 +279,8 @@ def run_sim(cfg: RunConfig, n_replicates: int = 1, workers: int = 1, media: int 
 
 
 def run_scenario(path: Path, out_dir: str) -> int:
-    from socio_sim.scenario.compile import MAX_WEEKS, compile_scenario, total_budget_minor
+    from socio_sim.scenario.compile import (MAX_WEEKS, compile_scenario, longest_weeks,
+                                            total_budget_minor)
     from socio_sim.scenario.definition import read_scenario
     from socio_sim.scenario.money import to_major
     from socio_sim.scenario.results import real_size_results
@@ -296,35 +297,43 @@ def run_scenario(path: Path, out_dir: str) -> int:
     def money(minor: int) -> str:
         return f"{s.currency} {to_major(minor, s.currency):,}"
 
-    weeks = c.config.n_ticks // 168
-    print(f"{s.name}: simulating {c.config.n_agents:,} people for {weeks} weeks. "
+    def length(weeks: int) -> str:
+        return "1 week" if weeks == 1 else f"{weeks} weeks"
+
+    print(f"{s.name}: simulating {c.config.n_agents:,} people for {length(c.config.n_ticks // 168)}. "
           f"Each stands for {c.people_scale:,.4g} of your {s.audience.people:,}.", flush=True)
     a = run_and_analyze(replace(c.config, out_dir=out_dir), campaigns_fn=c.campaigns)
     results = real_size_results(a.result, s, c)
-    results_file = Path(out_dir) / "results.json"
-    results_file.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    out = Path(out_dir)
+    (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    (out / "report.md").write_text(a.report_md, encoding="utf-8")
 
     print("\nSynthetic results at the size of your business. They follow from the numbers "
           "you entered\nand the defaults for the rest; they are not a forecast.")
     for i, (entered, r) in enumerate(zip(s.campaigns, results["campaigns"]), 1):
-        print(f"\nCampaign {i}: {r['product']}, {entered.weeks} weeks")
-        ratio = r["return_on_spend"]
+        print(f"\nCampaign {i}: {r['product']}, {length(entered.weeks)}")
+        ratio, budget = r["return_on_spend"], total_budget_minor(entered)
+        click_rate = f" ({r['clicks'] / r['views']:.2%} of views)" if r["views"] else ""
         for label, value in (
-                ("Spent", f"{money(r['spend_minor'])} of {money(total_budget_minor(entered))}"),
+                ("Spent", f"{money(r['spend_minor'])} of {money(budget)}"),
                 ("Views", f"{r['views']:,}"),
-                ("Clicks", f"{r['clicks']:,.0f}"),
-                ("Ad sales", f"{r['ad_sales']:,.0f}"),
+                ("Clicks", f"{r['clicks']:,.0f}{click_rate}"),
+                ("Ad sales", f"{r['ad_sales']:,.0f}, on top of normal sales"),
                 ("Sales value", money(r["sales_value_minor"])),
                 ("Return on spend", "none" if ratio is None else f"{ratio:.2f} times the spend")):
             print(f"  {label:16s} {value}")
         if r["why_no_views"]:
             print(f"  {'Why no views':16s} {r['why_no_views']}")
+        elif r["spend_minor"] < 0.95 * budget:
+            print("  The rest was not spent: there were too few ad views at this price.")
         if entered.weeks > MAX_WEEKS:
             print(f"  The first {MAX_WEEKS} weeks were simulated; the rest is taken to be the same.")
-    print("\nNormal sales in the same period, without ads")
+    print(f"\nNormal sales in {length(longest_weeks(s))}, without ads")
     for p in results["products"]:
         print(f"  {p['name']}: {p['normal_sales']:,}")
-    print(f"\nResults:  {results_file}")
+    print(f"\nResults:  {out / 'results.json'}")
+    print(f"Report:   {out / 'report.md'} (the simulated people, not scaled up: harmful posts, "
+          "moderation, engagement, network)")
     print(f"Deterministic replay: {a.replay['msg']}")
     return 1 if a.replay["ok"] is False else 0
 

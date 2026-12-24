@@ -30,6 +30,18 @@ and sales value for the whole business, in its own currency, and saves them as
   views (`market_cpm_minor`). No default exists for other currencies.
 - A campaign longer than 4 weeks is simulated for 4; the rest is taken to be the
   same, and the output says so.
+- The click rate (`click_rate`) is the average person's before they tire. In a
+  run it ends up lower, by about a sixth in the example; the output shows both
+  the clicks and their share of views.
+- **A product category changes the click rate a lot.** Categories use click rates
+  measured on Chinese display ads in 2013, from 0.03% to 0.44%. Without a
+  category the rate is 1.2%, which has no measured source. If you know your own
+  rate, enter it.
+- Ad sales come on top of normal sales. They include sales shortly after the
+  campaign ends. If your purchase rate counts people who would have bought
+  anyway, so do the ad sales.
+- `report.md`, in the same folder, covers harmful posts, moderation, engagement
+  and the network, for the simulated people only.
 - A mistake in the file is listed by its place, such as
   `campaigns.0.budget_minor: Field required`. Counting starts at 0.
 

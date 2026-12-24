@@ -48,19 +48,20 @@ python run.py --scenario examples/scenario_trail_shoe.json
 Campaign 1: Trail shoe, 4 weeks
   Spent            USD 4,999.23 of USD 5,000.00
   Views            620,000
-  Clicks           4,828
-  Ad sales         241
-  Sales value      USD 31,138.91
-  Return on spend  6.23 times the spend
+  Clicks           6,185 (1.00% of views)
+  Ad sales         309, on top of normal sales
+  Sales value      USD 39,892.30
+  Return on spend  7.98 times the spend
 
-Normal sales in the same period, without ads
+Normal sales in 4 weeks, without ads
   Trail shoe: 160
 ```
 
 These are simulated results, not a forecast. They follow from the numbers in the
-file and from defaults nobody has measured for your business, such as a 1.2%
-click rate, a 5% purchase rate and $8.00 per thousand ad views. Put in your own
-rates before drawing conclusions. How to write a file: `docs/usage.md`.
+file and from defaults nobody has measured for your business: a 1.2% click rate
+(lower in the result, because people tire of scrolling), a 5% purchase rate and
+$8.00 per thousand ad views. Put in your own rates before drawing conclusions.
+How to write a file: `docs/usage.md`.
 
 ### Web console security model
 

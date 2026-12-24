@@ -43,3 +43,10 @@ def test_summing_removes_most_of_the_noise(runs):
 def test_sales_that_land_after_the_run_are_only_in_the_full_total(runs):
     assert all(0.9 * r.expected < r.expected_in_run < r.expected for r in runs)
     assert all(r.expected == pytest.approx(0.2 * r.expected_clicks) for r in runs)
+
+
+def test_an_entered_click_rate_is_the_average_persons():
+    """Nobody tires in this week without a feed; in a full run people do."""
+    ads = run_ads([camp("a", market_cpm=8.0, base_ctr=0.04)])
+    views = sum("price" in e["data"] for e in ads.log.by_kind("ad_auction"))
+    assert ads.expected["a"].clicks / views == pytest.approx(0.04, rel=0.05)

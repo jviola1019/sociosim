@@ -1,6 +1,7 @@
 """A scenario becomes engine inputs, and the results come back at the size of
 the real business, in its own currency."""
 
+import json
 import os
 import subprocess
 import sys
@@ -9,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+import run as run_cli
 from socio_sim.engine import Simulation
 from socio_sim.scenario import Scenario
 from socio_sim.scenario.compile import compile_scenario
@@ -103,6 +105,32 @@ def test_no_views_is_explained(change, why):
     assert (r["views"], r["return_on_spend"], r["why_no_views"]) == (0, None, why)
 
 
+def test_everyone_who_matches_can_be_in_the_ad_free_group():
+    s = scenario(people=1000, simulated=100, only_ages=["65+"], only_interests=["health"])
+    s.ads.kept_ad_free = 0.5
+    for s.run.random_seed in range(40):
+        c = compile_scenario(s)
+        result = Simulation(c.config, campaigns=c.campaigns(c.config)).run()
+        offers = [e["data"]["holdout"] for e in result.log.by_kind("ad_opportunity")]
+        if offers and all(offers):
+            break
+    r = real_size_results(result, s, c)["campaigns"][0]
+    assert (r["views"], r["why_no_views"]) == (0, "everyone who matches is kept ad-free")
+
+
+def test_each_campaign_keeps_its_own_product_length_and_price():
+    s = scenario(rivals=[{"name": "Rival", "budget_minor": 20_000}])
+    s.products.append(s.products[0].model_copy(update={"name": "Sock", "price_minor": 900}))
+    s.campaigns.append(s.campaigns[0].model_copy(
+        update={"product": 1, "weeks": 3, "budget_minor": 60_000}))
+    shoe, sock = full_results(s)["campaigns"]
+    assert (shoe["product"], sock["product"]) == ("Shoe", "Sock")
+    assert shoe["spend_minor"] == pytest.approx(10_000, rel=0.03)
+    assert sock["spend_minor"] == pytest.approx(60_000, rel=0.03)
+    for r, price in ((shoe, 12_900), (sock, 900)):
+        assert r["sales_value_minor"] == pytest.approx(r["ad_sales"] * price, abs=1)
+
+
 def test_views_need_no_excuse():
     assert run(scenario())["why_no_views"] is None
 
@@ -129,6 +157,20 @@ def test_the_example_runs_from_the_command_line(tmp_path):
          "--out", str(tmp_path)], cwd=ROOT, capture_output=True, text=True, timeout=300)
     assert out.returncode == 0, out.stderr
     assert "Ad sales" in out.stdout and "synthetic" in out.stdout.lower()
+
+
+def test_what_the_command_prints_and_saves(tmp_path, capsys):
+    s = scenario(people=200, budget="100000", currency="EUR", weekly_sales=3)
+    file = tmp_path / "s.json"
+    file.write_text(s.model_dump_json(), encoding="utf-8")
+    assert run_cli.run_scenario(file, str(tmp_path / "out")) == 0
+    printed = capsys.readouterr().out
+    assert "of EUR 100,000.00" in printed
+    assert "The rest was not spent" in printed          # 200 people cannot see that many ads
+    assert "on top of normal sales" in printed
+    assert json.loads((tmp_path / "out/results.json").read_text())["currency"] == "EUR"
+    # Harmful posts, moderation and the network are only in the report.
+    assert "Harmful-content exposure" in (tmp_path / "out/report.md").read_text(encoding="utf-8")
 
 
 def test_names_the_console_cannot_show_do_not_stop_the_run(tmp_path):

@@ -1,5 +1,6 @@
 """No dead controls: moving any control from low to high must move, in the
-expected direction and for every seed, a result the user can see.
+expected direction and for every seed, a result the user can see: in the
+scenario's results, in the run report, or on the posts and ads themselves.
 
 A failing case means the control, or what is believed about it, is wrong. Find
 out which. Do not flip a direction or drop a case to get a pass.
