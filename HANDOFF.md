@@ -12,7 +12,7 @@
 - **For plan 3:** build the form from `iter_controls()`, compile with
   `compile_scenario`, show `real_size_results`. A new control needs a case in
   `tests/test_controls_live.py` in the same commit.
-- **Builds on** the maintenance branch (PR #12); merge that one first.
+- **PR #13.** It builds on the maintenance branch (PR #12); merge that one first.
 - **Next:** plan 3, the interface. It starts with mockups for the owner and with
   timed run sizes, before any interface code.
 - **Open, needs the owner:** a cited source for the $8.00 market price per

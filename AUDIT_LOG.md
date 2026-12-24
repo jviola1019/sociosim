@@ -12,9 +12,9 @@ Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 | ST2-03 | P2 | Sales without ads could not be entered | Normal weekly sales as an input | **DONE** (`c0f1ce7`) |
 | ST2-04 | P2 | One run counts a handful of ad sales, mostly luck | Known chances summed beside the counts | **DONE** (`36f0360`) |
 | ST2-05 | P2 | Several settings could change nothing without anyone noticing | `tests/test_controls_live.py`, its own CI job | **DONE** (`3191668`) |
-| ST2-06 | P1 | Found in review: an entered click rate of 4% came out as 3.1% for people who had not tired | The entered rate is now the average person's | **DONE** |
-| ST2-07 | P2 | Found in review: "no simulated person matches" was shown when all who matched were in the ad-free group | Its own reason | **DONE** |
-| ST2-08 | P2 | Found in review: the scenario command left out the run report, so 21 controls moved nothing it showed; `results.json` had no currency; an unspent budget had no explanation; ad sales did not say they come on top of normal sales | Report saved, currency added, both lines added | **DONE** |
+| ST2-06 | P1 | Found in review: an entered click rate of 4% came out as 3.1% for people who had not tired | The entered rate is now the average person's | **DONE** (`b3a9258`) |
+| ST2-07 | P2 | Found in review: "no simulated person matches" was shown when all who matched were in the ad-free group | Its own reason | **DONE** (`b3a9258`) |
+| ST2-08 | P2 | Found in review: the scenario command left out the run report, so 21 controls moved nothing it showed; `results.json` had no currency; an unspent budget had no explanation; ad sales did not say they come on top of normal sales | Report saved, currency added, both lines added | **DONE** (`b3a9258`) |
 | ST2-09 | P3 | The usage page listed 23 of 32 command line options | All listed; a test keeps it so | **DONE** (`5aa6144`) |
 
 New tests were checked against deliberately broken code: two controls cut off
@@ -27,6 +27,13 @@ Full checks:
 139dc13  tests: 65/65 jobs, 598 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (tasks 1 to 6)
 2116d1e  tests: 66/66 jobs, 618 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (task 7)
 5aa6144  tests: 67/67 jobs, 620 passed, 0 failed, 1 skipped   lint 0   5 scans 0   coverage 94% (gate 85%)   (before the review)
+b3a9258  tests: 68/68 jobs, 672 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (final code, with the controls test)
+```
+
+CI on `b3a9258` passed: `test`, `controls` and `windows`, run 51547408700.
+
+```text
+wheel QA passed: socio_sim-0.1.0-py3-none-any.whl (96 registered assets verified)   (built at 5aa6144)
 ```
 
 Measured on the way: "How alike are connected people?" moves harmful views by
