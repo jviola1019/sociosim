@@ -24,6 +24,13 @@ New tests were checked by breaking a copy of the code on purpose: two ways of
 skewing the ad and ad-free groups, a different prior in `prob_diff_positive`,
 and a reviewer that ignores its accuracy setting. Each break made its test fail.
 
+Full check on a separate checkout, with the newest package versions, as CI
+installs:
+
+```text
+07982a6  tests: 59/59 jobs, 554 passed, 0 failed, 1 skipped   lint 0   5 scans 0   coverage 93% (gate 85%)
+```
+
 Accepted, no change: Uvicorn's own answer to an unreadable request is a plain
 400 without our security headers; it carries no content from the application.
 
