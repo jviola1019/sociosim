@@ -30,9 +30,38 @@ python run.py --validate                # sensitivity + aggregate-fit diagnostic
 python run.py --backtest                # held-out aggregate-fit diagnostics
 ```
 
-All 23 CLI flags are documented in `docs/usage.md` (or `python run.py -h`).
+All options are documented in `docs/usage.md` (or `python run.py -h`).
 Determinism contract: the same config + seed produces a bit-identical event
 stream, with deterministic replay verified by SHA-256 comparison.
+
+### Run a scenario file
+
+A scenario file describes a business, its audience and its ads. This one sells a
+trail shoe for $129.00 to 50,000 people in the US, with $5,000 of ads over four
+weeks:
+
+```bash
+python run.py --scenario examples/scenario_trail_shoe.json
+```
+
+```text
+Campaign 1: Trail shoe, 4 weeks
+  Spent            USD 4,999.23 of USD 5,000.00
+  Views            620,000
+  Clicks           6,185 (1.00% of views)
+  Ad sales         309, on top of normal sales
+  Sales value      USD 39,892.30
+  Return on spend  7.98 times the spend
+
+Normal sales in 4 weeks, without ads
+  Trail shoe: 160
+```
+
+These are simulated results, not a forecast. They follow from the numbers in the
+file and from defaults nobody has measured for your business: a 1.2% click rate
+(lower in the result, because people tire of scrolling), a 5% purchase rate and
+$8.00 per thousand ad views. Put in your own rates before drawing conclusions.
+How to write a file: `docs/usage.md`.
 
 ### Web console security model
 

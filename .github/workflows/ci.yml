@@ -35,7 +35,10 @@ jobs:
           python scripts/secret_scan.py
           python scripts/numeric_provenance_scan.py
       - name: Tests (pytest + coverage gate)
-        run: pytest -q --cov=socio_sim --cov-report=term-missing --cov-fail-under=85
+        # The controls test has its own job, below.
+        run: >
+          pytest -q --cov=socio_sim --cov-report=term-missing --cov-fail-under=85
+          --deselect=tests/test_controls_live.py
       - name: E2E browser smoke (Playwright)
         run: pytest -q tests/test_e2e_playwright.py
       - name: Accessibility gate (axe-core, serious/critical = fail)
@@ -69,6 +72,19 @@ jobs:
           assert build_asgi(build_state("127.0.0.1"))
           print("installed wheel smoke OK")
           PY
+
+  # Every control must change a result. About 260 short simulations.
+  controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e .[dev]
+      - name: No dead controls
+        run: pytest -q tests/test_controls_live.py
 
   # Ports, Ctrl+C, file names, uploads and file locks work differently on Windows.
   windows:

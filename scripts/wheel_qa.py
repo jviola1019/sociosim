@@ -4,7 +4,7 @@ Goes beyond asset counts: loads the packaged registry, checks every
 registered asset exists in the wheel with a matching SHA-256, decodes one
 representative PNG per role (stdlib zlib/struct -- no Pillow), and asserts
 the packaged data manifests are present and parseable, and the web console's
-server and page are included. Run after
+server and page and the scenario format are included. Run after
 `python -m build --wheel`.
 """
 
@@ -25,8 +25,9 @@ REQUIRED_DATA = (
     "data/scenario_assumptions.json",
     "data/benchmarks/sourced_aggregates_v1.json",
 )
-# The console: its server and its page.
-REQUIRED_FILES = ("socio_sim/api/app.py", "socio_sim/web/static/index.html")
+# The console (its server and its page) and the scenario file format.
+REQUIRED_FILES = ("socio_sim/api/app.py", "socio_sim/web/static/index.html",
+                  "socio_sim/scenario/definition.py")
 EXPECTED_ROLE_COUNTS = {"feed-cover-v4-": 48, "ad-creative-v4-": 32,
                         "editorial-v4-": 16}
 

@@ -4,6 +4,27 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Added (2026-12-24 studio plan 2: scenarios at real size)
+- `python run.py --scenario FILE` runs a business described in a file: products,
+  prices, audience, ad campaigns and rivals. Results are for the whole business,
+  in any of 35 currencies. A campaign with no views says why. Example:
+  `examples/scenario_trail_shoe.json`; format: `docs/usage.md`.
+- Ads can be priced around a market price per thousand views, with a highest
+  price per campaign. Equal offers are settled by seeded chance, so the first
+  campaign in the list no longer wins every tie.
+- A campaign can spread its budget evenly over its length.
+- Normal weekly sales can be entered instead of simulated.
+- Clicks and ad sales are also reported as summed chances, which stay steady
+  where counted sales are only a handful.
+- The report shows how often ads appear beside harmful posts.
+- A test moves every scenario control from low to high and fails if no result
+  changes. It has its own CI job. Ad controls move the printed results; the
+  others move the run report, or the posts themselves.
+- `pydantic` is a direct requirement (FastAPI already installed it).
+
+Ad prices, spending and normal sales change only for scenario files. The web
+page, the other commands and saved runs otherwise behave as before.
+
 ### Fixed (2026-12-24 deferred maintenance)
 - `--bind` to a public address without its token or host list prints the reason
   instead of a traceback. The exit code is 1.

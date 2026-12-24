@@ -38,6 +38,7 @@ METRIC_EVIDENCE_IDS = {
     "welfare": "ev.scenario_assumption.default_parameters",
     "fairness": "ev.scenario_assumption.default_parameters",
     "minor_protection": "ev.scenario_assumption.default_parameters",
+    "brand_safety": "ev.scenario_assumption.default_parameters",
     "ads": "ev.scenario_assumption.default_parameters",
     "graph": "ev.scenario_assumption.default_parameters",
 }
@@ -131,6 +132,25 @@ def harmful_exposure(log: EventLog) -> tuple:
     counts = {aid: (per_agent_harm.get(aid, 0), n)
               for aid, n in per_agent_total.items()}
     return (harm / total if total else 0.0), counts
+
+
+def brand_safety(log: EventLog) -> dict:
+    """How often an ad sat directly before or after a harmful post in a feed.
+    A feed is what one person saw in one tick, in order. NaN without ads."""
+    truth = _truth_map(log)
+    feeds: dict = {}
+    for e in log.by_kind("impression"):
+        feeds.setdefault((e["actor_id"], e["tick"]), []).append(e)
+    ad_views = beside = 0
+    for feed in feeds.values():
+        harmful = [bool(truth.get(e["content_id"], set()) & HARMFUL) for e in feed]
+        for i, e in enumerate(feed):
+            if e["data"].get("strategy") == "ad":
+                ad_views += 1
+                beside += any(harmful[max(0, i - 1):i + 2])
+    return {"ad_views": ad_views, "beside_harmful": beside,
+            "rate": beside / ad_views if ad_views else float("nan"),
+            "ci": wilson_interval(beside, ad_views)}
 
 
 def appeal_stats(log: EventLog) -> dict:
@@ -342,6 +362,7 @@ def summarize_run(result, rng: np.random.Generator | None = None) -> dict:
         },
         "fairness": fairness_diagnostics(log, result.personas),
         "minor_protection": minor_protection(log, result.personas),
+        "brand_safety": brand_safety(log),
         "ads": _ads_with_fdr(log, result),
         "graph": result.graph_stats,
         "metric_provenance": metric_provenance(),

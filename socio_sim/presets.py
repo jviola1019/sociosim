@@ -171,8 +171,8 @@ PRESETS = {
         "label": "Brand-safety stress",
         "category": "Business",
         "desc": "Stress-tests a harmful-content environment under elevated "
-                "misinfo plus amplifier/spam adversaries. Ad-adjacency "
-                "suitability is not directly measured in this simulator.",
+                "misinfo plus amplifier/spam adversaries. The run report "
+                "counts ads shown directly beside harmful posts.",
         "sources": ["WFA/GARM Brand Safety Floor + Adjacency Standards (2020–22)"],
         "fields": {
             "jurisdictions": ["US"], "ads_enabled": True, "ftc_compliance": True,

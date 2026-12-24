@@ -392,6 +392,106 @@
       "rationale": "Watts-Strogatz rewiring probability fallback default."
     },
     {
+      "id": "assumption.ads.market_price_spread",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "How much ad prices vary from view to view",
+      "path": "socio_sim.ads.pricing.MARKET_PRICE_SPREAD",
+      "value": 0.5,
+      "units": "sigma of the log price",
+      "scope": "Synthetic ad-pricing mechanics",
+      "rationale": "Spread of single-view prices around the market price the user enters; about two thirds of views cost between 0.6 and 1.65 times the median. A modeling choice; not a measured price distribution."
+    },
+    {
+      "id": "assumption.ads.sale_delay_p",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "How soon an ad sale follows the click",
+      "path": "socio_sim.ads.auction.SALE_DELAY_P",
+      "value": 0.25,
+      "units": "chance per tick that the purchase goes through",
+      "scope": "Synthetic ad-response mechanics",
+      "rationale": "Sales follow the click after 3 ticks on average (geometric delay). Existing engine value, named so that summed and counted sales use the same number. A modeling choice; not a measured purchase delay."
+    },
+    {
+      "id": "assumption.scenario.market_cpm_usd",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Market price per thousand views, US dollars",
+      "path": "socio_sim.scenario.definition.MARKET_CPM_USD_MINOR",
+      "value": 800,
+      "units": "US cents per 1,000 views",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "A round starting figure without a cited source; one must be found before the interface shows it as a default. Used for dollar scenarios only."
+    },
+    {
+      "id": "assumption.scenario.click_rate",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Click rate without a product category",
+      "path": "socio_sim.scenario.definition.DEFAULT_CLICK_RATE",
+      "value": 0.012,
+      "units": "clicks per view",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "The same demo figure as the web campaign editor (assumption.web.campaign_editor_defaults). Not a measured click rate."
+    },
+    {
+      "id": "assumption.scenario.connections",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Typical connections per person",
+      "path": "socio_sim.scenario.definition.Audience.connections",
+      "value": 10,
+      "units": "connections",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "The average the engine's default network gives (5 new ties per joining person). A modeling choice; not a measured count."
+    },
+    {
+      "id": "assumption.scenario.friends_know",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Do friends know each other?",
+      "path": "socio_sim.scenario.definition.Audience.friends_know",
+      "value": 0.3,
+      "units": "probability",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "Chance that a new tie closes a triangle; the engine's existing fallback for this network type. A modeling choice; not a measured rate."
+    },
+    {
+      "id": "assumption.scenario.harmful_low",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Harmful content: low",
+      "path": "socio_sim.scenario.compile.HARMFUL_LEVEL['low']",
+      "value": 0.5,
+      "units": "times the usual share",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "Half the engine's usual share of each harmful type. A modeling choice; not a measured platform."
+    },
+    {
+      "id": "assumption.scenario.harmful_high",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Harmful content: high",
+      "path": "socio_sim.scenario.compile.HARMFUL_LEVEL['high']",
+      "value": 2.0,
+      "units": "times the usual share",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "Twice the engine's usual share of each harmful type. A modeling choice; not a measured platform."
+    },
+    {
+      "id": "assumption.scenario.connections_slowly",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Connections change slowly",
+      "path": "socio_sim.scenario.compile.CONNECTION_CHANGE['slowly']",
+      "value": 0.01,
+      "units": "chance per active person per day, for gaining and for losing a tie",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "A modeling choice; not a measured rate of following or unfollowing."
+    },
+    {
+      "id": "assumption.scenario.connections_quickly",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Connections change quickly",
+      "path": "socio_sim.scenario.compile.CONNECTION_CHANGE['quickly']",
+      "value": 0.05,
+      "units": "chance per active person per day, for gaining and for losing a tie",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "A modeling choice; not a measured rate of following or unfollowing."
+    },
+    {
       "id": "assumption.moderation.appeal_rate_min",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Lowest chance that an author appeals a removal",

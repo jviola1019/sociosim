@@ -15,6 +15,10 @@ from socio_sim.content.items import ContentItem
 SENSITIVE_KEYS = ("ideology", "health", "religion", "sexuality")
 
 
+#: Left out of saved records while unset, so older records stay byte for byte the same.
+_RECORDED_WHEN_SET = ("market_cpm", "max_cpm", "active_ticks", "baseline_daily_rate")
+
+
 @dataclass
 class Campaign:
     id: str
@@ -29,6 +33,12 @@ class Campaign:
     attribution_window_ticks: int = 168  # credit a conversion only within W ticks of impression
     holdout_fraction: float | None = None  # None -> use RunConfig.holdout_fraction
     ftc_override: bool | None = None  # None -> use RunConfig.ftc_compliance
+    market_cpm: float | None = None   # average price of 1,000 views; replaces `bid`
+    max_cpm: float | None = None      # most to pay for 1,000 views; None -> the going price
+    active_ticks: int | None = None   # spread the budget over this many ticks, then stop
+    # Average chance per person per day of buying without ads; None -> each
+    # person's own simulated habit.
+    baseline_daily_rate: float | None = None
     _creative_counter: int = 0
     _initial_budget: float | None = field(default=None, init=False, repr=False)
 
@@ -38,6 +48,16 @@ class Campaign:
     @property
     def initial_budget(self) -> float:
         return float(self._initial_budget if self._initial_budget is not None else self.budget)
+
+    def ended(self, tick: int) -> bool:
+        return self.active_ticks is not None and tick >= self.active_ticks
+
+    def may_spend(self, tick: int) -> bool:
+        """False while the campaign has used up its even share of the budget so far."""
+        if self.active_ticks is None:
+            return True
+        share = self.initial_budget * (tick + 1) / self.active_ticks
+        return self.initial_budget - self.budget < share
 
     def has_sensitive_targeting(self) -> bool:
         return any(k in self.targeting for k in SENSITIVE_KEYS)
@@ -72,7 +92,10 @@ def campaign_to_spec(campaign: Campaign) -> dict:
     for f in fields(Campaign):
         if f.name.startswith("_"):
             continue
-        spec[f.name] = deepcopy(getattr(campaign, f.name))
+        value = getattr(campaign, f.name)
+        if value is None and f.name in _RECORDED_WHEN_SET:
+            continue
+        spec[f.name] = deepcopy(value)
     return spec
 
 

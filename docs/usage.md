@@ -12,9 +12,40 @@ python run.py --llm                     # bootstrap a free local Ollama model
 python run.py --profile aggregate_matched_prototype
 python run.py --classifier synthetic_template_classifier
 python run.py --measure-classifier
+python run.py --scenario examples/scenario_trail_shoe.json
 ```
 
-### CLI flag reference (all 23 flags)
+### Run a scenario file
+
+A scenario file describes a business: its products and prices, the audience, the
+ad campaigns and any rivals. The run prints views, clicks, ad sales, spending
+and sales value for the whole business, in its own currency, and saves them as
+`results.json` in the output folder.
+
+- Amounts are whole numbers in the currency's smallest unit: `12900` is $129.00.
+- Only a name, one product with a price, the number of people and one campaign
+  with a budget are needed. Everything else has a default, listed in
+  `socio_sim/scenario/definition.py`.
+- Outside US dollars, each campaign must state its market price per thousand
+  views (`market_cpm_minor`). No default exists for other currencies.
+- A campaign longer than 4 weeks is simulated for 4; the rest is taken to be the
+  same, and the output says so.
+- The click rate (`click_rate`) is the average person's before they tire. In a
+  run it ends up lower, by about a sixth in the example; the output shows both
+  the clicks and their share of views.
+- **A product category changes the click rate a lot.** Categories use click rates
+  measured on Chinese display ads in 2013, from 0.03% to 0.44%. Without a
+  category the rate is 1.2%, which has no measured source. If you know your own
+  rate, enter it.
+- Ad sales come on top of normal sales. They include sales shortly after the
+  campaign ends. If your purchase rate counts people who would have bought
+  anyway, so do the ad sales.
+- `report.md`, in the same folder, covers harmful posts, moderation, engagement
+  and the network, for the simulated people only.
+- A mistake in the file is listed by its place, such as
+  `campaigns.0.budget_minor: Field required`. Counting starts at 0.
+
+### CLI flag reference
 
 Authoritative source: `python run.py -h`.
 
@@ -42,6 +73,15 @@ Authoritative source: `python run.py -h`.
 | `--sens-samples` | LHS samples for `--validate` |
 | `--media` | Synthesize N deterministic PNG images (+1 APNG) |
 | `--out` | Output directory |
+| `--scenario` | Run a business scenario file and print its results at real size |
+| `--status` | Show saved runs, disk space and the state of the run-history database, then exit |
+| `--cleanup` | Apply the retention rule to `out/`; a dry run unless `--yes` is given. Needs `--keep-last`, `--max-age-days` or both |
+| `--keep-last` | Retention: keep the N most recent runs |
+| `--max-age-days` | Retention: delete runs older than N days |
+| `--yes` | Confirm a `--cleanup` deletion |
+| `--vacuum-db` | Shrink the run-history database after deletions, then exit |
+| `--export-all` | Copy every run in `out/` to a folder, with a checksum file for each, then exit |
+| `--verify-export` | Check an exported run against its checksum file, then exit |
 
 Classifier modes are synthetic mechanics modes:
 

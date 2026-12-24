@@ -12,6 +12,7 @@ Examples
     python run.py --llm                   # auto Ollama: start + pull + run
     python run.py --llm --profile quick   # 1,000 agents x 7 days
     python run.py --llm --model qwen2.5:1.5b --agents 300 --ticks 72
+    python run.py --scenario examples/scenario_trail_shoe.json   # a business and its ads
 
 Everything is reproducible: outputs land in out/<run-name>/ with an
 events.jsonl audit log and a manifest.json that replays bit-identically.
@@ -20,6 +21,7 @@ events.jsonl audit log and a manifest.json that replays bit-identically.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -276,6 +278,66 @@ def run_sim(cfg: RunConfig, n_replicates: int = 1, workers: int = 1, media: int 
     return 0
 
 
+def run_scenario(path: Path, out_dir: str) -> int:
+    from socio_sim.scenario.compile import (MAX_WEEKS, compile_scenario, longest_weeks,
+                                            total_budget_minor)
+    from socio_sim.scenario.definition import read_scenario
+    from socio_sim.scenario.money import to_major
+    from socio_sim.scenario.results import real_size_results
+
+    # Names in the file may hold characters this console cannot show.
+    sys.stdout.reconfigure(errors="replace")
+    try:
+        s = read_scenario(path.read_text(encoding="utf-8-sig"))
+        c = compile_scenario(s)
+    except (OSError, ValueError) as e:
+        print(f"Can't run {path}:\n{e}")
+        return 1
+
+    def money(minor: int) -> str:
+        return f"{s.currency} {to_major(minor, s.currency):,}"
+
+    def length(weeks: int) -> str:
+        return "1 week" if weeks == 1 else f"{weeks} weeks"
+
+    print(f"{s.name}: simulating {c.config.n_agents:,} people for {length(c.config.n_ticks // 168)}. "
+          f"Each stands for {c.people_scale:,.4g} of your {s.audience.people:,}.", flush=True)
+    a = run_and_analyze(replace(c.config, out_dir=out_dir), campaigns_fn=c.campaigns)
+    results = real_size_results(a.result, s, c)
+    out = Path(out_dir)
+    (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    (out / "report.md").write_text(a.report_md, encoding="utf-8")
+
+    print("\nSynthetic results at the size of your business. They follow from the numbers "
+          "you entered\nand the defaults for the rest; they are not a forecast.")
+    for i, (entered, r) in enumerate(zip(s.campaigns, results["campaigns"]), 1):
+        print(f"\nCampaign {i}: {r['product']}, {length(entered.weeks)}")
+        ratio, budget = r["return_on_spend"], total_budget_minor(entered)
+        click_rate = f" ({r['clicks'] / r['views']:.2%} of views)" if r["views"] else ""
+        for label, value in (
+                ("Spent", f"{money(r['spend_minor'])} of {money(budget)}"),
+                ("Views", f"{r['views']:,}"),
+                ("Clicks", f"{r['clicks']:,.0f}{click_rate}"),
+                ("Ad sales", f"{r['ad_sales']:,.0f}, on top of normal sales"),
+                ("Sales value", money(r["sales_value_minor"])),
+                ("Return on spend", "none" if ratio is None else f"{ratio:.2f} times the spend")):
+            print(f"  {label:16s} {value}")
+        if r["why_no_views"]:
+            print(f"  {'Why no views':16s} {r['why_no_views']}")
+        elif r["spend_minor"] < 0.95 * budget:
+            print("  The rest was not spent: there were too few ad views at this price.")
+        if entered.weeks > MAX_WEEKS:
+            print(f"  The first {MAX_WEEKS} weeks were simulated; the rest is taken to be the same.")
+    print(f"\nNormal sales in {length(longest_weeks(s))}, without ads")
+    for p in results["products"]:
+        print(f"  {p['name']}: {p['normal_sales']:,}")
+    print(f"\nResults:  {out / 'results.json'}")
+    print(f"Report:   {out / 'report.md'} (the simulated people, not scaled up: harmful posts, "
+          "moderation, engagement, network)")
+    print(f"Deterministic replay: {a.replay['msg']}")
+    return 1 if a.replay["ok"] is False else 0
+
+
 # --------------------------------------------------------------------------
 def main():
     p = argparse.ArgumentParser(
@@ -288,6 +350,8 @@ def main():
                         "trusted host/container — exposes the local console)")
     p.add_argument("--no-open", action="store_true",
                    help="with --web, do not auto-open the browser")
+    p.add_argument("--scenario", type=Path, metavar="FILE",
+                   help="run a business scenario file (see examples/scenario_trail_shoe.json)")
     p.add_argument("--llm", action="store_true",
                    help="generate post text with a free local Ollama model "
                         "(auto starts server + pulls model)")
@@ -372,6 +436,9 @@ def main():
     lifecycle = _lifecycle_command(args)
     if lifecycle is not None:
         return lifecycle
+
+    if args.scenario:
+        return run_scenario(args.scenario, args.out)
 
     if args.validate:
         from socio_sim.validation.study import (render_validation_report,

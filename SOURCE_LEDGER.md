@@ -17,17 +17,28 @@ operational-use claims.
   revision, retrieval date, license, population, limitations, valid/invalid
   uses) live in `socio_sim/data/evidence_registry.json`.
 - Individual decision-facing numeric defaults live in
-  `socio_sim/data/scenario_assumptions.json`: **68 entries, one per default**
+  `socio_sim/data/scenario_assumptions.json`: **78 entries, one per default**
   (13 BehaviorParams fields, 9 category base rates, 2 classifier operating
-  points, 15 RunConfig/graph/auction defaults, 3 appeal rates, 4 profile-scale presets, 12
+  points, 16 RunConfig/graph/auction defaults, 3 appeal rates, 4 profile-scale presets, 12
   persona distributions, 5 Campaign defaults, 3 demo-campaign entries, 1 web
-  campaign-editor defaults entry), each
+  campaign-editor defaults entry, 2 ad-market mechanics, 8 scenario defaults), each
   with its own `path`, current `value`, `units`, and `rationale` — not one
   record standing in for a whole module. Most share the single
   `ev.scenario_assumption.default_parameters` evidence-kind record, which is
   legitimate (it describes the *kind* of source — "no external empirical
   source" — common to all of them; the per-default identity is in the
   assumption entry, not the evidence record).
+- Scenario files rest on these assumptions **without a measured source**:
+  - $8.00 per thousand ad views (`assumption.scenario.market_cpm_usd`). It needs
+    a cited source before the interface shows it as a default. Dollars only;
+    other currencies must state their own price.
+  - How much the price varies between views (`assumption.ads.market_price_spread`).
+  - How soon a sale follows a click (`assumption.ads.sale_delay_p`).
+  - A 1.2% click rate for products without a category
+    (`assumption.scenario.click_rate`); the 5% purchase rate is
+    `Campaign.base_cvr`.
+  - What "low" and "high" harmful content and "slowly" and "quickly" changing
+    connections mean, and the starting network (6 entries).
 - `socio_sim/evidence.py::missing_numeric_default_provenance()` mechanically
   cross-checks BehaviorParams/Campaign/category_base_rates/classifier_targets
   fields against the registry and fails `validate_registry()` (wired into

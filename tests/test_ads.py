@@ -458,8 +458,10 @@ def test_engine_run_never_serves_a_holdout_agent():
     assert checked == len(priced)
 
 
-@pytest.mark.parametrize("budget", [0.4, 1e6], ids=["budget runs out", "budget lasts"])
-def test_caps_and_budgets_do_not_skew_who_is_compared(budget):
+@pytest.mark.parametrize("inputs", [
+    {"budget": 0.4}, {"budget": 1e6}, {"budget": 0.4, "market_cpm": 8.0, "active_ticks": 24},
+], ids=["budget runs out", "budget lasts", "budget spread evenly"])
+def test_caps_and_budgets_do_not_skew_who_is_compared(inputs):
     """The ad and ad-free groups may differ only in the ads they saw. With one ad
     a day and a small budget, who gets measured, and when, must stay unrelated
     to the group a person was assigned to."""
@@ -470,8 +472,8 @@ def test_caps_and_budgets_do_not_skew_who_is_compared(budget):
         cfg = RunConfig.test(root_seed=seed, jurisdictions=("US",), n_ticks=24,
                              holdout_fraction=0.4, ad_frequency_cap_per_day=1)
         result = Simulation(cfg, campaigns=[
-            Campaign(id="a", advertiser="A", bid=0.05, budget=budget),
-            Campaign(id="b", advertiser="B", bid=0.04, budget=budget)]).run()
+            Campaign(id="a", advertiser="A", bid=0.05, **inputs),
+            Campaign(id="b", advertiser="B", bid=0.04, **inputs)]).run()
         people = result.ads.personas
         first = {}
         for e in result.log.by_kind("ad_opportunity"):

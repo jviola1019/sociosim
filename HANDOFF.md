@@ -1,5 +1,29 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-24 STUDIO PLAN 2 (engine and scenarios, branch feat/studio-02-engine)
+
+- **Done:** all nine tasks of
+  `docs/superpowers/plans/2026-12-23-studio-02-engine-and-scenarios.md`. A
+  scenario file runs from the command line at the size of the real business.
+  Check output is quoted in `AUDIT_LOG.md`.
+- **Where things are:** `socio_sim/scenario/definition.py` holds one typed
+  definition per control; `compile.py` turns a scenario into engine inputs;
+  `results.py` scales the outcome back up. Prices are in `socio_sim/ads/pricing.py`.
+- **For plan 3:** build the form from `iter_controls()`, compile with
+  `compile_scenario`, show `real_size_results`. A new control needs a case in
+  `tests/test_controls_live.py` in the same commit.
+- **PR #13.** It builds on the maintenance branch (PR #12); merge that one first.
+- **Next:** plan 3, the interface. It starts with mockups for the owner and with
+  timed run sizes, before any interface code.
+- **Open, needs the owner:** a cited source for the $8.00 market price per
+  thousand views, before plan 3 shows it as a default; the 1.2% default click
+  rate, which has no source and is 3 to 40 times the sourced category rates; a `LICENSE` file; whether
+  "How alike are connected people?" is worth keeping (weak effect, see
+  `KNOWN_LIMITATIONS.md`); adding the `controls` and `windows` CI jobs to the
+  required checks.
+- **Unchanged:** results of the web page, the other commands and saved runs, and
+  the three locked stream hashes.
+
 ## Context-Reset Packet — 2026-12-24 DEFERRED MAINTENANCE (from main @ 090337c, branch chore/deferred-maintenance)
 
 - **State:** studio plan 1 is merged (PR #11) and `main` is green. This branch

@@ -7,10 +7,12 @@ assignment is reproducible and independent of call order.
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 
 import numpy as np
 
 from socio_sim.ads.campaigns import Campaign
+from socio_sim.ads.pricing import market_price, seeded_uniform
 from socio_sim.agents.personas import Personas
 from socio_sim.agents.state import AgentState
 from socio_sim.config import RunConfig
@@ -21,6 +23,17 @@ from socio_sim.rng import SeedTree
 
 RESERVE_PRICE = 0.005  # per impression
 
+#: Scenario assumption: chance per tick that a decided purchase goes through.
+SALE_DELAY_P = 0.25
+
+
+@dataclass
+class ExpectedAds:
+    """Known chances added up over every ad view of one campaign."""
+    clicks: float = 0.0
+    ad_sales: float = 0.0           # every sale these views lead to
+    ad_sales_in_run: float = 0.0    # only those landing before the run ends
+
 
 class AdSystem:
     def __init__(self, cfg: RunConfig, campaigns: list[Campaign],
@@ -30,7 +43,15 @@ class AdSystem:
                  latency_rng: np.random.Generator | None = None):
         self.cfg = cfg
         self.campaigns = campaigns
+        priced = {c.market_cpm is not None for c in campaigns}
+        if len(priced) > 1:
+            raise ValueError("market_cpm must be set on every campaign or on none")
+        self.market_priced = priced == {True}
+        # Kept beside the event log, never in it: the log records what happened.
+        self.expected = {c.id: ExpectedAds() for c in campaigns}
         self.personas = personas
+        self._mean_habit = float(np.mean(personas.base_conversion))
+        self._mean_response = 0.5 + float(np.mean(personas.ad_responsiveness))
         self.state = state
         self.engine = engine
         self.log = log
@@ -122,7 +143,9 @@ class AdSystem:
 
         bidders = []
         for c in self.campaigns:
-            if self._effective_bid(c) < RESERVE_PRICE:
+            if c.ended(tick):
+                continue
+            if not self.market_priced and self._effective_bid(c) < RESERVE_PRICE:
                 continue
             if not self._targeting_match(c, agent_id):
                 continue
@@ -146,15 +169,14 @@ class AdSystem:
                                     "blocked_rule": block_rule,
                                 })
                 continue
-            bidders.append(c)
+            if c.may_spend(tick):
+                bidders.append(c)
 
-        if not bidders:
+        sale = (self._sell_at_market_price(bidders, agent_id, tick) if self.market_priced
+                else self._sell_at_bid(bidders))
+        if sale is None:
             return None
-        bidders.sort(key=lambda c: (-self._effective_bid(c), c.id))
-        winner = bidders[0]
-        price = (max(self._effective_bid(bidders[1]), RESERVE_PRICE)
-                 if len(bidders) > 1 else RESERVE_PRICE)
-        price = min(price, self._effective_bid(winner))
+        winner, price, n_bidders = sale
         winner.budget = max(0.0, float(winner.budget) - price)
 
         creative = winner.make_creative(tick, self._compliance(winner))
@@ -163,18 +185,53 @@ class AdSystem:
                         content_id=creative.id, data={
                             "campaign_id": winner.id,
                             "price": price,
-                            "n_bidders": len(bidders),
+                            "n_bidders": n_bidders,
                         })
         return creative
+
+    def _sell_at_bid(self, bidders: list[Campaign]) -> tuple[Campaign, float, int] | None:
+        if not bidders:
+            return None
+        bidders.sort(key=lambda c: (-self._effective_bid(c), c.id))
+        winner = bidders[0]
+        price = (max(self._effective_bid(bidders[1]), RESERVE_PRICE)
+                 if len(bidders) > 1 else RESERVE_PRICE)
+        return winner, min(price, self._effective_bid(winner)), len(bidders)
+
+    def _sell_at_market_price(self, campaigns: list[Campaign], agent_id: int,
+                              tick: int) -> tuple[Campaign, float, int] | None:
+        """The highest limit wins and pays the going price, or the next limit if
+        that is more. Equal limits are settled by seeded chance."""
+        seeds = self.cfg.root_seed, self.cfg.replicate_id
+        offers = []
+        for c in campaigns:
+            price = market_price(c, *seeds, agent_id, tick)
+            limit = price if c.max_cpm is None else c.max_cpm / 1000
+            if price <= limit and price <= c.budget:
+                tie_break = seeded_uniform(*seeds, "tie", c.id, agent_id, tick)
+                offers.append((-limit, tie_break, price, c))
+        if not offers:
+            return None
+        offers.sort(key=lambda offer: offer[:2])
+        _, _, price, winner = offers[0]
+        if len(offers) > 1:
+            price = min(max(price, -offers[1][0]), float(winner.budget))
+        return winner, price, len(offers)
 
     # -- response model ---------------------------------------------------
     def simulate_response(self, agent_id: int, creative: ContentItem, tick: int):
         campaign = next(c for c in self.campaigns if c.id == creative.campaign_id)
         fatigue_mult = 1.0 / (1.0 + float(self.state.fatigue[agent_id]))
-        p_click = np.clip(
-            campaign.base_ctr
-            * (0.5 + float(self.personas.ad_responsiveness[agent_id]))
-            * fatigue_mult, 0, 1)
+        response = 0.5 + float(self.personas.ad_responsiveness[agent_id])
+        if self.market_priced:
+            # An entered click rate is the average person's; people keep their differences.
+            response /= self._mean_response
+        p_click = np.clip(campaign.base_ctr * response * fatigue_mult, 0, 1)
+        p_sale = float(p_click) * campaign.base_cvr
+        expected = self.expected[campaign.id]
+        expected.clicks += float(p_click)
+        expected.ad_sales += p_sale
+        expected.ad_sales_in_run += p_sale * (1 - (1 - SALE_DELAY_P) ** (self.cfg.n_ticks - tick))
         if self.rng.random() < p_click:
             self.log.append(tick=tick, kind="ad_click", actor_id=agent_id,
                             content_id=creative.id,
@@ -182,7 +239,7 @@ class AdSystem:
             if self.rng.random() < campaign.base_cvr:
                 # Conversion latency (ticks after impression) -> attribution
                 # windows become meaningful. Drawn from the dedicated stream.
-                latency = int(self.latency_rng.geometric(0.25)) - 1
+                latency = int(self.latency_rng.geometric(SALE_DELAY_P)) - 1
                 conversion_tick = tick + latency
                 if conversion_tick >= self.cfg.n_ticks:
                     return
@@ -194,12 +251,20 @@ class AdSystem:
                                       "latency": latency})
 
     # -- organic baseline -------------------------------------------------
+    def organic_chance(self, campaign: Campaign, agent_id: int) -> float:
+        """This person's chance per day of buying without ads. An entered rate
+        sets the average; people keep their differences."""
+        habit = float(self.personas.base_conversion[agent_id])
+        if campaign.baseline_daily_rate is None:
+            return habit
+        return min(1.0, habit * campaign.baseline_daily_rate / self._mean_habit)
+
     def simulate_baseline(self, agent_id: int, tick: int):
         """Organic (non-ad) conversion opportunity, run for EVERY agent —
         exposed and holdout alike — so the holdout is a valid counterfactual.
 
-        Conversion probability is the agent's latent `base_conversion`, drawn
-        only from `baseline_rng` and independent of any ad exposure. Targeting
+        The chance is `organic_chance`, drawn only from `baseline_rng` and
+        independent of any ad exposure. Targeting
         is applied symmetrically so both arms represent the same target
         population. One draw per (agent, matched campaign), fixed campaign
         order -> deterministic and replay-stable. Lift = exposed_rate -
@@ -207,11 +272,10 @@ class AdSystem:
         """
         if not self.cfg.ads_enabled:
             return
-        b = float(self.personas.base_conversion[agent_id])
         for c in self.campaigns:
             if not self._targeting_match(c, agent_id):
                 continue
-            if self.baseline_rng.random() < b:
+            if self.baseline_rng.random() < self.organic_chance(c, agent_id):
                 self.log.append(tick=tick, kind="organic_conversion",
                                 actor_id=agent_id, content_id=None,
                                 data={"campaign_id": c.id,
