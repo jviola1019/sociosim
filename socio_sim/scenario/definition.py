@@ -76,13 +76,10 @@ class Audience(_Part):
     interests: Annotated[Interests, Control("Main interests", 2)] = []  # empty: any
     connection_style: Annotated[Literal["social_network", "communities"], Control(
         "How are people connected?", 2, advanced=True)] = "social_network"
-    connections: Annotated[int, Field(ge=2, le=50), Control(
+    connections: Annotated[int, Field(ge=2, le=50, multiple_of=2), Control(
         "Typical connections per person", 2, advanced=True)] = 10
     friends_know: Annotated[Share, Control(
         "Do friends know each other?", 2, advanced=True, unit="%")] = 0.3
-    similarity: Annotated[Share, Control(
-        "How alike are connected people?", 2, advanced=True, unit="%"
-    )] = RunConfig.homophily_rewire_fraction
     connection_change: Annotated[Literal["never", "slowly", "quickly"], Control(
         "How fast do connections change?", 2, advanced=True)] = "never"
     leaving_monthly: Annotated[float, Field(ge=0, le=0.9), Control(
@@ -172,7 +169,7 @@ class RunSize(_Part):
 class Scenario(_Part):
     schema_version: Literal[1] = 1
     name: Annotated[Text, Control("Scenario name", 5)]
-    currency: Annotated[Literal[tuple(CURRENCIES)], Control("Currency", 1)] = "USD"
+    currency: Annotated[Literal[tuple(CURRENCIES)], Control("Currency", 1)]
     products: Annotated[list[Product], Field(min_length=1, max_length=20)]
     audience: Audience
     platform: Platform = Field(default_factory=Platform)

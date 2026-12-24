@@ -30,7 +30,7 @@ TIGHT = 4_000       # runs out within the week
 
 #: One campaign and one equal rival for a week, both with money to spare.
 BASE = {
-    "name": "Base", "products": [{"name": "Shoe", "price_minor": 5_000}],
+    "name": "Base", "currency": "USD", "products": [{"name": "Shoe", "price_minor": 5_000}],
     "audience": {"people": 10_000}, "platform": {}, "ads": {},
     "campaigns": [{"budget_minor": AMPLE, "weeks": 1, "market_cpm_minor": 800}],
     "rivals": [{"name": "Rival", "budget_minor": AMPLE}],
@@ -89,7 +89,6 @@ CASES = [
     Case("audience.connection_style", "social_network", "communities", "median connections", "changes"),
     Case("audience.connections", 4, 24, "median connections", "up"),
     Case("audience.friends_know", 0, 1, "clustering", "up"),
-    Case("audience.similarity", 0, 0.8, "harmful views", "up"),
     Case("audience.connection_change", "never", "quickly", "ties", "changes"),
     Case("audience.leaving_monthly", 0, 0.8, "post views", "down"),
     # Platform

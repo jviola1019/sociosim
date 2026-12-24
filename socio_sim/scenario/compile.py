@@ -95,7 +95,7 @@ def compile_scenario(s: Scenario) -> CompiledRun:
             r.max_cpm_minor, _targeting(a, [], []),
             base_ctr=typical_click_rate("other"), baseline_daily_rate=0.0, holdout_fraction=0.0))
 
-    half = round(a.connections / 2)
+    half = a.connections // 2
     graph_kind, graph_params = (
         ("plc", {"m": half, "p": a.friends_know}) if a.connection_style == "social_network"
         else ("ws", {"k": 2 * half, "p": 1 - a.friends_know}))
@@ -114,7 +114,7 @@ def compile_scenario(s: Scenario) -> CompiledRun:
                                   "recall": max(p.flag_recall, ALMOST_ZERO)} for cat in CATEGORIES},
         ads_enabled=any(x["budget"] > 0 for x in specs),
         holdout_fraction=s.ads.kept_ad_free, ad_frequency_cap_per_day=s.ads.daily_limit,
-        graph_kind=graph_kind, graph_params=graph_params, homophily_rewire_fraction=a.similarity,
+        graph_kind=graph_kind, graph_params=graph_params,
         follow_rate=change, unfollow_rate=change,
         churn_rate=1 - (1 - a.leaving_monthly) ** (1 / 30),
         human_review_accuracy=p.reviewer_accuracy, human_review_delay_ticks=p.review_delay_hours,

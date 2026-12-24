@@ -23,8 +23,8 @@ and sales value for the whole business, in its own currency, and saves them as
 `results.json` in the output folder.
 
 - Amounts are whole numbers in the currency's smallest unit: `12900` is $129.00.
-- Only a name, one product with a price, the number of people and one campaign
-  with a budget are needed. Everything else has a default, listed in
+- Only a name, a currency, one product with a price, the number of people and one
+  campaign with a budget are needed. Everything else has a default, listed in
   `socio_sim/scenario/definition.py`.
 - Outside US dollars, each campaign must state its market price per thousand
   views (`market_cpm_minor`). No default exists for other currencies.
