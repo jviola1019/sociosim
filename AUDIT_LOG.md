@@ -46,6 +46,24 @@ in `KNOWN_LIMITATIONS.md`.
 New checks were tried against broken code: with normal sales switched off, all
 three normal-sales checks failed.
 
+Full checks:
+
+```text
+17b0ad3  tests: 68/68 jobs, 687 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (before the review; see below)
+d51da0d  tests: 68/68 jobs, 698 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (final code)
+```
+
+The seed study was reproduced on both commits (`committed artifact verification:
+OK`). A wheel built from a clean clone of `4c0a7f7` passed `scripts/wheel_qa.py`
+and holds the licence.
+
+In the check of `17b0ad3`, `tests/test_lens.py` did not run: Python stopped with
+`TypeError: 'frame' object is not callable` inside its own `pathlib` while pytest
+was loading the file. The 6 tests passed in all 12 repeats and in the final check.
+The cause is not known.
+
+CI on `d51da0d` passed: `test`, `controls` and `windows`, run 51656371243.
+
 ## Session 2026-12-24: studio plan 2, engine and scenarios
 
 | ID | Sev | Issue | Fix | Status |
