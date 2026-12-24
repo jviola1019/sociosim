@@ -7,6 +7,7 @@ assignment is reproducible and independent of call order.
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -22,6 +23,17 @@ from socio_sim.rng import SeedTree
 
 RESERVE_PRICE = 0.005  # per impression
 
+#: Scenario assumption: chance per tick that a decided purchase goes through.
+SALE_DELAY_P = 0.25
+
+
+@dataclass
+class ExpectedAds:
+    """Known chances added up over every ad view of one campaign."""
+    clicks: float = 0.0
+    ad_sales: float = 0.0           # every sale these views lead to
+    ad_sales_in_run: float = 0.0    # only those landing before the run ends
+
 
 class AdSystem:
     def __init__(self, cfg: RunConfig, campaigns: list[Campaign],
@@ -35,6 +47,8 @@ class AdSystem:
         if len(priced) > 1:
             raise ValueError("market_cpm must be set on every campaign or on none")
         self.market_priced = priced == {True}
+        # Kept beside the event log, never in it: the log records what happened.
+        self.expected = {c.id: ExpectedAds() for c in campaigns}
         self.personas = personas
         self._mean_habit = float(np.mean(personas.base_conversion))
         self.state = state
@@ -211,6 +225,11 @@ class AdSystem:
             campaign.base_ctr
             * (0.5 + float(self.personas.ad_responsiveness[agent_id]))
             * fatigue_mult, 0, 1)
+        p_sale = float(p_click) * campaign.base_cvr
+        expected = self.expected[campaign.id]
+        expected.clicks += float(p_click)
+        expected.ad_sales += p_sale
+        expected.ad_sales_in_run += p_sale * (1 - (1 - SALE_DELAY_P) ** (self.cfg.n_ticks - tick))
         if self.rng.random() < p_click:
             self.log.append(tick=tick, kind="ad_click", actor_id=agent_id,
                             content_id=creative.id,
@@ -218,7 +237,7 @@ class AdSystem:
             if self.rng.random() < campaign.base_cvr:
                 # Conversion latency (ticks after impression) -> attribution
                 # windows become meaningful. Drawn from the dedicated stream.
-                latency = int(self.latency_rng.geometric(0.25)) - 1
+                latency = int(self.latency_rng.geometric(SALE_DELAY_P)) - 1
                 conversion_tick = tick + latency
                 if conversion_tick >= self.cfg.n_ticks:
                     return

@@ -402,6 +402,16 @@
       "rationale": "Spread of single-view prices around the market price the user enters; about two thirds of views cost between 0.6 and 1.65 times the median. A modeling choice; not a measured price distribution."
     },
     {
+      "id": "assumption.ads.sale_delay_p",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "How soon an ad sale follows the click",
+      "path": "socio_sim.ads.auction.SALE_DELAY_P",
+      "value": 0.25,
+      "units": "chance per tick that the purchase goes through",
+      "scope": "Synthetic ad-response mechanics",
+      "rationale": "Sales follow the click after 3 ticks on average (geometric delay). Existing engine value, named so that summed and counted sales use the same number. A modeling choice; not a measured purchase delay."
+    },
+    {
       "id": "assumption.moderation.appeal_rate_min",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Lowest chance that an author appeals a removal",

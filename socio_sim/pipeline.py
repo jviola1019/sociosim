@@ -64,6 +64,7 @@ def _headline_metrics(result) -> dict:
         "ad_impressions": ad_impressions,
         "ad_ctr": (ad_clicks / ad_impressions) if ad_impressions else 0.0,
         "ad_cvr": (ad_conversions / ad_clicks) if ad_clicks else 0.0,
+        "ad_sales_expected": sum(float(a.get("expected_ad_sales", 0)) for a in ads),
         "ad_spend": ad_spend,
         "ad_roas": (ad_revenue / ad_spend) if ad_spend else 0.0,
         "ad_lift_itt": ad_lift,

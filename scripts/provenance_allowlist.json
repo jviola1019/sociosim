@@ -783,5 +783,17 @@
     "classification": "scenario_assumption",
     "value": "0",
     "justification": "UI pre-fill mirroring the unfollow_rate scenario-assumption default; authoritative value + provenance live in scenario_assumptions.json and the app constants"
+  },
+  "socio_sim/ads/auction.py::ExpectedAds.clicks": {
+    "classification": "technical_constant",
+    "justification": "Running total; every total starts at zero."
+  },
+  "socio_sim/ads/auction.py::ExpectedAds.ad_sales": {
+    "classification": "technical_constant",
+    "justification": "Running total; every total starts at zero."
+  },
+  "socio_sim/ads/auction.py::ExpectedAds.ad_sales_in_run": {
+    "classification": "technical_constant",
+    "justification": "Running total; every total starts at zero."
   }
 }
