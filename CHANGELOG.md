@@ -4,6 +4,21 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Fixed (2026-12-23 studio plan 1, task 1: interface repairs)
+- **A preset could block every run**: resetting to a preset sent the retired
+  benchmark name `default`. The page now uses `sourced_aggregates_v1`, the
+  same default as the engine.
+- **Narrow windows**: the settings panel no longer overlaps the results, and
+  the report header stacks instead of being squeezed.
+- **Keyboard**: moving through the result tabs scrolls the focused tab into
+  view.
+- **Dark theme contrast**: the perspective badges and the replay seal now pass
+  the automated contrast check (they measured 1.73:1 to 3.00:1).
+- **Comparison table**: a missing interval reads "unavailable" instead of
+  "includes 0".
+- **Claim scan**: a "not" in a neighbouring sentence no longer excuses an
+  unsupported claim.
+
 ### Added (2026-07-17 sprint 13: fail-closed evidence + protocol integrity — audit of main @ e7ca1f9)
 - **Fail-closed source verification** (`scripts/verify_sources.py` rewrite):
   six explicit verification levels (artifact_retrieved → hash_matched →

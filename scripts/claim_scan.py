@@ -211,7 +211,7 @@ def _context_aware_errors(rel: str, text: str) -> list[str]:
             if scan_text[max(0, m.start() - 2):m.start()] in ("['", '["'):
                 continue
             start = max(0, m.start() - WINDOW)
-            window = scan_text[start:m.end() + TRAILING]
+            window = re.split(r"[.!?]\s+", scan_text[start:m.start()])[-1] + m.group(0) + re.split(r"[.!?]\s+", scan_text[m.end():m.end() + TRAILING])[0]
             if NEGATION_RE.search(window):
                 continue
             if any(phrase in window.lower() for phrase in EXEMPT_PHRASES):

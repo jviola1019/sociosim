@@ -249,6 +249,14 @@ def test_dashboard_has_no_serious_axe_violations():
                 assert not bad, (
                     "serious/critical axe violations on the results view:\n"
                     + rendered.generate_report())
+
+                page.evaluate("document.body.dataset.theme = 'dark'")
+                page.eval_on_selector("#seal", "(el) => { el.className = 'seal ok'; el.hidden = false; el.textContent = 'deterministic replay verified'; }")
+                dark = axe.run(page, options=_AXE_OPTIONS)
+                assert not _serious_or_critical(dark), dark.generate_report()
+                page.eval_on_selector("#seal", "(el) => { el.className = 'seal bad'; el.textContent = 'replay mismatch'; }")
+                mismatch = axe.run(page, options=_AXE_OPTIONS)
+                assert not _serious_or_critical(mismatch), mismatch.generate_report()
             finally:
                 browser.close()
     finally:
