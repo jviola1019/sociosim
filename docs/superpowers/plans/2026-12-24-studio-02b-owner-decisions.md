@@ -232,6 +232,12 @@ def test_files_from_before_get_one_clear_line(change, line):
 - [ ] **Step 3:** Fit the simplest formula that passes (time per simulated person and week, plus a fixed start). Runs of up to `REPLAY_AGENT_LIMIT` (2,000) people run twice, because the command repeats them to check the result: count that. Text: `This should take about 12 minutes and 3 GB of memory. That is a guide from one computer; yours may be slower or faster.`
 - [ ] **Step 4:** Run. Expected: PASS. Commit: `feat(scenario): say how long a big run takes`.
 
+**Changed while building:** "more people never lowers it" was wrong. Runs of up
+to 2,000 people are run twice, so 2,001 people really do take about half as long
+as 2,000. The test pins that step. 10,000 people for 4 weeks was not timed: it
+would hold the computer for about 13 minutes and 5 GB, and the shorter runs
+already show how time and memory grow.
+
 ### Task 7: Check normal sales against the simulation
 
 **Files:**

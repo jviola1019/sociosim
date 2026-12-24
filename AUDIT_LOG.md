@@ -15,6 +15,8 @@ Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 | OD-6 | P3 | Nothing warned of a long run | Expected time and memory before it starts | **DONE** (`ee2a003`) |
 | OD-7 | P3 | Two checks on normal sales repeated the entered number | They count what the simulation sells | **DONE** (`17b0ad3`) |
 | OD-8 | P2 | `controls` and `windows` could fail without blocking a merge | Required on `main`; read back: `test`, `controls`, `windows`, up to date before merging | **DONE** (GitHub setting) |
+| OD-9 | P2 | Found in review: a folder named with `--out` was overwritten; "1e+04" for large audiences; what is assumed for rivals was not listed; the study's campaigns were not called large | Fixed | **DONE** (`9673329`) |
+| OD-10 | P3 | Found in review: two campaigns for one product each count its normal sales | No printed figure adds them up; written down in `KNOWN_LIMITATIONS.md` | **KEPT** |
 
 OD-6, runs of the example at other sizes on one computer (16 threads, 15 GB).
 "Twice" means the run was repeated to check it, as the command does up to 2,000
@@ -31,6 +33,10 @@ people. Tests ran beside some of them, so times are on the high side:
 | 10,000 | 1 | no | 199.6 | 1,204 MB |
 | 1,000 | 1 | yes | 43.1 | 305 MB |
 | 1,000 | 4 | yes | 193.2 | 879 MB |
+
+10,000 people for 4 weeks was not timed; the warning's 13 minutes and 4.8 GB are
+worked out from the runs above. 2,001 people take about half as long as 2,000,
+because only runs of up to 2,000 are run twice.
 
 OD-7, found on the way: the simulation counts normal sales only among people the
 campaign is aimed at. Over 16 seeds it sold 111.9 against 110.2 expected with the
