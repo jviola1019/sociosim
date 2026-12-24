@@ -8,6 +8,7 @@ A-04: the implausibility cutoff must carry its provenance label.
 """
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -62,3 +63,12 @@ def test_every_option_is_in_the_usage_page():
     usage = (ROOT / "docs" / "usage.md").read_text(encoding="utf-8")
     options = re.findall(r'add_argument\("(--[a-z-]+)"', source)
     assert options and [o for o in options if f"`{o}`" not in usage] == []
+
+
+def test_every_run_gets_a_folder_of_its_own(tmp_path):
+    root = tmp_path / "out"
+    assert [run_cli.new_run_folder(root, "shoe").name for _ in range(3)] == ["shoe", "shoe-2", "shoe-3"]
+    assert run_cli.new_run_folder(root, "\u00c9t\u00e9 \u9774 2027").is_dir()
+    with ThreadPoolExecutor(8) as pool:
+        folders = list(pool.map(lambda _: run_cli.new_run_folder(root, "sock"), range(8)))
+    assert len(set(folders)) == 8 and all(f.is_dir() for f in folders)

@@ -24,6 +24,7 @@ import argparse
 import json
 import sys
 from dataclasses import replace
+from itertools import count
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -278,12 +279,25 @@ def run_sim(cfg: RunConfig, n_replicates: int = 1, workers: int = 1, media: int 
     return 0
 
 
-def run_scenario(path: Path, out_dir: str) -> int:
+def new_run_folder(root: Path, name: str) -> Path:
+    """root/name, or root/name-2 and so on: never a folder that already exists."""
+    root.mkdir(parents=True, exist_ok=True)
+    for n in count(1):
+        folder = root / (name if n == 1 else f"{name}-{n}")
+        try:
+            folder.mkdir()
+            return folder
+        except FileExistsError:
+            continue
+
+
+def run_scenario(path: Path, out_dir: str | None = None) -> int:
     from socio_sim.scenario.compile import (MAX_WEEKS, compile_scenario, longest_weeks,
                                             total_budget_minor)
     from socio_sim.scenario.definition import read_scenario
     from socio_sim.scenario.money import to_major
     from socio_sim.scenario.results import real_size_results
+    from socio_sim.scenario.run_size import expected_load
 
     # Names in the file may hold characters this console cannot show.
     sys.stdout.reconfigure(errors="replace")
@@ -302,9 +316,13 @@ def run_scenario(path: Path, out_dir: str) -> int:
 
     print(f"{s.name}: simulating {c.config.n_agents:,} people for {length(c.config.n_ticks // 168)}. "
           f"Each stands for {c.people_scale:,.4g} of your {s.audience.people:,}.", flush=True)
-    a = run_and_analyze(replace(c.config, out_dir=out_dir), campaigns_fn=c.campaigns)
+    minutes, gigabytes = expected_load(c.config)
+    if minutes >= 2:
+        print(f"This should take about {minutes:.0f} minutes and {gigabytes:.1f} GB of memory. "
+              "That is a guide from one computer; yours may be slower or faster.", flush=True)
+    out = Path(out_dir) if out_dir else new_run_folder(Path("out"), path.stem)
+    a = run_and_analyze(replace(c.config, out_dir=str(out)), campaigns_fn=c.campaigns)
     results = real_size_results(a.result, s, c)
-    out = Path(out_dir)
     (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     (out / "report.md").write_text(a.report_md, encoding="utf-8")
 
@@ -408,7 +426,8 @@ def main():
     p.add_argument("--media", type=int, default=0,
                    help="synthesize deterministic PNG previews for the first N posts into "
                         "<out>/media/ (deterministic, offline procedural)")
-    p.add_argument("--out", default="out/run", help="output directory")
+    p.add_argument("--out", help="output folder (default out/run; a scenario file gets a new "
+                                 "folder in out/ for every run)")
     # -- local data lifecycle (Phase 6). Opt-in; never deletes by default.
     p.add_argument("--status", action="store_true",
                    help="show local run inventory, disk space, and run-history "
@@ -443,6 +462,7 @@ def main():
 
     if args.scenario:
         return run_scenario(args.scenario, args.out)
+    args.out = args.out or "out/run"
 
     if args.validate:
         from socio_sim.validation.study import (render_validation_report,

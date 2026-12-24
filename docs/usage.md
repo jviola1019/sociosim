@@ -20,7 +20,9 @@ python run.py --scenario examples/scenario_trail_shoe.json
 A scenario file describes a business: its products and prices, the audience, the
 ad campaigns and any rivals. The run prints views, clicks, ad sales, spending
 and sales value for the whole business, in its own currency, and saves them as
-`results.json` in the output folder.
+`results.json`. Every run gets a folder of its own, named after the file:
+`out/scenario_trail_shoe`, then `out/scenario_trail_shoe-2`. A folder you name with
+`--out` is used as it is, and its old results are replaced.
 
 - Amounts are whole numbers in the currency's smallest unit: `12900` is $129.00.
 - Only a name, a currency, one product with a price, the number of people and one
@@ -82,7 +84,7 @@ Authoritative source: `python run.py -h`.
 | `--measure-classifier` | Classifier-component benchmark (license/source: `docs/DATA_MANIFEST.md`) -> `BENCHMARK_REPORT.md`, then exit |
 | `--sens-samples` | LHS samples for `--validate` |
 | `--media` | Synthesize N deterministic PNG images (+1 APNG) |
-| `--out` | Output directory |
+| `--out` | Output folder. Default `out/run`; a scenario file gets a new folder in `out/` for every run |
 | `--scenario` | Run a business scenario file and print its results at real size |
 | `--status` | Show saved runs, disk space and the state of the run-history database, then exit |
 | `--cleanup` | Apply the retention rule to `out/`; a dry run unless `--yes` is given. Needs `--keep-last`, `--max-age-days` or both |
