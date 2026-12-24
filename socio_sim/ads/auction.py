@@ -36,6 +36,7 @@ class AdSystem:
             raise ValueError("market_cpm must be set on every campaign or on none")
         self.market_priced = priced == {True}
         self.personas = personas
+        self._mean_habit = float(np.mean(personas.base_conversion))
         self.state = state
         self.engine = engine
         self.log = log
@@ -229,12 +230,20 @@ class AdSystem:
                                       "latency": latency})
 
     # -- organic baseline -------------------------------------------------
+    def organic_chance(self, campaign: Campaign, agent_id: int) -> float:
+        """This person's chance per day of buying without ads. An entered rate
+        sets the average; people keep their differences."""
+        habit = float(self.personas.base_conversion[agent_id])
+        if campaign.baseline_daily_rate is None:
+            return habit
+        return min(1.0, habit * campaign.baseline_daily_rate / self._mean_habit)
+
     def simulate_baseline(self, agent_id: int, tick: int):
         """Organic (non-ad) conversion opportunity, run for EVERY agent —
         exposed and holdout alike — so the holdout is a valid counterfactual.
 
-        Conversion probability is the agent's latent `base_conversion`, drawn
-        only from `baseline_rng` and independent of any ad exposure. Targeting
+        The chance is `organic_chance`, drawn only from `baseline_rng` and
+        independent of any ad exposure. Targeting
         is applied symmetrically so both arms represent the same target
         population. One draw per (agent, matched campaign), fixed campaign
         order -> deterministic and replay-stable. Lift = exposed_rate -
@@ -242,11 +251,10 @@ class AdSystem:
         """
         if not self.cfg.ads_enabled:
             return
-        b = float(self.personas.base_conversion[agent_id])
         for c in self.campaigns:
             if not self._targeting_match(c, agent_id):
                 continue
-            if self.baseline_rng.random() < b:
+            if self.baseline_rng.random() < self.organic_chance(c, agent_id):
                 self.log.append(tick=tick, kind="organic_conversion",
                                 actor_id=agent_id, content_id=None,
                                 data={"campaign_id": c.id,

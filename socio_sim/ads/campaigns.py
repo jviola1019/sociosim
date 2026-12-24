@@ -16,7 +16,7 @@ SENSITIVE_KEYS = ("ideology", "health", "religion", "sexuality")
 
 
 #: Left out of saved records while unset, so older records stay byte for byte the same.
-_RECORDED_WHEN_SET = ("market_cpm", "max_cpm", "active_ticks")
+_RECORDED_WHEN_SET = ("market_cpm", "max_cpm", "active_ticks", "baseline_daily_rate")
 
 
 @dataclass
@@ -36,6 +36,9 @@ class Campaign:
     market_cpm: float | None = None   # average price of 1,000 views; replaces `bid`
     max_cpm: float | None = None      # most to pay for 1,000 views; None -> the going price
     active_ticks: int | None = None   # spread the budget over this many ticks, then stop
+    # Average chance per person per day of buying without ads; None -> each
+    # person's own simulated habit.
+    baseline_daily_rate: float | None = None
     _creative_counter: int = 0
     _initial_budget: float | None = field(default=None, init=False, repr=False)
 
