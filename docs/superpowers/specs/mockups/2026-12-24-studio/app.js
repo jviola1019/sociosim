@@ -8,8 +8,8 @@ const RATES = {EUR: .9350, GBP: .7828};
 
 const FRESH = {
   goal: "sales", business: "Trail Co", name: "Trail shoe", type: "physical", about: "Light trail shoe with deep grip for wet rock", currency: "USD", price: "129", cost: "54",
-  weekly: "40", picture: "drawn", category: "other", returns: "15.8", feeShare: "2.9", feeFixed: "0.30", ship: "9", stockWeeks: "6", cancel: "", again: "",
-  places: ["US"], people: "50,000", ages: [1, 2, 3, 4, 5], interests: [], connect: "social", links: "10", friends: 30, change: "never", leaving: 0,
+  weekly: "40", picture: "drawn", forWhom: "People who run or hike on wet trails", benefit: "Grip on wet rock", rival: "Road running shoes", proof: "Deep lugs", category: "other", returns: "15.8", feeShare: "2.9", feeFixed: "0.30", ship: "9", stockWeeks: "6", cancel: "", again: "",
+  places: ["US"], people: "50,000", ages: [1, 2, 3, 4, 5], interests: [], connect: "social", links: "10", friends: 30, change: "never", leaving: 0, differ: "same", spendOn: "Footwear", splitBy: "age",
   harmful: "typical", ai: 8, precision: 90, recall: 85, reviewer: 92, delay: "6", appeals: 70, order: "personal", optout: 20, visit: "20",
   budget: "5,000", budgetIs: "total", weeks: "4", start: "January", headline: "Grip for wet rock", words: "Deep lugs, light build, dry feet. Made for the trails you skip when it rains.", button: "Shop now", worth: "pays", target: "40",
   cpm: "8.00", most: "", clickLow: "0.38", click: "0.76", clickHigh: "1.14", buyLow: "3", buy: "5", buyHigh: "7", onlyAges: [], onlyInterests: [], kept: 10, daily: "4", label: true, rivals: [],
@@ -37,6 +37,7 @@ const also = (v, d = 0) => P.also && num(P.rate) ? `about ${cash(v * num(P.rate)
 const symbol = c => new Intl.NumberFormat("en-US", {style: "currency", currency: c, currencyDisplay: "narrowSymbol"}).formatToParts(1).find(p => p.type === "currency").value;
 
 const ICONS = {
+  minus: "M6 12h12",
   check: "M4 12.5l5 5L20 6.5", down: "M6 9l6 6 6-6", right: "M9 6l6 6-6 6", gear: "M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M10 14.5v5", close: "M6 6l12 12M18 6L6 18",
   warn: "M12 4L2.5 20h19L12 4zM12 10v4.5M12 17.4v.1", info: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.6v.1", more: "M5 12h.1M12 12h.1M19 12h.1", heart: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0112 7.4 4.2 4.2 0 0119.500 10c0 5.400-7.500 10-7.500 10z",
   image: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.1", video: "M4 5h16v14H4zM10 9l5 3-5 3z", plus: "M12 5v14M5 12h14", copy: "M9 9h11v11H9zM5 15H4V4h11v1", edit: "M4 20l1-4L16 5l3 3L8 19z", trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13", eye: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z", file: "M6 3h8l4 4v14H6zM14 3v4h4",

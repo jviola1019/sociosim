@@ -626,6 +626,14 @@ the European Central Bank.
    arrives in phase 4. So phase 3 shows posts in proportion to what people saw, with
    typeset cards and no pictures.
 
+### Added on 2026-12-24
+
+The owner asked for segmentation, positioning and more traits per person. They have
+their own design:
+[people, segments and positioning](2026-12-24-people-segments-positioning-design.md).
+It adds "Who to target" and "Positioning" to Marketing and one line to the Summary.
+The five tabs stay.
+
 ## Sources
 
 - [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), [Ollama image models](https://ollama.com/x/flux2-klein), [Qwen2.5-VL 3B licence](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/main/LICENSE), [Qwen3-VL 4B](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)

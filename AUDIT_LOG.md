@@ -3,6 +3,30 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-24: studio mockup, planning check and segment tests
+
+Documents and mockup only. No product code changed.
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| SM-1 | P2 | The studio design, catalogue and roadmap held wrong or dead figures | Corrected; list in section 16 of the studio design | **DONE** (`07ee19f`) |
+| SM-2 | P1 | A bigger budget looks as good as a small one, because ads never wear out in the engine | Written down; the screen will say so. The fix belongs to studio plan 5 | **OPEN** |
+| SM-3 | P1 | Age and interests never change who clicks or buys, so a "best group" from a run is luck | Draft design with four checks before a group is named | **OPEN**, needs the owner |
+| SM-4 | P2 | People have no gender, income, job or family, though spending differs by them | Same draft design | **OPEN**, needs the owner |
+
+SM-3, measured on the trail shoe example: 16 runs of 300 people and 3 of 1,000.
+
+| Question | Result |
+|---|---|
+| Differences in click chance explained by age, by interest | 0.07% (p = 0.38), 0.10% (p = 0.57) |
+| Best group by counted clicks, 300 people | 97% above average in its own run (median), 2% below in the others; 11 winners in 16 runs |
+| 13 separate tests, no correction | A false alarm in 48% of 400 shuffled sets |
+| The proposed check | A false alarm in 4.5% of 400 shuffled sets, and in 0 of 19 real runs |
+
+SM-4, US Consumer Expenditure Survey 2025, nine kinds of spending, 54 tests with Holm's
+correction at 5%: groups differ by income and education in 9 of 9, family 9, job 8, age 7,
+area 5.
+
 ## Session 2026-12-24: owner's decisions after studio plan 2
 
 | ID | Sev | Issue | Fix | Status |

@@ -1,11 +1,28 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-24 STUDIO MOCKUP AND SEGMENT DESIGN (branch feat/studio-03-interface, from main @ 3832a82)
+
+- **Done:** clickable mockup of the whole studio
+  (`docs/superpowers/specs/mockups/2026-12-24-studio/`); planning documents checked and
+  corrected; draft design for traits, segments and positioning
+  (`docs/superpowers/specs/2026-12-24-people-segments-positioning-design.md`).
+- **Not done:** no interface or engine code. Plans 3 and 3b are not written.
+- **Waiting for the owner:** approval of the mockup; run sizes; the three proposals in
+  section 16 of the studio design; the six questions in section 9 of the segment design.
+- **Needed for 3b:** the 2024 Interview file (CSV) of the Consumer Expenditure Survey,
+  saved from a browser. The Bureau refuses scripts. Keep it off GitHub.
+- **Facts to keep:** age and interests do not change who clicks or buys today. Click and
+  purchase rates scale ad sales exactly. Doubling a budget about doubles sales, which is
+  too good to be true. `config_hash` does not cover campaigns.
+- **Next:** write plan 3 once the mockup is approved, then plan 3b.
+- **Unchanged:** all product code and the three locked stream hashes.
+
 ## Context-Reset Packet — 2026-12-24 OWNER DECISIONS (branch feat/studio-02b-decisions, from main @ 4f651d9)
 
 - **Done:** all eleven questions left open by plan 2 are decided and carried out;
   decisions, source and tasks are in
   `docs/superpowers/plans/2026-12-24-studio-02b-owner-decisions.md`. PRs #12 and
-  #13 are merged. `main` requires the checks `test`, `controls` and `windows`.
+  #13 are merged, and this work as PR #14 (`3832a82`). `main` requires the checks `test`, `controls` and `windows`.
 - **Where things are:** click rates and their table in
   `socio_sim/scenario/click_rates.py`; `assumed_numbers` in `results.py`;
   `expected_load` in `run_size.py`; `new_run_folder` in `run.py`.

@@ -20,13 +20,15 @@ What you type stays in that browser. **Preferences** has a button to reset it.
 | Summary | The verdict, five figures, and what would have to go wrong | 3 |
 | Feed | What one simulated person saw, visit by visit | Simple in 3, full in 4 |
 | Marketing | From audience to sales, how often people saw the ad, planning a real test | 3, the year ahead in 5 |
+| Who to target, Positioning (in Marketing) | Which group to aim at, if any, and why buyers should choose you | 3b |
+| Groups (in Audience), Positioning (in Product) | Who buys more, and the four sentences behind your position | 3b |
 | Financials | Profit, balance and cash flow, by month or year | 6 |
 | Evidence | Where each figure comes from, and the checks behind it | 3 |
 | Preferences | Currency, theme and motion. Never changes a result | 3 |
 
 Things worth trying: leave a price empty and press Next, change the currency after
 entering a price, stop a run, drag the two rates on the Summary, select a figure
-with a dotted underline, and make the window as narrow as a phone.
+with a dotted underline, compare groups by income under Marketing, and make the window as narrow as a phone.
 
 ## Which numbers are real
 
@@ -41,6 +43,10 @@ purchase rate halves ad sales, which extra runs confirmed, so they need no new r
 
 **Not real yet.** Anything marked **Sample**:
 
+- Groups by gender, income, job and family. The simulator does not have these traits yet.
+  The spending behind them is real (US Bureau of Labor Statistics). That buying follows
+  it is our assumption. Groups by age and interest come from the real run.
+- The ratings on the positioning map are made up.
 - The audience over a year uses made-up rates, only to show the layout.
 - The financial statements balance in every month, but their future months rest on
   those same made-up rates.
@@ -56,6 +62,7 @@ own assumption and has no source.
 | `index.html`, `style.css` | The page and its look, in light and dark |
 | `app.js` | Moving between pages, preferences, menus, the crowd |
 | `setup.js`, `results.js` | The setup steps; the results |
+| `groups.js` | Who to target, and positioning |
 | `model.js` | The sums. `node model.js` checks that every month balances |
 | `data.js` | People, visits and events copied from the real run |
 
@@ -71,7 +78,7 @@ semicolons and percent signs no longer take the full width of a digit in tables.
 All 13 pages passed the automated accessibility scan (axe) in light and dark, at
 1440 and 390 pixels wide, and in light at 700. Nothing overflowed at 320 pixels or
 with widened text spacing. The keyboard reached every control with a visible
-outline, and 29 scripted interactions worked.
+outline, and 63 scripted interactions worked.
 
 Not done: a review with a screen reader, or with people who use one. No claim of
 ADA or full WCAG conformance is made.

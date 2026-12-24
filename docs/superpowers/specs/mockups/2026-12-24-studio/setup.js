@@ -45,7 +45,7 @@ document.addEventListener("focusout", e => {
   held ? held.push(run) : run();
 });
 
-const WHOLE = new Set(["type", "places", "budgetIs", "worth", "picture"]);   // these show or hide other fields
+const WHOLE = new Set(["type", "places", "budgetIs", "worth", "picture", "differ", "splitBy"]);   // these show or hide other fields
 function change(el) {
   const k = el.dataset.k, old = S[k];
   if (Array.isArray(old)) { const v = isNaN(el.value) ? el.value : +el.value; S[k] = el.checked ? [...old, v].sort() : old.filter(x => x !== v); }
@@ -87,6 +87,7 @@ PAGES.product = {title: "Product", html: () => step("What are you selling?", "A 
   <div class="two">${price("price", S.type === "subscription" ? "Price a month" : "Price")}${price("cost", S.type === "subscription" ? "Cost a month per customer" : "Cost of one sale", {help: ""})}</div>
   ${amount("weekly", "Normal weekly sales", {maybe: 1, help: "What you sell in a week without ads. Enter 0 if it is new.", after: "a week"})}
   ${group("picture", "Picture for the ad", [["drawn", "Draw one"], ["photo", "Use my photo"], ["type", "Words only"]], {help: S.picture === "photo" ? "In the product you choose a file here. This mockup shows words until then." : ""})}
+  ${more("more-pos", "Positioning", "who it is for, why choose you", `${text("forWhom", "Who is it for?", {maybe: 1})}${text("benefit", "Main benefit", {maybe: 1})}${text("rival", "What would they buy instead?", {maybe: 1})}${text("proof", "Why should they believe you?", {maybe: 1, help: "A fact about the product, not a promise."})}<div data-live="pos-check"></div><p class="note">This checks your ad and helps write the feed. It never changes the numbers.</p>`)}
   ${more("more-product", "Costs and returns", S.type === "physical" ? "returns, card fees, shipping, stock" : S.type === "subscription" ? "card fees, cancellations" : "card fees, repeat purchases", `
     ${select("category", "Product category", [["online", "Online shop"], ["retail", "Retail"], ["other", "Other"]], {help: "Sets the starting click rate."})}
     ${S.type === "physical" ? amount("returns", "Returned", {after: "% of sales", help: "US retailers expected 15.8% overall and 19.3% online in 2025 (NRF)."}) : ""}
@@ -103,6 +104,7 @@ PAGES.audience = {title: "Audience", html: () => step("Who could see your ads?",
   ${amount("people", "How many people?", {after: "people", help: "Everyone you could reach, before ages and interests narrow it."})}
   ${group("ages", "Ages", ages, {many: 1})}
   ${group("interests", "Main interests", topics, {many: 1, help: "Choose none to include everyone."})}
+  ${more("more-groups", "Groups", "who buys more", groupsField())}
   ${more("more-links", "Connections", "how people know each other", `
     ${group("connect", "How are people connected?", [["social", "Like a social network"], ["close", "Close communities"]])}
     ${amount("links", "Typical connections", {after: "per person"})}${slide("friends", "Friends who also know each other")}
@@ -115,6 +117,16 @@ PAGES.audience = {title: "Audience", html: () => step("Who could see your ads?",
     ${group("order", "What order do posts appear in?", [["personal", "Personal"], ["new", "Newest first"], ["random", "Random"]])}
     ${amount("visit", "Posts seen per visit", {after: "posts"})}${S.places.includes("EU") ? slide("optout", "People who turn off personal feeds", {help: "Asked because your audience includes the EU."}) : ""}`)}`,
   `<h2>Your crowd</h2><figure style="max-width:420px"><svg class="crowd" data-crowd="match" aria-labelledby="crowd-text"></svg></figure><div data-live="crowd-text"></div>`, "product", "advertising", "Next: Advertising")};
+// Yearly household spending, US Bureau of Labor Statistics, 2025: [everyone, highest-income fifth].
+const SPEND = {"Footwear": [470, 989], "Clothing": [2010, 4262], "Eating out": [4142, 8108], "Tickets and memberships": [979, 2677], "Personal care": [986, 1978], "Furniture and home": [2355, 4902], "TV and audio": [894, 1316], "Pets, toys and hobbies": [1115, 2274]};
+const SPLIT = {age: AGES.slice(1), gender: ["Women", "Men"], income: ["Lower income", "Middle income", "Higher income"], job: ["Managers and professionals", "Office and sales", "Service", "Trades and transport", "Not working or retired"], family: ["No children at home", "Children at home"]};
+for (const [k, a] of Object.entries(SPLIT)) a.forEach((_, i) => { FRESH[`own-${k}-${i}`] = "100"; S[`own-${k}-${i}`] ??= "100"; CHECKS.audience[`own-${k}-${i}`] = between(`own-${k}-${i}`, 0, 1000, "Enter a percent from 0 to 1,000."); });
+const groupsField = () => `<p class="soft">Each simulated person gets an age, gender, income, job and family that go together, as they do in real US households.</p>
+    ${S.places.some(p => p !== "US") ? `<p class="note">We have this for the US only. People elsewhere keep just an age and interests.</p>` : ""}
+    ${group("differ", "Do some groups buy more than others?", [["same", "Everyone the same"], ["spend", "Follow US spending"], ["own", "Enter my own"]], {help: "This decides who buys, not how many. Your overall purchase rate stays the same."})}
+    ${S.differ === "spend" ? select("spendOn", "What kind of spending is it?", Object.keys(SPEND).map(t => [t, t])) + `<div data-live="spend-note"></div>` : ""}
+    ${S.differ === "own" ? select("splitBy", "Groups by", [["age", "Age"], ["gender", "Gender"], ["income", "Income"], ["job", "Job"], ["family", "Family"]]) + `<div class="two">${SPLIT[S.splitBy].map((t, i) => amount(`own-${S.splitBy}-${i}`, t, {after: "% of average"})).join("")}</div><p class="note">100 is average. 200 means they buy twice as often. Use figures from your own sales.</p>` : ""}`;
+LIVE["spend-note"] = () => { const [all, top] = SPEND[S.spendOn]; return `<p class="note">The highest-income fifth of US households spends ${count(top / all, 1)} times the average on this (Bureau of Labor Statistics, 2025). That buying follows spending is our assumption.</p>`; };
 LIVE["crowd-text"] = () => { const n = PEOPLE.filter(inPlan).length, all = num(S.people); return `<p id="crowd-text" style="margin-top:16px"><b class="num">About ${count(Math.round(all * n / CROWD / 100) * 100)} of your ${count(all)} people match.</b> Each of the 300 dots stands for about ${count(all / CROWD)} of them. Filled dots match your ages and interests.</p>`; };
 
 /* ---- 3 Advertising ---- */
@@ -164,8 +176,8 @@ const rows = (title, to, items) => `<section><h2><span>${title}</span><a href="#
 const pick = (a, names, none) => a.length ? list(a.map(i => names[i])) : none;
 PAGES.review = {title: "Review and run", html: () => step("Check it, then run it", "Everything you chose, in plain words.", `
   <div class="review">
-  ${rows("Product", "product", [["Product", `${esc(S.name)}, sold by ${esc(S.business)}`], ["Price and cost", `${cash(num(S.price), S.currency)}, costs you ${cash(num(S.cost), S.currency)}`], ["Normal sales", `${esc(S.weekly || 0)} a week without ads`]])}
-  ${rows("Audience", "audience", [["People", `${count(num(S.people))} in ${list(S.places.map(p => ({US: "the United States", EU: "the European Union", CN: "China"})[p]))}`], ["Ages", S.ages.length === 5 && !S.ages.includes(0) ? "18 and over" : pick(S.ages, AGES, "None")], ["Interests", pick(S.interests, TOPICS, "Any")]])}
+  ${rows("Product", "product", [["Product", `${esc(S.name)}, sold by ${esc(S.business)}`], ["Positioning", esc(statement_(S)) || "Not set"], ["Price and cost", `${cash(num(S.price), S.currency)}, costs you ${cash(num(S.cost), S.currency)}`], ["Normal sales", `${esc(S.weekly || 0)} a week without ads`]])}
+  ${rows("Audience", "audience", [["People", `${count(num(S.people))} in ${list(S.places.map(p => ({US: "the United States", EU: "the European Union", CN: "China"})[p]))}`], ["Ages", S.ages.length === 5 && !S.ages.includes(0) ? "18 and over" : pick(S.ages, AGES, "None")], ["Interests", pick(S.interests, TOPICS, "Any")], ["Groups", {same: "Everyone buys at the same rate", spend: `Follow US spending on ${S.spendOn.toLowerCase()}`, own: `Your own rates by ${S.splitBy}`}[S.differ]]])}
   ${rows("Advertising", "advertising", [["Budget", `${cash(spendAll(), S.currency, 0)} over ${esc(S.weeks)} weeks from ${S.start}`], ["Worth it if", S.worth === "pays" ? "The ads pay for themselves" : `Each sale costs less than ${cash(num(S.target), S.currency)} in ads`], ["Click rate", `${esc(S.click)}%, between ${esc(S.clickLow)}% and ${esc(S.clickHigh)}%`], ["Purchase rate", `${esc(S.buy)}%, between ${esc(S.buyLow)}% and ${esc(S.buyHigh)}%`]])}
   ${S.skipMoney ? `<section><h2><span>Money</span><button class="link" type="button" data-do="keep-money">Add</button></h2><p class="soft" style="padding-top:10px">Skipped. The Financials tab will list what it needs.</p></section>` : rows("Money", "money", [["Starting cash", cash(num(S.cash), S.currency, 0)], ["Costs", `${cash(num(S.startup), S.currency, 0)} to start, ${cash(num(S.overhead), S.currency, 0)} a month`]])}
   </div>`,
