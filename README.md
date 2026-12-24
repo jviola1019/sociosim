@@ -176,3 +176,8 @@ retention notes: `docs/RELEASE.md`. Optional env vars: `.env.example`.
 Do not use SocioSim outputs to target, rank, enforce against, or predict real
 people, organizations, platforms, campaigns, or public events. Policy mappings
 are research approximations and are not legal advice.
+
+## Licence
+
+MIT, see `LICENSE`. The bundled benchmark samples keep their own licences,
+listed in `docs/DATA_MANIFEST.md`.

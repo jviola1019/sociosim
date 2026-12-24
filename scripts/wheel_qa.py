@@ -4,7 +4,7 @@ Goes beyond asset counts: loads the packaged registry, checks every
 registered asset exists in the wheel with a matching SHA-256, decodes one
 representative PNG per role (stdlib zlib/struct -- no Pillow), and asserts
 the packaged data manifests are present and parseable, and the web console's
-server and page and the scenario format are included. Run after
+server and page, the scenario format and the licence are included. Run after
 `python -m build --wheel`.
 """
 
@@ -63,6 +63,8 @@ def main() -> int:
     names = zf.namelist()
 
     errors += [f"missing packaged file: {f}" for f in REQUIRED_FILES if f not in names]
+    if not any(n.endswith(".dist-info/licenses/LICENSE") for n in names):
+        errors.append("missing packaged file: LICENSE")
     for suffix in REQUIRED_DATA:
         matches = [n for n in names if n.endswith(suffix)]
         if not matches:
