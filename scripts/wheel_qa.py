@@ -3,7 +3,8 @@
 Goes beyond asset counts: loads the packaged registry, checks every
 registered asset exists in the wheel with a matching SHA-256, decodes one
 representative PNG per role (stdlib zlib/struct -- no Pillow), and asserts
-the packaged data manifests are present and parseable. Run after
+the packaged data manifests are present and parseable, and the web console's
+server and page are included. Run after
 `python -m build --wheel`.
 """
 
@@ -24,6 +25,8 @@ REQUIRED_DATA = (
     "data/scenario_assumptions.json",
     "data/benchmarks/sourced_aggregates_v1.json",
 )
+# The console: its server and its page.
+REQUIRED_FILES = ("socio_sim/api/app.py", "socio_sim/web/static/index.html")
 EXPECTED_ROLE_COUNTS = {"feed-cover-v4-": 48, "ad-creative-v4-": 32,
                         "editorial-v4-": 16}
 
@@ -58,6 +61,7 @@ def main() -> int:
     zf = zipfile.ZipFile(wheel)
     names = zf.namelist()
 
+    errors += [f"missing packaged file: {f}" for f in REQUIRED_FILES if f not in names]
     for suffix in REQUIRED_DATA:
         matches = [n for n in names if n.endswith(suffix)]
         if not matches:

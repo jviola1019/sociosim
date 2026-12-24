@@ -2,6 +2,7 @@ import json
 import urllib.request
 
 from socio_sim.web.store import RunStore
+from tests.live_server import start_live_server
 
 
 def sample_result(cfg_hash="abc", stream="def", n_agents=200):
@@ -57,27 +58,14 @@ def test_overwrite_same_id(tmp_path):
     assert store.meta("r")["n_agents"] == 999
 
 
-def _free_port():
-    import socket
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 
-def test_history_endpoints_live(tmp_path, monkeypatch):
+def test_history_endpoints_live(tmp_path):
     """End-to-end: run via API, then list/load/export through the store."""
-    from http.server import ThreadingHTTPServer
-    import threading
     import time
-    from socio_sim.web import app
 
-    monkeypatch.setattr(app, "_STORE", RunStore(tmp_path / "db.sqlite"))
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server(store=RunStore(tmp_path / "db.sqlite"))
+    base = server.base
     try:
         body = json.dumps({"profile": "test", "n_agents": 60, "n_ticks": 24,
                            "jurisdictions": ["EU"], "verify_replay": True,
@@ -105,4 +93,4 @@ def test_history_endpoints_live(tmp_path, monkeypatch):
             f"{base}/api/runs/{job_id}/export?fmt=report").read().decode()
         assert "SocioSim Run Report" in report
     finally:
-        server.shutdown()
+        server.stop()

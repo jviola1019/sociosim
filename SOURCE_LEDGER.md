@@ -73,7 +73,7 @@ operational-use claims.
 - Valid use: reproducing older runs; synthetic mechanism checks.
 - Invalid use: empirical validation, calibration seals, backtest seals,
   operational decisions, or real-platform prediction.
-- The web UI enforces this: `_targets_metadata_complete()` in `web/app.py`
+- The web UI enforces this: `targets_metadata_complete()` in `socio_sim/evidence.py`
   checks each target's evidence-record kind, and the "Target Comparison"
   tab shows a plain "Unsupported legacy target comparison" with no
   pass/fail seal whenever any loaded target is `kind=unsupported`.

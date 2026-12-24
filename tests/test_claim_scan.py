@@ -90,3 +90,9 @@ def test_b02_reviewer_accuracy_setting_label_exempt():
 def test_full_scan_of_repo_passes():
     """End-to-end: the actual repo, as committed, must currently pass clean."""
     assert claim_scan.main() == 0
+
+
+def test_adjacent_negation_does_not_hedge_claim():
+    assert claim_scan._context_aware_errors("x.md", "The model is calibrated. It is not for deployment.")
+
+    assert claim_scan._context_aware_errors("x.md", "It is not for deployment. The model is calibrated.")

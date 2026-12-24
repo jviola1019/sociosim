@@ -1,7 +1,7 @@
 """Run registry — a lightweight SQLite database of completed runs.
 
 Gives the web console persistent history: every finished run is recorded so it
-can be reopened, compared, or exported later. Stdlib sqlite3 only (no install).
+can be reopened, compared, or exported later. Uses Python's own sqlite3.
 One row per run; the full JSON result payload is stored alongside summary
 columns used for the history list and comparisons.
 """
@@ -134,7 +134,7 @@ class RunStore:
 
 def _infer_profile(cfg: dict) -> str:
     # Scale numbers derive from the RunConfig factories (A-05: same
-    # single-source rule as web/app._profile_scales -- the previous
+    # single-source rule as api/run_request.profile_scales -- the previous
     # hand-copied {200,1000,10000} map could silently drift).
     from socio_sim.config import RunConfig
     n = cfg.get("n_agents")

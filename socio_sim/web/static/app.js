@@ -73,7 +73,7 @@ function wireTabs(navSel, attr, panelAttr) {
     panels.forEach(p => p.classList.toggle("on", p.dataset[panelAttr] === btn.dataset[attr]));
     moveInk(nav);
     if (panelAttr === "opanel" && btn.dataset[attr] === "charts") redrawCharts();
-    if (focus) btn.focus();
+    if (focus) { btn.focus(); btn.scrollIntoView({ block: "nearest", inline: "nearest" }); }
   };
   buttons.forEach(btn => {
     btn.addEventListener("click", () => activate(btn));
@@ -224,7 +224,7 @@ const FIELD_DEFAULTS = {
   human_review_delay_ticks: 6, appeal_grant_fp_rate: 0.70, ftc_compliance: true,
   ads_enabled: true, holdout_fraction: 0.10, ad_frequency_cap_per_day: 4,
   ad_slot_interval: 5, classifier_mode: "synthetic_noise_classifier", content_mode: "template",
-  llm_model: "qwen2.5:0.5b", llm_base_url: "", benchmark: "default",
+  llm_model: "qwen2.5:0.5b", llm_base_url: "", benchmark: "sourced_aggregates_v1",
   classifier_precision: 0.90, classifier_recall: 0.85,
   homophily_rewire_fraction: 0.15, follow_rate: 0, unfollow_rate: 0,
   churn_rate: 0, feed_size: 20,
@@ -570,8 +570,8 @@ function renderCompare(r) {
   ["expReport", "expJson", "expTransparency", "expEvents"].forEach(id => { const el = $("#" + id); if (el) { el.removeAttribute("href"); el.hidden = true; } });
   const c = r.compare || {};
   const rows = Object.entries(c).map(([k, m]) => {
-    const lo = m.delta_ci[0], hi = m.delta_ci[1], excludesZero = (lo > 0 || hi < 0);
-    return `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="num">${fmt(m.baseline_median, 4)}</td><td class="num">${fmt(m.intervention_median, 4)}</td><td class="num">${fmt(m.delta_median, 4)}</td><td class="num">[${fmt(lo, 4)}, ${fmt(hi, 4)}]</td><td>${excludesZero ? '<b style="color:var(--blue)">CI excludes 0</b>' : '<span class="dim">includes 0</span>'}</td></tr>`;
+    const lo = m.delta_ci[0], hi = m.delta_ci[1], hasInterval = Number.isFinite(lo) && Number.isFinite(hi), excludesZero = (lo > 0 || hi < 0);
+    return `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="num">${fmt(m.baseline_median, 4)}</td><td class="num">${fmt(m.intervention_median, 4)}</td><td class="num">${fmt(m.delta_median, 4)}</td><td class="num">[${fmt(lo, 4)}, ${fmt(hi, 4)}]</td><td>${!hasInterval ? '<span class="dim">unavailable</span>' : excludesZero ? '<b style="color:var(--blue)">CI excludes 0</b>' : '<span class="dim">includes 0</span>'}</td></tr>`;
   }).join("");
   $("#compare").innerHTML = `<table class="read"><thead><tr><th>metric</th><th>baseline</th><th>intervention</th><th>delta</th><th>replicate interval</th><th>single-metric screen</th></tr></thead><tbody>${rows}</tbody></table><p class="hint">Delta = intervention minus baseline (common random numbers; mc-replicated). Interval excluding 0 is a per-metric diagnostic, not a decision claim.</p>`;
   activateTab("#outTabs", "otab", "compare");

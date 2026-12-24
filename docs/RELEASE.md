@@ -6,9 +6,9 @@ implies SaaS, multi-tenant, or production-service readiness.
 
 ## Health check
 
-`GET /api/meta` on the running console returns version + capability flags;
-a 200 with parseable JSON is the liveness signal. There is no separate
-health endpoint (single-user stdlib server by design).
+`GET /api/health` on the running console answers 200 while the process is up.
+`GET /api/ready` answers 200 when it can accept a run, and 503 when the disk is
+nearly full or the run database is damaged.
 
 ## Release checklist
 

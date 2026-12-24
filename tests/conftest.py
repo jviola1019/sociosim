@@ -1,9 +1,8 @@
 """conftest.py: Patch RunStore default DB path to a Linux-writable tmp dir.
 
 The production default (out/sociosim.db) sits on a Windows NTFS mount that
-sqlite3 cannot write to from the Linux sandbox.  This hook redirects it before
-any test module imports socio_sim.web.app (which calls RunStore() at module
-level).
+sqlite3 cannot write to from the Linux sandbox, and holds the user's own runs.
+This hook redirects it before any test starts a server (which opens a RunStore).
 """
 from pathlib import Path
 import tempfile

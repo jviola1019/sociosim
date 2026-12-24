@@ -3,6 +3,45 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-23: studio plan 1, server foundation
+
+| ID | Sev | Where | Finding | Fix | Evidence | Status |
+|----|-----|-------|---------|-----|----------|--------|
+| ST1-01 | P1 | `api/static_files.py` (before: `web/app.py`) | `/static///host/share/x` was resolved on disk first; on Windows that signs in to the named host with the user's credentials, and any web page can send the request | Only plain names are looked up | `test_static_path_never_looks_outside_the_folder`, 8 cases failed before, pass after | **DONE** (`a2afc6b`) |
+| ST1-02 | P2 | `api/guard.py` (same fault in the old server) | A refused upload was answered and closed while still arriving; Windows clients saw a dropped connection. Old server: 4 of 42 repeats | Discard the rest of the upload first, 2 s at most | `test_the_answer_survives_an_upload_nobody_wanted`, failed before, passes after | **DONE** (`f1232f8`) |
+| ST1-03 | P1 | `index.html` `#runBtn` | Spoken name "Execute simulation" does not contain the visible text (WCAG 2.5.3); CI red on main, run 49022383859 | Remove the hidden name | axe gate fails before and passes after with axe-playwright 0.1.10 and Chromium 161 | **DONE** (`dfe23b1`) |
+| ST1-04 | P2 | CI, release, Makefile | The installed-wheel check imported the checkout, not the wheel | Run Python isolated (`-I`) | Clean environment on Windows: imported from `site-packages`, replay check passed | **DONE** (`dfe23b1`, `0dfcc9e`) |
+
+Full checks, one process per test file, on a separate checkout of each commit:
+
+```text
+fb52c53  tests: 55/55 jobs, 494 passed, 0 failed, 1 skipped   lint 0   5 scans 0
+2e1cd41  tests: 56/56 jobs, 496 passed, 1 failed, 1 skipped   lint 0   5 scans 0   (the failure is ST1-02, old server)
+f1232f8  tests: 57/57 jobs, 528 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (new server)
+f1232f8  tests: 57/57 jobs, 528 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (old server)
+37dc66e  tests: 58/58 jobs, 531 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (old server deleted)
+0dfcc9e  tests: 58/58 jobs, 539 passed, 0 failed, 1 skipped   lint 0   5 scans 0   (newest package versions, as CI installs; coverage 93%, gate 85%)
+```
+
+Tried by hand on Windows 11 with Chromium at `37dc66e`, in an empty folder:
+
+```text
+second console: 1 ... Port 8791 is already in use, perhaps by another SocioSim window. Close it, or choose another port: --port 8792
+quick run finished in 36 s; cards: 8 | seed 42, 106771 events, packs eu_dsa,ftc
+report: 7811 bytes, "# SocioSim Run Report"
+history: Hands-on try | count 1; reopened from history: ok
+browser errors: []
+Ctrl+C: "Stopped.", exit 0 after 1.4 s
+```
+
+Refused-upload tests repeated 42 times under load: old server 4 failed, new server 0.
+The busy-port test also passes on Windows; CI runs it on Linux only.
+
+One independent review of the whole branch: no critical findings. It asked for a
+real Ctrl+C test (added: a separate process, a running simulation, a real
+interrupt; it fails when the handler or the background thread setting is broken)
+and for the output above to be recorded here.
+
 ## Session 2026-07-14/15: statistical-validity sweep + genuine aggregate match + release hardening
 
 Two "errors" from the prior report closed, plus a whole-repo statistical audit

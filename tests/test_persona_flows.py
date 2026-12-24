@@ -11,26 +11,15 @@ Skipped automatically where Playwright/Chromium isn't installed (CI installs
 both).
 """
 
-import socket
-import threading
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 sync_playwright = pytest.importorskip(
     "playwright.sync_api", reason="playwright not installed").sync_playwright
 
-from socio_sim.web import app  # noqa: E402
+from tests.live_server import start_live_server  # noqa: E402
 
 
-def _serve():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    return server, f"http://127.0.0.1:{port}"
 
 
 _RUN_SMALL = """async (extra) => {
@@ -57,7 +46,8 @@ def test_marketing_user_sandbox_flow(preset, vertical, market_idx):
     """Marketing persona: pick a Business preset, add a campaign with a
     NAMED vertical + NAMED content market, run, and read the Ads tab —
     campaign table, lift diagnostic language, and honest footnotes."""
-    server, base = _serve()
+    server = start_live_server()
+    base = server.base
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -119,7 +109,7 @@ def test_marketing_user_sandbox_flow(preset, vertical, market_idx):
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()
 
 
 @pytest.mark.parametrize("preset,jurisdictions", [
@@ -130,7 +120,8 @@ def test_government_user_sandbox_flow(preset, jurisdictions):
     """Government persona: pick a Regulatory preset, run a localized sandbox,
     and read how simulated citizens respond — fairness table, transparency
     tally, audit log, and the honest status chips on Target Comparison."""
-    server, base = _serve()
+    server = start_live_server()
+    base = server.base
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -169,4 +160,4 @@ def test_government_user_sandbox_flow(preset, jurisdictions):
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()

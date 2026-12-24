@@ -264,7 +264,7 @@
     "value": "2",
     "justification": "protocol version number of the PREDECLARED (not evaluated) seed-protocol v2 -- an identifier, not a modelled quantity"
   },
-  "socio_sim/web/app.py::MAX_BODY_BYTES": {
+  "socio_sim/api/security.py::MAX_BODY_BYTES": {
     "classification": "security_limit",
     "value": "2 * 1024 * 1024",
     "justification": "max accepted POST body (ASVS V5 DoS guard); documented in SECURITY.md control 5"

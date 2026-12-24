@@ -36,7 +36,8 @@ stream, with deterministic replay verified by SHA-256 comparison.
 
 ### Web console security model
 
-The console binds `127.0.0.1` and is a single-user research tool. Mutating
+The console is a FastAPI application served by Uvicorn (`socio_sim/api/`). It
+binds `127.0.0.1` and is a single-user research tool. Mutating
 requests require a per-session token; Host/Origin allow-lists guard DNS
 rebinding. Binding beyond loopback (`--bind`) requires
 `SOCIOSIM_ACCESS_TOKEN` and `SOCIOSIM_ALLOWED_HOSTS`, and the token then

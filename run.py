@@ -424,9 +424,8 @@ def main():
         # 'ollama' content mode works without separate setup.
         if args.llm:
             bootstrap_ollama(args.model, args.host)
-        from socio_sim.web.app import serve
-        serve(host=args.bind, port=args.port, open_browser=not args.no_open)
-        return 0
+        from socio_sim.api.server import serve
+        return serve(host=args.bind, port=args.port, open_browser=not args.no_open)
 
     server_proc = None
     content_mode = "template"

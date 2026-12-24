@@ -706,7 +706,7 @@
       "id": "assumption.web.campaign_editor_defaults",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Web campaign-editor pre-filled defaults",
-      "path": "socio_sim.web.app.CAMPAIGN_ECON_DEFAULTS",
+      "path": "socio_sim.api.run_request.CAMPAIGN_ECON_DEFAULTS",
       "value": {
         "bid": 2.0,
         "budget": 100.0,

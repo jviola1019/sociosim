@@ -1,5 +1,34 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-23 STUDIO PLAN 1 (server foundation, from main @ da45646, branch feat/studio-01-foundation)
+
+- **Objective:** the owner approved the SocioSim Studio redesign on 2026-12-23
+  (`docs/superpowers/specs/2026-12-23-studio-redesign-design.md`, control
+  catalogue beside it). Seven plans deliver it; the order and hand-overs are in
+  `docs/superpowers/plans/2026-12-23-studio-roadmap.md`. Plan 1 replaces the
+  hand-written web server with FastAPI and changes nothing a user sees.
+- **Done & verified:** earlier UI repairs committed; one helper starts every
+  test server (`tests/live_server.py`); `web/app.py` split into `socio_sim/api/`
+  and then deleted; security layer (`api/guard.py`) wraps the whole application;
+  start-up explains a busy port; Ctrl+C stops in 1.4 s on Windows. Check output
+  is quoted in `AUDIT_LOG.md`.
+- **Where things moved:** older packets name `web/app.py`. Request building is
+  now `api/run_request.py`, jobs `api/jobs.py`, results `api/results.py`, asset
+  registry and seed status `api/metadata.py`, start-up `api/server.py`.
+- **Found on the way:** (1) `/static///host/share` made Windows contact that
+  host; fixed, earlier versions are affected. (2) CI on main has been red since
+  newer axe-core and Chromium versions arrived; fixed here. (3) The
+  installed-wheel check tested the checkout; fixed.
+- **Not done / next:** the owner merges plan 1. Plan 2 (fair ad pricing, even
+  spending, summed sales, the scenario file) is approved and starts from the
+  merged main on `feat/studio-02-engine`. Plan 3 begins with mockups for the
+  owner, before any interface code.
+- **Open risks:** the owner's local `.venv` holds outdated development packages
+  with known advisories (`pip-audit` lists them); a fresh install has none.
+  `run.py` names `qwen2.5:3b` as an example model; its licence may be
+  research-only and has not been checked.
+- **Unchanged:** the engine, its outputs and the three locked stream hashes.
+
 ## Context-Reset Packet — 2026-07-17 SPRINT 13 (fail-closed evidence + protocol integrity, audit of main @ e7ca1f9, branch feat/sprint12-markets-ux)
 
 - **Objective (audit):** exact-SHA proof for e7ca1f9; fail-closed source

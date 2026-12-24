@@ -1,27 +1,18 @@
-"""Real end-to-end browser test: a headless Chromium drives the actual stdlib
+"""Real end-to-end browser test: a headless Chromium drives the actual
 server, runs a real simulation, and asserts the dashboard renders. This is a
 non-synthetic integration test of the whole stack (server + JS + render), not
 mocked. Skipped automatically where Playwright/Chromium isn't installed; CI
 installs it (see .github/workflows/ci.yml)."""
 
-import socket
-import threading
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 sync_playwright = pytest.importorskip(
     "playwright.sync_api", reason="playwright not installed").sync_playwright
 
-from socio_sim.web import app  # noqa: E402
+from tests.live_server import start_live_server  # noqa: E402
 
 
-def _free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 
 _RUN_AND_RENDER = """async () => {
@@ -38,10 +29,8 @@ _RUN_AND_RENDER = """async () => {
 
 
 def test_e2e_dashboard_runs_and_renders():
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server()
+    base = server.base
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -49,6 +38,12 @@ def test_e2e_dashboard_runs_and_renders():
                 page = browser.new_page()
                 page.goto(base)
                 assert page.title() == "SocioSim"
+                page.emulate_media(reduced_motion="no-preference")
+
+                assert page.evaluate("getComputedStyle(document.querySelector('#idle'), '::before').animationName") == "idle-orbit"
+                page.emulate_media(reduced_motion="reduce")
+                assert page.evaluate("getComputedStyle(document.querySelector('#idle'), '::before').animationName") == "none"
+                page.emulate_media(reduced_motion="no-preference")
                 # Wait via the locator engine, NOT page.wait_for_function:
                 # the latter polls with new Function() inside the page, which
                 # the app's own CSP (script-src 'self', no 'unsafe-eval')
@@ -66,6 +61,8 @@ def test_e2e_dashboard_runs_and_renders():
                   document.querySelector('#preset').dispatchEvent(new Event('change'));
                 }""")
                 clean = page.evaluate("collect()")
+                assert clean["benchmark"] == "sourced_aggregates_v1"
+                assert page.locator("#benchmark").input_value() == "sourced_aggregates_v1"
                 assert "campaigns" not in clean
                 assert clean["graph_kind"] == "ba"
                 assert clean["content_mode"] == "template"
@@ -77,6 +74,23 @@ def test_e2e_dashboard_runs_and_renders():
                 out = page.evaluate(_RUN_AND_RENDER)
                 assert out["events"] > 0
                 assert out["cards"] >= 6                  # overview metric cards
+                page.set_viewport_size({"width": 430, "height": 700})
+                assert page.locator(".config").evaluate("(el) => getComputedStyle(el).position") == "static"
+                assert page.locator(".rhead").evaluate("(el) => getComputedStyle(el).flexDirection") == "column"
+                page.set_viewport_size({"width": 1024, "height": 700})
+                page.locator("#outTabs button").first.focus()
+                page.keyboard.press("End")
+                assert page.locator("#outTabs").evaluate("(nav) => { const b = document.activeElement.getBoundingClientRect(), n = nav.parentElement.getBoundingClientRect(); return document.activeElement === nav.querySelector('button:last-of-type') && b.left >= n.left && b.right <= n.right; }")
+                page.keyboard.press("Home")
+                assert page.locator("#outTabs").evaluate("(nav) => { const b = document.activeElement.getBoundingClientRect(), n = nav.getBoundingClientRect(); return b.left >= n.left && b.right <= n.right; }")
+                page.set_viewport_size({"width": 1528, "height": 850})
+                page.locator("#outTabs button").last.click()
+                page.locator("#outTabs").evaluate("(nav) => nav.scrollLeft = nav.scrollWidth")
+                page.wait_for_timeout(500)
+                page.keyboard.press("Home")
+                page.wait_for_timeout(500)
+                assert page.locator("#outTabs").evaluate("(nav) => { const b = document.activeElement, r = b.getBoundingClientRect(), n = nav.getBoundingClientRect(); return b === nav.querySelector('button:first-of-type') && r.left >= Math.max(n.left, 0) && r.right <= Math.min(n.right, innerWidth); }")
+                page.set_viewport_size({"width": 1280, "height": 800})
                 tabs = [
                     "overview", "feed", "charts", "network", "cascade", "fairness",
                     "ads", "calib", "compare", "audit", "log",
@@ -186,8 +200,10 @@ def test_e2e_dashboard_runs_and_renders():
                   baseline_jurisdictions:["EU"], intervention_jurisdictions:["EU"],
                   n_replicates:2, provenance:"test",
                   compare:{harmful_exposure_rate:{baseline_median:0.1, intervention_median:0.09,
-                    delta_median:-0.01, delta_ci:[-0.02,-0.001]}}
+                    delta_median:-0.01, delta_ci:[-0.02,-0.001]}, missing:{baseline_median:null, intervention_median:null, delta_median:null, delta_ci:[null,null]}, crossing:{baseline_median:0, intervention_median:0, delta_median:0, delta_ci:[-0.1,0.1]}}
                 })""")
+
+                assert [page.locator("#compare tbody tr").nth(i).locator("td").last.inner_text() for i in range(3)] == ["CI excludes 0", "unavailable", "includes 0"]
                 assert page.get_attribute(
                     "#outTabs button[data-otab=compare]", "aria-selected") == "true"
                 assert page.get_attribute(
@@ -206,4 +222,4 @@ def test_e2e_dashboard_runs_and_renders():
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()

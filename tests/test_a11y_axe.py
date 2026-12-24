@@ -10,9 +10,6 @@ simulation. Skipped automatically where Playwright/Chromium or
 axe-playwright-python isn't installed; CI installs both (ci.yml).
 """
 
-import socket
-import threading
-from http.server import ThreadingHTTPServer
 
 import pytest
 
@@ -22,7 +19,7 @@ Axe = pytest.importorskip(
     "axe_playwright_python.sync_playwright",
     reason="axe-playwright-python not installed").Axe
 
-from socio_sim.web import app  # noqa: E402
+from tests.live_server import start_live_server  # noqa: E402
 
 #: Gate on the WCAG 2.0/2.1 A+AA rule tags; violations of other best-practice
 #: rules are reported but do not fail the build.
@@ -46,12 +43,6 @@ _RUN_AND_RENDER = """async () => {
 }"""
 
 
-def _free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 
 def _serious_or_critical(results):
@@ -64,9 +55,7 @@ def test_skip_link_charts_summaries_and_narrow_viewport():
     link (WCAG 2.4.1), chart text alternatives that carry the DATA rather
     than repeat the title (1.1.1), no horizontal scrolling at 320 CSS px
     (1.4.10), and a visible focus ring at 200% zoom (1.4.4 / 2.4.7)."""
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server = start_live_server()
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -74,7 +63,7 @@ def test_skip_link_charts_summaries_and_narrow_viewport():
                 context = browser.new_context(bypass_csp=True)
                 page = context.new_page()
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(f"http://127.0.0.1:{port}")
+                page.goto(server.base)
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
 
@@ -96,7 +85,10 @@ def test_skip_link_charts_summaries_and_narrow_viewport():
                 # Focus ring stays visible at 200% zoom. :focus-visible cannot
                 # be queried via getComputedStyle, so drive REAL keyboard focus
                 # (which triggers it in Chromium) and read the rendered outline.
+                # Start from the first control: past the last one, browsers
+                # differ on whether Tab wraps or leaves the page.
                 page.evaluate("document.body.style.zoom = '200%'")
+                skip.focus()
                 page.keyboard.press("Tab")
                 ring = page.evaluate(
                     "() => { const s = getComputedStyle(document.activeElement);"
@@ -153,7 +145,7 @@ def test_skip_link_charts_summaries_and_narrow_viewport():
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_dark_theme_scan_and_keyboard_interactions():
@@ -162,9 +154,7 @@ def test_dark_theme_scan_and_keyboard_interactions():
     manual-style keyboard checks -- Tab moves focus off <body>, the history
     drawer opens from the keyboard, receives focus, closes on Escape, and
     returns focus to its opener (WCAG 2.1.1 / 2.4.3 behaviors)."""
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server = start_live_server()
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -172,7 +162,7 @@ def test_dark_theme_scan_and_keyboard_interactions():
                 context = browser.new_context(bypass_csp=True)
                 page = context.new_page()
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(f"http://127.0.0.1:{port}")
+                page.goto(server.base)
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
 
@@ -208,13 +198,11 @@ def test_dark_theme_scan_and_keyboard_interactions():
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_dashboard_has_no_serious_axe_violations():
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server = start_live_server()
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -230,7 +218,7 @@ def test_dashboard_has_no_serious_axe_violations():
                 # when axe samples colors, producing phantom contrast
                 # readings lighter than the real tokens.
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(f"http://127.0.0.1:{port}")
+                page.goto(server.base)
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
                 axe = Axe()
@@ -249,7 +237,15 @@ def test_dashboard_has_no_serious_axe_violations():
                 assert not bad, (
                     "serious/critical axe violations on the results view:\n"
                     + rendered.generate_report())
+
+                page.evaluate("document.body.dataset.theme = 'dark'")
+                page.eval_on_selector("#seal", "(el) => { el.className = 'seal ok'; el.hidden = false; el.textContent = 'deterministic replay verified'; }")
+                dark = axe.run(page, options=_AXE_OPTIONS)
+                assert not _serious_or_critical(dark), dark.generate_report()
+                page.eval_on_selector("#seal", "(el) => { el.className = 'seal bad'; el.textContent = 'replay mismatch'; }")
+                mismatch = axe.run(page, options=_AXE_OPTIONS)
+                assert not _serious_or_critical(mismatch), mismatch.generate_report()
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()

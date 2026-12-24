@@ -4,6 +4,50 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Changed (2026-12-23 studio plan 1: new server foundation)
+- **BREAKING**: `socio_sim.web.app` is gone. `python run.py --web` now runs a
+  FastAPI application on Uvicorn, started by `socio_sim.api.server.serve`. The
+  addresses, answers, access rules and page are unchanged. FastAPI and Uvicorn
+  are new required packages: run `pip install -e .` once after updating.
+- The server is split into small modules under `socio_sim/api/`: request
+  building, jobs, results, metadata, static files, routes and the security layer.
+- A port that is already taken is explained in one line, with the option to use,
+  instead of a traceback. The exit code is then 1.
+- Addresses that do not exist now answer in JSON, like every other error.
+
+### Security (2026-12-23)
+- **Static files on Windows**: a web page could request
+  `/static///host/share/x` and make Windows sign in to that host with the user's
+  credentials. File names are now checked before the disk is touched. Earlier
+  versions are affected too.
+- Uploads without a stated size are refused (411).
+
+### Fixed (2026-12-23 studio plan 1: server and checks)
+- **Refused uploads sometimes looked like a dropped connection** on Windows
+  instead of showing the reason. The server now takes in the rest of the upload
+  before it answers.
+- **Run button**: its spoken name now matches its visible text, so voice control
+  finds it (WCAG 2.5.3). Newer axe-core versions made CI fail on this.
+- **Installed-wheel check**: it imported the checkout instead of the installed
+  wheel. It now runs isolated, and also builds the web application.
+- CI and release no longer install Pillow, which has an open advisory without a
+  fixed release (CVE-2026-137940). Only an optional contact sheet used it.
+
+### Fixed (2026-12-23 studio plan 1, task 1: interface repairs)
+- **A preset could block every run**: resetting to a preset sent the retired
+  benchmark name `default`. The page now uses `sourced_aggregates_v1`, the
+  same default as the engine.
+- **Narrow windows**: the settings panel no longer overlaps the results, and
+  the report header stacks instead of being squeezed.
+- **Keyboard**: moving through the result tabs scrolls the focused tab into
+  view.
+- **Dark theme contrast**: the perspective badges and the replay seal now pass
+  the automated contrast check (they measured 1.73:1 to 3.00:1).
+- **Comparison table**: a missing interval reads "unavailable" instead of
+  "includes 0".
+- **Claim scan**: a "not" in a neighbouring sentence no longer excuses an
+  unsupported claim.
+
 ### Added (2026-07-17 sprint 13: fail-closed evidence + protocol integrity — audit of main @ e7ca1f9)
 - **Fail-closed source verification** (`scripts/verify_sources.py` rewrite):
   six explicit verification levels (artifact_retrieved → hash_matched →
