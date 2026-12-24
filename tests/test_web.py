@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from socio_sim.web import app
+from tests.live_server import start_live_server
 
 
 def test_jsonable_handles_numpy_and_nonfinite():
@@ -185,26 +186,14 @@ def test_all_presets_run_end_to_end():
         assert res.log.by_kind("post"), f"preset {name!r} produced no posts"
 
 
-def _free_port():
-    import socket
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 
 def test_live_server_runs_simulation_end_to_end():
-    """Boot the real stdlib server, POST a run, poll to completion, and
+    """Boot the real server, POST a run, poll to completion, and
     assert the dashboard payload is well-formed and replay-verified."""
-    from http.server import ThreadingHTTPServer
-    import threading
 
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    t = threading.Thread(target=server.serve_forever, daemon=True)
-    t.start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server()
+    base = server.base
     try:
         # meta endpoint
         meta = json.loads(urllib.request.urlopen(f"{base}/api/meta").read())
@@ -265,18 +254,14 @@ def test_live_server_runs_simulation_end_to_end():
         assert result["event_sample"] and result["event_kinds"]
         assert "post" in result["event_kinds"]
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_creative_endpoint_serves_registered_v4_png():
     """/api/creative returns a deterministic registered v4 PNG."""
     import struct
-    from http.server import ThreadingHTTPServer
-    import threading
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server()
+    base = server.base
     try:
         r = urllib.request.urlopen(f"{base}/api/creative?key=brand-general&w=300&h=150")
         data = r.read()
@@ -292,7 +277,7 @@ def test_creative_endpoint_serves_registered_v4_png():
         assert urllib.request.urlopen(
             f"{base}/api/creative?key=brand-a&w=1024&h=512").read() == a
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_sbm_block_sizes_match_n_agents():
@@ -480,12 +465,8 @@ def test_safe_static_path_blocks_traversal():
 def test_live_server_research_mode_returns_mc_and_transparency():
     """Research mode (n_replicates>1) over HTTP returns an mc bundle + a
     transparency report; preview-only payloads carry mode/transparency too."""
-    from http.server import ThreadingHTTPServer
-    import threading
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server()
+    base = server.base
     try:
         body = json.dumps({"profile": "test", "n_agents": 50, "n_ticks": 12,
                            "jurisdictions": ["EU"], "verify_replay": False,
@@ -517,18 +498,14 @@ def test_live_server_research_mode_returns_mc_and_transparency():
         assert tx["pack_versions"] and "actions_by_category" in tx
         assert tx["not_legal_advice"] and tx["research_use_notice"]
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_compare_endpoint_returns_crn_paired_deltas():
     """/api/compare runs baseline vs intervention (CRN-paired) and returns
     per-metric deltas with percentile CIs."""
-    from http.server import ThreadingHTTPServer
-    import threading
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server()
+    base = server.base
     try:
         body = json.dumps({"profile": "test", "n_agents": 80, "n_ticks": 12,
                            "jurisdictions": ["US"],
@@ -560,24 +537,20 @@ def test_compare_endpoint_returns_crn_paired_deltas():
         assert "delta_median" in m and "delta_ci" in m
         assert "NaN" not in json.dumps(result)
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_bad_job_id_404():
-    from http.server import ThreadingHTTPServer
-    import threading
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server = start_live_server()
     try:
         try:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/job/nope")
+            urllib.request.urlopen(server.base + "/api/job/nope")
             raised = False
         except urllib.error.HTTPError as e:
             raised = (e.code == 404)
         assert raised
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_h01_web_path_handles_windows_backslash_registry_paths():
@@ -602,17 +575,13 @@ def test_f02_ipv6_bracketed_host_allowed():
 def test_h03_registry_json_served_with_json_content_type():
     """H-03: /static/**/*.json must be application/json, not
     application/octet-stream, under X-Content-Type-Options: nosniff."""
-    from http.server import ThreadingHTTPServer
-    import threading
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server = start_live_server()
     try:
         resp = urllib.request.urlopen(
-            f"http://127.0.0.1:{port}/static/assets/v4/registry.json")
+            server.base + "/static/assets/v4/registry.json")
         assert resp.headers["Content-Type"] == "application/json; charset=utf-8"
     finally:
-        server.shutdown()
+        server.stop()
 
 
 def test_d01_ads_with_zero_holdout_rejected():

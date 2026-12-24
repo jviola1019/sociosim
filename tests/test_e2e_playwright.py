@@ -4,24 +4,15 @@ non-synthetic integration test of the whole stack (server + JS + render), not
 mocked. Skipped automatically where Playwright/Chromium isn't installed; CI
 installs it (see .github/workflows/ci.yml)."""
 
-import socket
-import threading
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 sync_playwright = pytest.importorskip(
     "playwright.sync_api", reason="playwright not installed").sync_playwright
 
-from socio_sim.web import app  # noqa: E402
+from tests.live_server import start_live_server  # noqa: E402
 
 
-def _free_port():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
 
 
 _RUN_AND_RENDER = """async () => {
@@ -38,10 +29,8 @@ _RUN_AND_RENDER = """async () => {
 
 
 def test_e2e_dashboard_runs_and_renders():
-    port = _free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{port}"
+    server = start_live_server()
+    base = server.base
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -233,4 +222,4 @@ def test_e2e_dashboard_runs_and_renders():
             finally:
                 browser.close()
     finally:
-        server.shutdown()
+        server.stop()

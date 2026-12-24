@@ -1,17 +1,14 @@
 """Local data lifecycle (Phase 6): retention, integrity, export, health."""
 
 import json
-import socket
-import threading
 import time
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 from socio_sim import ops
-from socio_sim.web import app
+from tests.live_server import start_live_server
 
 
 def _make_run(out: str, name: str, age_days: float = 0.0):
@@ -160,18 +157,11 @@ def test_vacuum_db_roundtrip(tmp_path):
     assert ops.vacuum_db(tmp_path / "missing.db")["vacuumed"] is False
 
 
-def _boot():
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    srv = ThreadingHTTPServer(("127.0.0.1", port), app.Handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, f"http://127.0.0.1:{port}"
 
 
 def test_health_and_ready_endpoints():
-    srv, base = _boot()
+    srv = start_live_server()
+    base = srv.base
     try:
         health = json.loads(urllib.request.urlopen(base + "/api/health").read())
         assert health["status"] == "ok" and health["version"]
@@ -186,13 +176,13 @@ def test_health_and_ready_endpoints():
         meta = json.loads(urllib.request.urlopen(base + "/api/meta").read())
         assert "commit" in meta          # None when not a git checkout
     finally:
-        srv.shutdown()
+        srv.stop()
 
 
 def test_graceful_shutdown_stops_serving():
-    srv, base = _boot()
+    srv = start_live_server()
+    base = srv.base
     assert urllib.request.urlopen(base + "/api/health").status == 200
-    srv.shutdown()
-    srv.server_close()
+    srv.stop()
     with pytest.raises(Exception):
         urllib.request.urlopen(base + "/api/health", timeout=2)
