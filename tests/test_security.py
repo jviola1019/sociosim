@@ -8,6 +8,8 @@ import urllib.request
 
 import pytest
 
+from socio_sim.api import run_request, security
+from socio_sim.security import validate_llm_url
 from socio_sim.web import app
 from socio_sim.web.store import RunStore
 from tests.live_server import start_live_server
@@ -68,7 +70,7 @@ def test_oversized_body_rejected_before_reading_it():
         conn = http.client.HTTPConnection("127.0.0.1", srv.port)
         conn.request("POST", "/api/run", body=b"{}", headers={
             "Content-Type": "application/json",
-            "Content-Length": str(app.MAX_BODY_BYTES + 1),
+            "Content-Length": str(security.MAX_BODY_BYTES + 1),
         })
         assert conn.getresponse().status == 413
         conn.close()
@@ -94,7 +96,7 @@ def test_static_symlink_escape_is_contained(tmp_path):
     """safe_static_path resolves symlinks: a link inside static/ pointing
     outside the directory must not be servable."""
     import os
-    from socio_sim.web.app import STATIC_DIR, safe_static_path
+    from socio_sim.api.static_files import STATIC_DIR, safe_static_path
     secret = tmp_path / "secret.txt"
     secret.write_text("not for the browser", encoding="utf-8")
     link = STATIC_DIR / "escape_link.txt"
@@ -355,27 +357,27 @@ def test_invalid_content_length_rejected():
 
 
 def test_ssrf_guard_on_llm_base_url():
-    app._validate_llm_url("")                                   # template mode: ok
-    app._validate_llm_url("http://127.0.0.1:11434")             # loopback: ok
-    app._validate_llm_url("http://localhost:11434")             # loopback: ok
+    validate_llm_url("")                                   # template mode: ok
+    validate_llm_url("http://127.0.0.1:11434")             # loopback: ok
+    validate_llm_url("http://localhost:11434")             # loopback: ok
     with pytest.raises(ValueError):
-        app._validate_llm_url("ftp://127.0.0.1")                # bad scheme
+        validate_llm_url("ftp://127.0.0.1")                # bad scheme
     with pytest.raises(ValueError):
-        app._validate_llm_url("http://169.254.169.254/latest")  # cloud metadata
+        validate_llm_url("http://169.254.169.254/latest")  # cloud metadata
     with pytest.raises(ValueError):
-        app._validate_llm_url("http://example.com")             # public host
+        validate_llm_url("http://example.com")             # public host
 
 
 def test_ssrf_guard_requires_private_host_allowlist(monkeypatch):
     with pytest.raises(ValueError, match="SOCIOSIM_LLM_ALLOWED_HOSTS"):
-        app._validate_llm_url("http://192.168.1.10:11434")
+        validate_llm_url("http://192.168.1.10:11434")
     monkeypatch.setenv("SOCIOSIM_LLM_ALLOWED_HOSTS", "192.168.1.10")
-    app._validate_llm_url("http://192.168.1.10:11434")
+    validate_llm_url("http://192.168.1.10:11434")
 
 
 def test_build_config_rejects_ssrf_llm_url():
     with pytest.raises(Exception):
-        app._build_config({"profile": "test", "jurisdictions": ["EU"],
+        run_request.build_config({"profile": "test", "jurisdictions": ["EU"],
                            "llm_base_url": "http://169.254.169.254"})
 
 
@@ -403,7 +405,6 @@ def test_f01_expose_token_hidden_when_access_token_env_set(monkeypatch, tmp_path
         return srv
 
     monkeypatch.setattr(_app, "ThreadingHTTPServer", _fake_make_server)
-    monkeypatch.setattr(_app, "_STORE", _app._STORE)  # keep existing store
     # serve() opens a browser timer and blocks; call it in a thread and stop it
     import threading as _t
     t = _t.Thread(target=serve, kwargs={"open_browser": False}, daemon=True)

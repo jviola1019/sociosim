@@ -9,14 +9,14 @@ from socio_sim.analytics.report import render
 from socio_sim.config import ADVERSARIES
 from socio_sim.engine import Simulation
 from socio_sim.presets import PRESETS
-from socio_sim.web.app import _build_config
+from socio_sim.api.run_request import build_config
 
 
 @pytest.mark.parametrize("name", list(PRESETS))
 def test_preset_builds_runs_and_applies_fields(name):
     p = PRESETS[name]
     body = {"profile": "test", "n_agents": 80, "n_ticks": 24, **p["fields"]}
-    cfg = _build_config(body)            # raises if any field is invalid
+    cfg = build_config(body)            # raises if any field is invalid
     result = Simulation(cfg).run()
     assert result.log.events
     summary = summarize_run(result)

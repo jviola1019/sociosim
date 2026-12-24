@@ -1,6 +1,6 @@
 """Single source of truth for the run → analyze → calibrate → verify pipeline.
 
-The CLI launcher (run.py), the web backend (web/app.py) and the example scripts
+The CLI launcher (run.py), the web backend (socio_sim/api) and the example scripts
 all call `run_and_analyze` so they can never drift. Anything UI-specific
 (progress bars, JSON shaping, charts) wraps this; the core stays here.
 """

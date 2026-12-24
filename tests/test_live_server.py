@@ -13,11 +13,11 @@ from tests.live_server import start_live_server
 
 
 def test_stop_closes_the_port_and_restores_the_store(tmp_path):
-    before = app._STORE
+    before = app._JOBS
     srv = start_live_server(store=RunStore(tmp_path / "db.sqlite"))
     assert json.loads(urllib.request.urlopen(srv.base + "/api/runs").read())["count"] == 0
     srv.stop()
     srv.stop()
-    assert app._STORE is before
+    assert app._JOBS is before
     with pytest.raises(urllib.error.URLError):
         urllib.request.urlopen(srv.base + "/api/health", timeout=2)

@@ -7,12 +7,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from socio_sim.web import app
+from socio_sim.api import metadata, results, run_request, security, static_files
 from tests.live_server import start_live_server
 
 
 def test_jsonable_handles_numpy_and_nonfinite():
-    out = app._jsonable({
+    out = results.jsonable({
         "a": np.float64(1.5),
         "b": np.int64(3),
         "c": float("nan"),
@@ -31,7 +31,7 @@ def test_jsonable_handles_numpy_and_nonfinite():
 
 
 def test_build_config_maps_granular_body():
-    cfg = app._build_config({
+    cfg = run_request.build_config({
         "profile": "test",
         "jurisdictions": ["US", "EU"],
         "ftc_enabled": False,
@@ -54,13 +54,13 @@ def test_build_config_maps_granular_body():
 
 def test_build_config_rejects_invalid_api_values():
     with pytest.raises(ValueError, match="jurisdictions"):
-        app._build_config({"jurisdictions": ["MARS"]})
+        run_request.build_config({"jurisdictions": ["MARS"]})
     with pytest.raises(ValueError, match="red_team"):
-        app._build_config({"red_team": ["bogus_adversary"]})
+        run_request.build_config({"red_team": ["bogus_adversary"]})
     with pytest.raises(ValueError, match="feed_size"):
-        app._build_config({"feed_size": "not-a-number"})
+        run_request.build_config({"feed_size": "not-a-number"})
     with pytest.raises(ValueError, match="ftc_enabled"):
-        app._build_config({"ftc_enabled": "not-a-bool"})
+        run_request.build_config({"ftc_enabled": "not-a-bool"})
 
 
 def test_build_config_parses_boolean_strings_and_preserves_aggregate_profile():
@@ -68,7 +68,7 @@ def test_build_config_parses_boolean_strings_and_preserves_aggregate_profile():
     graph, homophily 0), not the old plc/homophily-0.15 approximation that
     was silently a different model than its label claimed."""
     from socio_sim.config import RunConfig
-    cfg = app._build_config({"profile": "aggregate_matched_prototype", "ftc_enabled": "false",
+    cfg = run_request.build_config({"profile": "aggregate_matched_prototype", "ftc_enabled": "false",
                              "ads_enabled": "true"})
     truth = RunConfig.aggregate_matched_prototype()
     assert cfg.graph_kind == truth.graph_kind == "cm"
@@ -80,15 +80,15 @@ def test_build_config_parses_boolean_strings_and_preserves_aggregate_profile():
 
 
 def test_calibrated_profile_not_publicly_advertised():
-    assert "calibrated" not in app._PROFILES
+    assert "calibrated" not in run_request.PROFILES
 
 
 def test_legacy_calibrated_profile_migrates_to_aggregate_matched_prototype():
     """Old saved requests/scripts may still send profile=='calibrated'; it
     must be silently migrated to the current name rather than exposed as a
     normal choice or rejected outright."""
-    cfg = app._build_config({"profile": "calibrated"})
-    cfg2 = app._build_config({"profile": "aggregate_matched_prototype"})
+    cfg = run_request.build_config({"profile": "calibrated"})
+    cfg2 = run_request.build_config({"profile": "aggregate_matched_prototype"})
     assert cfg.graph_kind == cfg2.graph_kind == "cm"
     assert cfg.graph_params == cfg2.graph_params
     assert cfg.n_agents == cfg2.n_agents
@@ -100,7 +100,7 @@ def test_rate_limiter_token_bucket_blocks_bursts_and_refills():
     tokens refill with time. Attached only by serve(), so handler tests
     without a limiter stay unlimited (same pattern as the access token)."""
     import time as _time
-    lim = app._RateLimiter(rate_per_min=600.0, burst=3)   # 10 tokens/s
+    lim = security.RateLimiter(rate_per_min=600.0, burst=3)   # 10 tokens/s
     assert [lim.allow() for _ in range(3)] == [True, True, True]
     assert lim.allow() is False                            # bucket empty
     _time.sleep(0.25)                                      # ~2.5 tokens back
@@ -112,23 +112,23 @@ def test_campaign_vertical_anchor_sets_sourced_ctr_and_provenance():
     per-vertical CTR, and the provenance labels the anchor honestly; an
     explicit user CTR always wins; unknown verticals are rejected."""
     import pytest as _pytest
-    specs = app._normalize_campaign_specs({"campaigns": [
+    specs = run_request.normalize_campaign_specs({"campaigns": [
         {"advertiser": "A", "vertical": "telecom"}]})
     assert specs[0]["base_ctr"] == 0.00030          # iPinYou Table 3: 0.030%
     assert specs[0]["economics_provenance"]["base_ctr"] == \
         "sourced_vertical_anchor:telecom"
-    specs = app._normalize_campaign_specs({"campaigns": [
+    specs = run_request.normalize_campaign_specs({"campaigns": [
         {"advertiser": "A", "vertical": "telecom", "base_ctr": 0.01}]})
     assert specs[0]["base_ctr"] == 0.01
     assert specs[0]["economics_provenance"]["base_ctr"] == "user_supplied"
     # blank base_ctr with no vertical -> scenario default, labelled as such
-    specs = app._normalize_campaign_specs({"campaigns": [
+    specs = run_request.normalize_campaign_specs({"campaigns": [
         {"advertiser": "A", "base_ctr": ""}]})
-    assert specs[0]["base_ctr"] == app.CAMPAIGN_ECON_DEFAULTS["base_ctr"]
+    assert specs[0]["base_ctr"] == run_request.CAMPAIGN_ECON_DEFAULTS["base_ctr"]
     assert specs[0]["economics_provenance"]["base_ctr"] == \
         "scenario_assumption_default"
     with _pytest.raises(ValueError, match="vertical"):
-        app._normalize_campaign_specs({"campaigns": [{"vertical": "nope"}]})
+        run_request.normalize_campaign_specs({"campaigns": [{"vertical": "nope"}]})
 
 
 def test_markets_payload_and_campaign_factory_strip_metadata():
@@ -141,7 +141,7 @@ def test_markets_payload_and_campaign_factory_strip_metadata():
     for v in p["advertiser_verticals"].values():
         assert 0 < v["base_ctr"] < 0.01              # all Table-3 fractions
     # the Campaign factory must strip the vertical metadata field
-    fn = app._campaigns_fn({"campaigns": [{"advertiser": "A",
+    fn = run_request.campaigns_fn({"campaigns": [{"advertiser": "A",
                                            "vertical": "software"}]})
     camp = fn(None)[0]
     assert camp.base_ctr == 0.00078                  # Table 3: 0.078%
@@ -150,13 +150,13 @@ def test_markets_payload_and_campaign_factory_strip_metadata():
 
 def test_unknown_profile_still_rejected():
     with pytest.raises(ValueError, match="profile"):
-        app._build_config({"profile": "made_up_profile"})
+        run_request.build_config({"profile": "made_up_profile"})
 
 
 def test_template_classifier_ignores_precision_targets_for_identity():
-    a = app._build_config({"classifier_mode": "synthetic_template_classifier",
+    a = run_request.build_config({"classifier_mode": "synthetic_template_classifier",
                            "classifier_precision": 0.5, "classifier_recall": 0.5})
-    b = app._build_config({"classifier_mode": "synthetic_template_classifier",
+    b = run_request.build_config({"classifier_mode": "synthetic_template_classifier",
                            "classifier_precision": 0.99, "classifier_recall": 0.99})
     assert a.classifier_targets == b.classifier_targets
     assert a.config_hash() == b.config_hash()
@@ -164,13 +164,13 @@ def test_template_classifier_ignores_precision_targets_for_identity():
 
 def test_build_config_rejects_out_of_range_value():
     with pytest.raises(Exception):
-        app._build_config({"holdout_fraction": 1.5})
+        run_request.build_config({"holdout_fraction": 1.5})
 
 
 def test_all_presets_build_valid_configs():
     from socio_sim.presets import PRESETS
     for name, p in PRESETS.items():
-        cfg = app._build_config({"profile": "test", **p["fields"]})
+        cfg = run_request.build_config({"profile": "test", **p["fields"]})
         cfg.validate()  # raises on any invalid combination
 
 
@@ -180,7 +180,7 @@ def test_all_presets_run_end_to_end():
     from socio_sim.engine import Simulation
     from socio_sim.presets import PRESETS
     for name, p in PRESETS.items():
-        cfg = app._build_config({"profile": "test", **p["fields"],
+        cfg = run_request.build_config({"profile": "test", **p["fields"],
                                  "n_agents": 80, "n_ticks": 12})
         res = Simulation(cfg).run()
         assert res.log.by_kind("post"), f"preset {name!r} produced no posts"
@@ -282,18 +282,18 @@ def test_creative_endpoint_serves_registered_v4_png():
 
 def test_sbm_block_sizes_match_n_agents():
     """SBM must size its blocks to the agent count, not a hardcoded 1000."""
-    cfg = app._build_config({"profile": "test", "graph_kind": "sbm",
+    cfg = run_request.build_config({"profile": "test", "graph_kind": "sbm",
                              "n_agents": 300, "jurisdictions": ["EU"]})
     assert cfg.graph_kind == "sbm"
     assert sum(cfg.graph_params["block_sizes"]) == 300
     # falls back to the profile's agent count when not overridden
-    cfg2 = app._build_config({"profile": "test", "graph_kind": "sbm",
+    cfg2 = run_request.build_config({"profile": "test", "graph_kind": "sbm",
                               "jurisdictions": ["EU"]})
     assert sum(cfg2.graph_params["block_sizes"]) == cfg2.n_agents
 
 
 def test_build_config_preserves_web_replicate_count():
-    cfg = app._build_config({"profile": "test", "jurisdictions": ["EU"],
+    cfg = run_request.build_config({"profile": "test", "jurisdictions": ["EU"],
                              "n_replicates": 7})
     assert cfg.n_replicates == 7
 
@@ -301,19 +301,19 @@ def test_build_config_preserves_web_replicate_count():
 def test_sbm_config_runs_end_to_end():
     """An SBM config must actually build (graph node count == n_agents)."""
     from socio_sim.engine import Simulation
-    cfg = app._build_config({"profile": "test", "graph_kind": "sbm",
+    cfg = run_request.build_config({"profile": "test", "graph_kind": "sbm",
                              "n_agents": 120, "n_ticks": 6, "jurisdictions": ["EU"]})
     Simulation(cfg).run()  # raises if block sizes disagree with n_agents
 
 
 def test_campaigns_fn_builds_factory_from_specs():
-    fn = app._campaigns_fn({"campaigns": [
+    fn = run_request.campaigns_fn({"campaigns": [
         {"id": "a", "advertiser": "A", "bid": 4.0, "budget": 500,
          "base_ctr": 0.02, "base_cvr": 0.06, "conversion_value": 7,
          "ltv_multiplier": 4, "attribution_window_ticks": 24},
         {"id": "b", "advertiser": "B", "bid": 2.0, "budget": 200}]})
     assert fn is not None
-    cfg = app._build_config({"profile": "test", "jurisdictions": ["EU"]})
+    cfg = run_request.build_config({"profile": "test", "jurisdictions": ["EU"]})
     camps = fn(cfg)
     assert [c.id for c in camps] == ["a", "b"]
     assert camps[0].bid == 4.0 and camps[0].base_ctr == 0.02
@@ -323,11 +323,11 @@ def test_campaigns_fn_builds_factory_from_specs():
     # fresh objects each call (independent budgets for Monte Carlo)
     assert fn(cfg)[0] is not camps[0]
     # no/empty spec -> default campaigns
-    assert app._campaigns_fn({}) is None and app._campaigns_fn({"campaigns": []}) is None
+    assert run_request.campaigns_fn({}) is None and run_request.campaigns_fn({"campaigns": []}) is None
 
 
 def test_campaign_specs_are_normalized_for_persistence():
-    clean = app._normalize_campaign_specs({"campaigns": [
+    clean = run_request.normalize_campaign_specs({"campaigns": [
         {"id": "a", "advertiser": "A", "bid": "4", "budget": "500",
          "segment": "25-34", "market": "2", "conversion_value": "6"}]})
     assert clean[0]["id"] == "a"
@@ -339,7 +339,7 @@ def test_a03_campaign_spec_provenance_distinguishes_defaults_from_user_input():
     """A-03: campaign economics inputs look like industry benchmarks; each
     normalized spec must record, per field, whether the value was
     user-supplied or a scenario-assumption default."""
-    clean = app._normalize_campaign_specs({"campaigns": [
+    clean = run_request.normalize_campaign_specs({"campaigns": [
         {"bid": 1, "budget": 100, "base_cvr": "0.04"}]})
     prov = clean[0]["economics_provenance"]
     assert prov["bid"] == "user_supplied"
@@ -351,7 +351,7 @@ def test_a03_campaign_spec_provenance_distinguishes_defaults_from_user_input():
 
 def test_a03_campaigns_fn_still_builds_campaign_objects():
     # The provenance field must not leak into Campaign(**spec).
-    fn = app._campaigns_fn({"campaigns": [{"bid": 1, "budget": 100}]})
+    fn = run_request.campaigns_fn({"campaigns": [{"bid": 1, "budget": 100}]})
     camps = fn(None)
     assert camps and camps[0].bid == 1.0
 
@@ -366,11 +366,11 @@ def test_campaign_econ_defaults_bound_to_registry_and_dataclass():
     from socio_sim.ads.campaigns import Campaign
     from socio_sim.evidence import scenario_assumptions
     entry = scenario_assumptions()["assumption.web.campaign_editor_defaults"]
-    assert entry["value"] == app.CAMPAIGN_ECON_DEFAULTS
+    assert entry["value"] == run_request.CAMPAIGN_ECON_DEFAULTS
     dc = {f.name: f.default for f in dataclasses.fields(Campaign)}
     for name in ("base_cvr", "conversion_value", "ltv_multiplier",
                  "attribution_window_ticks"):
-        assert app.CAMPAIGN_ECON_DEFAULTS[name] == dc[name], name
+        assert run_request.CAMPAIGN_ECON_DEFAULTS[name] == dc[name], name
 
 
 def test_harmful_categories_single_source():
@@ -380,19 +380,19 @@ def test_harmful_categories_single_source():
     from socio_sim.analytics.metrics import HARMFUL
     from socio_sim.config import HARMFUL_CATEGORIES
     assert set(HARMFUL_CATEGORIES) == HARMFUL == engine.HARMFUL_CATEGORIES
-    assert app.HARMFUL_CATS == HARMFUL_CATEGORIES
+    assert run_request.HARMFUL_CATEGORIES == HARMFUL_CATEGORIES
 
 
 def test_a01_a02_scenario_defaults_are_named_labeled_constants():
     """A-01/A-02: classifier operating point and DSA-lookalike defaults come
     from named scenario-assumption constants, not bare inline literals that
     read like measured benchmarks."""
-    cfg = app._build_config({"profile": "test", "jurisdictions": ["EU"]})
-    assert cfg.classifier_targets["hate"]["precision"] == app.DEFAULT_CLASSIFIER_PRECISION
-    assert cfg.classifier_targets["hate"]["recall"] == app.DEFAULT_CLASSIFIER_RECALL
-    assert cfg.eu_optout_rate == app.DEFAULT_EU_OPTOUT_RATE
-    assert cfg.human_review_accuracy == app.DEFAULT_HUMAN_REVIEW_ACCURACY
-    assert cfg.appeal_grant_fp_rate == app.DEFAULT_APPEAL_GRANT_FP_RATE
+    cfg = run_request.build_config({"profile": "test", "jurisdictions": ["EU"]})
+    assert cfg.classifier_targets["hate"]["precision"] == run_request.DEFAULT_CLASSIFIER_PRECISION
+    assert cfg.classifier_targets["hate"]["recall"] == run_request.DEFAULT_CLASSIFIER_RECALL
+    assert cfg.eu_optout_rate == run_request.DEFAULT_EU_OPTOUT_RATE
+    assert cfg.human_review_accuracy == run_request.DEFAULT_HUMAN_REVIEW_ACCURACY
+    assert cfg.appeal_grant_fp_rate == run_request.DEFAULT_APPEAL_GRANT_FP_RATE
 
 
 def test_campaign_specs_reject_non_deliverable_or_malformed_rows():
@@ -408,7 +408,7 @@ def test_campaign_specs_reject_non_deliverable_or_malformed_rows():
     ]
     for spec in bad_specs:
         with pytest.raises(ValueError):
-            app._normalize_campaign_specs({"campaigns": [spec]})
+            run_request.normalize_campaign_specs({"campaigns": [spec]})
 
 
 def test_bundled_v4_assets_exist_and_are_unignored():
@@ -430,36 +430,36 @@ def test_dynamic_graph_chart_data_uses_final_degree_hist():
     cfg = RunConfig.test(jurisdictions=("EU",), n_ticks=72,
                          follow_rate=0.1, unfollow_rate=0.1, churn_rate=0.04)
     result = Simulation(cfg).run()
-    charts = app._chart_data(result, summarize_run(result))
+    charts = results.chart_data(result, summarize_run(result))
     assert charts["degree_hist"] == result.graph_stats["final"]["degree_hist"]
 
 
 def test_campaign_segment_market_map_to_targeting():
     """Creative-studio segment/market fields map into engine Campaign.targeting
     so each variant reaches a real audience (a genuine A/B by segment/market)."""
-    fn = app._campaigns_fn({"campaigns": [
+    fn = run_request.campaigns_fn({"campaigns": [
         {"id": "a", "advertiser": "A", "bid": 3, "budget": 500,
          "segment": "18-24", "market": "2"},
         {"id": "b", "advertiser": "B", "bid": 3, "budget": 500,
          "segment": "all", "market": "any"}]})
-    cfg = app._build_config({"profile": "test", "jurisdictions": ["EU"]})
+    cfg = run_request.build_config({"profile": "test", "jurisdictions": ["EU"]})
     camps = fn(cfg)
     assert camps[0].targeting == {"age_groups": ["18-24"], "topics": [2]}
     assert camps[1].targeting == {}                      # 'all'/'any' -> untargeted
     from socio_sim.engine import Simulation
-    Simulation(app._build_config({"profile": "test", "n_agents": 120, "n_ticks": 12,
+    Simulation(run_request.build_config({"profile": "test", "n_agents": 120, "n_ticks": 12,
                                   "jurisdictions": ["EU"]})).run()  # arms run
 
 
 def test_safe_static_path_blocks_traversal():
     """Static serving must contain requests within the static dir."""
-    assert app.safe_static_path("app.js") is not None
-    assert str(app.safe_static_path("app.js")).endswith("app.js")
-    assert app.safe_static_path("style.css") is not None
+    assert static_files.safe_static_path("app.js") is not None
+    assert str(static_files.safe_static_path("app.js")).endswith("app.js")
+    assert static_files.safe_static_path("style.css") is not None
     # Traversal attempts escape the static dir -> rejected.
-    assert app.safe_static_path("../app.py") is None
-    assert app.safe_static_path("../../config.py") is None
-    assert app.safe_static_path("../store.py") is None
+    assert static_files.safe_static_path("../app.py") is None
+    assert static_files.safe_static_path("../../config.py") is None
+    assert static_files.safe_static_path("../store.py") is None
 
 
 def test_live_server_research_mode_returns_mc_and_transparency():
@@ -558,18 +558,18 @@ def test_h01_web_path_handles_windows_backslash_registry_paths():
     backslash file_paths; web_path must normalize BEFORE splitting instead
     of raising IndexError and 500ing /api/meta on dashboard bootstrap."""
     rec = {"file_path": "socio_sim\\web\\static\\assets\\v4\\x.png"}
-    assert app._asset_web_path(rec) == "/static/assets/v4/x.png"
+    assert metadata.asset_web_path(rec) == "/static/assets/v4/x.png"
     # A path without the marker is skipped (None), not a crash.
-    assert app._asset_web_path({"file_path": "elsewhere/y.png"}) is None
+    assert metadata.asset_web_path({"file_path": "elsewhere/y.png"}) is None
 
 
 def test_f02_ipv6_bracketed_host_allowed():
     """F-02: a bracketed IPv6 loopback Host header must parse correctly in
     BOTH forms -- default-port `[::1]` previously parsed to ':' and was
     rejected, breaking the allow-list for legitimate IPv6 clients."""
-    assert app._host_allowed({"Host": "[::1]"}) is True
-    assert app._host_allowed({"Host": "[::1]:8765"}) is True
-    assert app._host_allowed({"Host": "[2001:db8::1]:8765"}) is False
+    assert security.host_allowed({"Host": "[::1]"}) is True
+    assert security.host_allowed({"Host": "[::1]:8765"}) is True
+    assert security.host_allowed({"Host": "[2001:db8::1]:8765"}) is False
 
 
 def test_h03_registry_json_served_with_json_content_type():
@@ -589,13 +589,13 @@ def test_d01_ads_with_zero_holdout_rejected():
     group; a run with ads enabled and holdout_fraction<=0 must be rejected,
     not silently emit lift_*/p-value output with no experimental design."""
     with pytest.raises(ValueError, match="holdout"):
-        app._build_config({"profile": "test", "jurisdictions": ["EU"],
+        run_request.build_config({"profile": "test", "jurisdictions": ["EU"],
                            "ads_enabled": True, "holdout_fraction": 0})
     with pytest.raises(ValueError, match="holdout"):
-        app._build_config({"profile": "test", "jurisdictions": ["EU"],
+        run_request.build_config({"profile": "test", "jurisdictions": ["EU"],
                            "ads_enabled": True, "holdout_fraction": -0.1})
     # Disabling ads makes a zero holdout legitimate (nothing to measure).
-    cfg = app._build_config({"profile": "test", "jurisdictions": ["EU"],
+    cfg = run_request.build_config({"profile": "test", "jurisdictions": ["EU"],
                              "ads_enabled": False, "holdout_fraction": 0})
     assert cfg.ads_enabled is False
 
@@ -605,7 +605,7 @@ def test_a05_profile_scales_derived_from_config_factories():
     not hand-copied dicts that can silently drift (mis-sizing SBM blocks
     and mislabeling the UI)."""
     from socio_sim.config import RunConfig
-    scales = app._profile_scales()
+    scales = run_request.profile_scales()
     for name, factory in (("quick", RunConfig.quick), ("test", RunConfig.test),
                           ("standard", RunConfig.standard),
                           ("aggregate_matched_prototype",
@@ -613,7 +613,7 @@ def test_a05_profile_scales_derived_from_config_factories():
         assert scales[name]["n_agents"] == factory().n_agents, name
         assert scales[name]["n_ticks"] == factory().n_ticks, name
     # And _build_config's profile default must match the factory too.
-    cfg = app._build_config({"profile": "quick", "jurisdictions": ["EU"]})
+    cfg = run_request.build_config({"profile": "quick", "jurisdictions": ["EU"]})
     assert cfg.n_agents == RunConfig.quick().n_agents
 
 
@@ -621,8 +621,8 @@ def test_f01_distinct_out_dirs_for_builds_in_the_same_second():
     """F-01: two jobs started within the same wall-clock second must not
     share an out_dir, or their events.jsonl / manifest.json audit records
     clobber each other -- the exact artifacts replay evidence rests on."""
-    cfg1 = app._build_config({"profile": "test", "jurisdictions": ["EU"]})
-    cfg2 = app._build_config({"profile": "test", "jurisdictions": ["EU"]})
+    cfg1 = run_request.build_config({"profile": "test", "jurisdictions": ["EU"]})
+    cfg2 = run_request.build_config({"profile": "test", "jurisdictions": ["EU"]})
     assert cfg1.out_dir != cfg2.out_dir
 
 

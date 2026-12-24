@@ -134,7 +134,7 @@ class RunStore:
 
 def _infer_profile(cfg: dict) -> str:
     # Scale numbers derive from the RunConfig factories (A-05: same
-    # single-source rule as web/app._profile_scales -- the previous
+    # single-source rule as api/run_request.profile_scales -- the previous
     # hand-copied {200,1000,10000} map could silently drift).
     from socio_sim.config import RunConfig
     n = cfg.get("n_agents")
