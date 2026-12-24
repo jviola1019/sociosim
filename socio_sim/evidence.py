@@ -278,12 +278,10 @@ def missing_numeric_default_provenance() -> set[str]:
     if "recall" in sample_target:
         expected.add("socio_sim.config._default_classifier_targets()[*]['recall']")
 
-    campaign_exempt = {
-        "id", "advertiser", "bid", "budget", "targeting",
-        "holdout_fraction", "ftc_override",
-    }
+    campaign_exempt = {"id", "advertiser", "bid", "budget", "targeting"}
     for f in dc_fields(Campaign):
-        if f.name.startswith("_") or f.name in campaign_exempt:
+        # A default of None is "not given": there is no number to account for.
+        if f.name.startswith("_") or f.name in campaign_exempt or f.default is None:
             continue
         expected.add(f"socio_sim.ads.campaigns.Campaign.{f.name}")
 

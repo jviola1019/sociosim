@@ -11,6 +11,7 @@ import hashlib
 import numpy as np
 
 from socio_sim.ads.campaigns import Campaign
+from socio_sim.ads.pricing import market_price, seeded_uniform
 from socio_sim.agents.personas import Personas
 from socio_sim.agents.state import AgentState
 from socio_sim.config import RunConfig
@@ -30,6 +31,10 @@ class AdSystem:
                  latency_rng: np.random.Generator | None = None):
         self.cfg = cfg
         self.campaigns = campaigns
+        priced = {c.market_cpm is not None for c in campaigns}
+        if len(priced) > 1:
+            raise ValueError("market_cpm must be set on every campaign or on none")
+        self.market_priced = priced == {True}
         self.personas = personas
         self.state = state
         self.engine = engine
@@ -122,7 +127,7 @@ class AdSystem:
 
         bidders = []
         for c in self.campaigns:
-            if self._effective_bid(c) < RESERVE_PRICE:
+            if not self.market_priced and self._effective_bid(c) < RESERVE_PRICE:
                 continue
             if not self._targeting_match(c, agent_id):
                 continue
@@ -148,13 +153,11 @@ class AdSystem:
                 continue
             bidders.append(c)
 
-        if not bidders:
+        sale = (self._sell_at_market_price(bidders, agent_id, tick) if self.market_priced
+                else self._sell_at_bid(bidders))
+        if sale is None:
             return None
-        bidders.sort(key=lambda c: (-self._effective_bid(c), c.id))
-        winner = bidders[0]
-        price = (max(self._effective_bid(bidders[1]), RESERVE_PRICE)
-                 if len(bidders) > 1 else RESERVE_PRICE)
-        price = min(price, self._effective_bid(winner))
+        winner, price, n_bidders = sale
         winner.budget = max(0.0, float(winner.budget) - price)
 
         creative = winner.make_creative(tick, self._compliance(winner))
@@ -163,9 +166,38 @@ class AdSystem:
                         content_id=creative.id, data={
                             "campaign_id": winner.id,
                             "price": price,
-                            "n_bidders": len(bidders),
+                            "n_bidders": n_bidders,
                         })
         return creative
+
+    def _sell_at_bid(self, bidders: list[Campaign]) -> tuple[Campaign, float, int] | None:
+        if not bidders:
+            return None
+        bidders.sort(key=lambda c: (-self._effective_bid(c), c.id))
+        winner = bidders[0]
+        price = (max(self._effective_bid(bidders[1]), RESERVE_PRICE)
+                 if len(bidders) > 1 else RESERVE_PRICE)
+        return winner, min(price, self._effective_bid(winner)), len(bidders)
+
+    def _sell_at_market_price(self, campaigns: list[Campaign], agent_id: int,
+                              tick: int) -> tuple[Campaign, float, int] | None:
+        """The highest limit wins and pays the going price, or the next limit if
+        that is more. Equal limits are settled by seeded chance."""
+        seeds = self.cfg.root_seed, self.cfg.replicate_id
+        offers = []
+        for c in campaigns:
+            price = market_price(c, *seeds, agent_id, tick)
+            limit = price if c.max_cpm is None else c.max_cpm / 1000
+            if price <= limit and price <= c.budget:
+                tie_break = seeded_uniform(*seeds, "tie", c.id, agent_id, tick)
+                offers.append((-limit, tie_break, price, c))
+        if not offers:
+            return None
+        offers.sort(key=lambda offer: offer[:2])
+        _, _, price, winner = offers[0]
+        if len(offers) > 1:
+            price = min(max(price, -offers[1][0]), float(winner.budget))
+        return winner, price, len(offers)
 
     # -- response model ---------------------------------------------------
     def simulate_response(self, agent_id: int, creative: ContentItem, tick: int):
