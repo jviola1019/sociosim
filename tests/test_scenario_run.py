@@ -6,11 +6,13 @@ import os
 import subprocess
 import sys
 from decimal import Decimal
+from math import sqrt
 from pathlib import Path
 
 import pytest
 
 import run as run_cli
+from socio_sim.agents.personas import AGE_GROUPS
 from socio_sim.config import RunConfig
 from socio_sim.engine import Simulation
 from socio_sim.scenario import Scenario
@@ -90,6 +92,21 @@ def test_normal_sales_cover_the_longest_campaign():
     s = scenario(weekly_sales=40, weeks=2, budget="0")
     assert full_results(s)["products"] == [{"name": "Shoe", "normal_sales": 80}]
     assert compile_scenario(s).campaign_specs[0]["baseline_daily_rate"] == 40 / 7 / 10_000
+
+
+def test_normal_sales_are_what_the_simulation_sells():
+    simulated = []
+    for seed in range(1, 5):
+        # Every age: the simulation counts only people the campaign is aimed at.
+        s = scenario(people=10_000, weekly_sales=5_000, weeks=2, simulated=100,
+                     audience={"ages": AGE_GROUPS.tolist()})
+        s.run.random_seed = seed
+        c = compile_scenario(s)
+        result = Simulation(c.config, campaigns=c.campaigns(c.config)).run(write=False)
+        simulated.append(len(result.log.by_kind("organic_conversion")))
+    expected = real_size_results(result, s, c)["products"][0]["normal_sales"] / c.people_scale
+    assert expected == pytest.approx(100)
+    assert abs(sum(simulated) / 4 - expected) <= 3 * sqrt(expected / 4)
 
 
 @pytest.mark.parametrize("change,why", [
@@ -230,7 +247,8 @@ def test_a_second_run_keeps_the_first(tmp_path, monkeypatch, capsys):
 
 #: One computer (16 threads, 15 GB), 2026-12-24: people, weeks, seconds, peak MB.
 #: Runs of up to 2,000 people include the second run that checks the first.
-MEASURED = [(1000, 1, 43.1, 305), (3000, 1, 57.2, 457), (10_000, 1, 199.6, 1204)]
+MEASURED = [(1000, 1, 43.1, 305), (1000, 4, 193.2, 879), (3000, 1, 57.2, 457),
+            (10_000, 1, 199.6, 1204)]
 
 
 @pytest.mark.parametrize("people,weeks,seconds,mb", MEASURED)
