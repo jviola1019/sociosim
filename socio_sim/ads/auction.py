@@ -127,6 +127,8 @@ class AdSystem:
 
         bidders = []
         for c in self.campaigns:
+            if c.ended(tick):
+                continue
             if not self.market_priced and self._effective_bid(c) < RESERVE_PRICE:
                 continue
             if not self._targeting_match(c, agent_id):
@@ -151,7 +153,8 @@ class AdSystem:
                                     "blocked_rule": block_rule,
                                 })
                 continue
-            bidders.append(c)
+            if c.may_spend(tick):
+                bidders.append(c)
 
         sale = (self._sell_at_market_price(bidders, agent_id, tick) if self.market_priced
                 else self._sell_at_bid(bidders))

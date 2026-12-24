@@ -16,7 +16,7 @@ SENSITIVE_KEYS = ("ideology", "health", "religion", "sexuality")
 
 
 #: Left out of saved records while unset, so older records stay byte for byte the same.
-_RECORDED_WHEN_SET = ("market_cpm", "max_cpm")
+_RECORDED_WHEN_SET = ("market_cpm", "max_cpm", "active_ticks")
 
 
 @dataclass
@@ -35,6 +35,7 @@ class Campaign:
     ftc_override: bool | None = None  # None -> use RunConfig.ftc_compliance
     market_cpm: float | None = None   # average price of 1,000 views; replaces `bid`
     max_cpm: float | None = None      # most to pay for 1,000 views; None -> the going price
+    active_ticks: int | None = None   # spread the budget over this many ticks, then stop
     _creative_counter: int = 0
     _initial_budget: float | None = field(default=None, init=False, repr=False)
 
@@ -44,6 +45,16 @@ class Campaign:
     @property
     def initial_budget(self) -> float:
         return float(self._initial_budget if self._initial_budget is not None else self.budget)
+
+    def ended(self, tick: int) -> bool:
+        return self.active_ticks is not None and tick >= self.active_ticks
+
+    def may_spend(self, tick: int) -> bool:
+        """False while the campaign has used up its even share of the budget so far."""
+        if self.active_ticks is None:
+            return True
+        share = self.initial_budget * (tick + 1) / self.active_ticks
+        return self.initial_budget - self.budget < share
 
     def has_sensitive_targeting(self) -> bool:
         return any(k in self.targeting for k in SENSITIVE_KEYS)
