@@ -85,7 +85,10 @@ def test_skip_link_charts_summaries_and_narrow_viewport():
                 # Focus ring stays visible at 200% zoom. :focus-visible cannot
                 # be queried via getComputedStyle, so drive REAL keyboard focus
                 # (which triggers it in Chromium) and read the rendered outline.
+                # Start from the first control: past the last one, browsers
+                # differ on whether Tab wraps or leaves the page.
                 page.evaluate("document.body.style.zoom = '200%'")
+                skip.focus()
                 page.keyboard.press("Tab")
                 ring = page.evaluate(
                     "() => { const s = getComputedStyle(document.activeElement);"
