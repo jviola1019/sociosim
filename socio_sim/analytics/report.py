@@ -142,6 +142,13 @@ def render(summary: dict, manifest: Manifest, mc: dict | None = None) -> str:
         else:
             lines.append(base + " - tracked for rights-impact comparison; "
                          "no EU minor-ad ban is active in this run.")
+    safety = summary.get("brand_safety")
+    if safety and safety["ad_views"]:
+        lo, hi = safety["ci"]
+        lines += ["", "## Ads beside harmful posts",
+                  f"- {safety['beside_harmful']} of {safety['ad_views']} ad views sat directly "
+                  f"before or after a harmful post ({_num(safety['rate'], 4)}, "
+                  f"95% interval {_num(lo, 4)} to {_num(hi, 4)})"]
     lines.append("")
     lines.append("## Ad campaigns")
     for cid, metrics in summary["ads"].items():
