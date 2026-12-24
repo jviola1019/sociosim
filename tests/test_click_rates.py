@@ -2,6 +2,7 @@
 
 import pytest
 
+from socio_sim.evidence import scenario_assumptions
 from socio_sim.scenario.click_rates import CAMPAIGNS, study_rates, typical_click_rate
 from socio_sim.scenario.compile import compile_scenario
 from tests.test_scenario_run import scenario
@@ -14,6 +15,8 @@ def test_typical_rates_come_from_the_table():
     assert [len(study_rates(c)) for c in ("other", "online_shop", "retail")] == [15, 7, 5]
     assert [typical_click_rate(c) for c in ("other", "online_shop", "retail")] == [
         0.0076, 0.0105, 0.0023]
+    recorded = scenario_assumptions()["assumption.scenario.click_rate"]["value"]
+    assert recorded == {c: typical_click_rate(c) for c in recorded} and len(recorded) == 3
 
 
 @pytest.mark.parametrize("category,entered,used", [

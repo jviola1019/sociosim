@@ -159,18 +159,22 @@ def test_numbers_nobody_entered_are_listed_once():
     assert assumed_numbers(s) == [
         "Ads cost USD 8.00 per thousand views. This is our assumption, not a measured price. "
         "Marketing firms report averages from about $1 to $18. If you have an ad account, use its price.",
-        "1.05% of views get a click. This is the middle of 7 US Facebook ad campaigns by online shops "
+        "1.05% of views get a click. This is the middle of 7 large US Facebook ad campaigns by online shops "
         "from 2015, which ranged from 0.63% to 9.09%. Use your own rate if you know it.",
         "5% of clicks lead to a sale. This is our assumption, not a measured rate. "
         "Use your own rate if you know it."]
     s.campaigns = s.campaigns[-1:]
     assert assumed_numbers(s) == []
+    s.rivals = scenario(rivals=[{"name": "R", "budget_minor": 1}]).rivals
+    assert assumed_numbers(s) == [
+        "Rivals pay the market price of your longest campaign, run for as long, advertise to your "
+        "whole audience, and get a click on 0.76% of views. This is our assumption, not a measurement."]
 
 
 @pytest.mark.parametrize("category,line", [
-    ("other", "0.76% of views get a click. This is the middle of 15 US Facebook ad campaigns "
+    ("other", "0.76% of views get a click. This is the middle of 15 large US Facebook ad campaigns "
               "from 2015, which ranged from 0.04% to 9.09%."),
-    ("retail", "0.23% of views get a click. This is the middle of 5 US Facebook ad campaigns "
+    ("retail", "0.23% of views get a click. This is the middle of 5 large US Facebook ad campaigns "
                "by retailers from 2015, which ranged from 0.12% to 3.33%.")])
 def test_a_click_rate_we_chose_names_its_source(category, line):
     s = scenario()
@@ -242,6 +246,9 @@ def test_a_second_run_keeps_the_first(tmp_path, monkeypatch, capsys):
     assert {p.parent.name for p in tmp_path.glob("out/*/results.json")} == {"my shoe", "my shoe-2"}
     printed = capsys.readouterr().out
     assert "my shoe-2" in printed
+    # The same holds for a folder the user names.
+    assert run_cli.run_scenario(file, "mine") == run_cli.run_scenario(file, "mine") == 0
+    assert (tmp_path / "mine/results.json").exists() and (tmp_path / "mine-2/results.json").exists()
     assert "This should take about" not in printed      # a short run needs no warning
 
 
@@ -256,6 +263,30 @@ def test_the_expected_time_and_memory_are_near_the_measured_ones(people, weeks, 
     minutes, gb = expected_load(RunConfig(n_agents=people, n_ticks=weeks * 168))
     assert 1 / 1.5 < minutes * 60 / seconds < 1.5
     assert 1 / 1.5 < gb * 1024 / mb < 1.5
+
+
+def test_the_expected_time_grows_with_the_run():
+    def minutes(people, weeks=1):
+        return expected_load(RunConfig(n_agents=people, n_ticks=weeks * 168))[0]
+    assert minutes(1000) < minutes(2000) and minutes(2001) < minutes(10_000)
+    assert minutes(1000, 1) < minutes(1000, 4)
+    # Runs of up to 2,000 people are run twice, so one person more takes half the time.
+    assert minutes(2001) == pytest.approx(minutes(2000) / 2, rel=0.01)
+
+
+@pytest.mark.parametrize("people,said", [
+    (10**9, "Each stands for 10,000,000 of your 1,000,000,000."),
+    (10**6, "Each stands for 10,000 of your 1,000,000."),
+    (50_000, "Each stands for 500 of your 50,000."), (150, "Each stands for 1.5 of your 150.")])
+def test_a_large_audience_is_written_out(tmp_path, monkeypatch, capsys, people, said):
+    def stop(*_, **__):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(run_cli, "run_and_analyze", stop)
+    file = tmp_path / "s.json"
+    file.write_text(scenario(people=people, simulated=100).model_dump_json(), encoding="utf-8")
+    with pytest.raises(KeyboardInterrupt):
+        run_cli.run_scenario(file, str(tmp_path / "out"))
+    assert said in capsys.readouterr().out
 
 
 def test_a_long_run_says_so_before_it_starts(tmp_path, monkeypatch, capsys):

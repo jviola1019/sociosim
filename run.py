@@ -314,13 +314,16 @@ def run_scenario(path: Path, out_dir: str | None = None) -> int:
     def length(weeks: int) -> str:
         return "1 week" if weeks == 1 else f"{weeks} weeks"
 
+    scale = f"{c.people_scale:,.0f}" if c.people_scale >= 1000 else f"{c.people_scale:.4g}"
     print(f"{s.name}: simulating {c.config.n_agents:,} people for {length(c.config.n_ticks // 168)}. "
-          f"Each stands for {c.people_scale:,.4g} of your {s.audience.people:,}.", flush=True)
+          f"Each stands for {scale} of your {s.audience.people:,}.", flush=True)
     minutes, gigabytes = expected_load(c.config)
     if minutes >= 2:
         print(f"This should take about {minutes:.0f} minutes and {gigabytes:.1f} GB of memory. "
               "That is a guide from one computer; yours may be slower or faster.", flush=True)
-    out = Path(out_dir) if out_dir else new_run_folder(Path("out"), path.stem)
+    out = Path(out_dir or Path("out", path.stem))
+    if not out_dir or (out / "manifest.json").exists():     # every finished run leaves a manifest
+        out = new_run_folder(out.parent, out.name)
     a = run_and_analyze(replace(c.config, out_dir=str(out)), campaigns_fn=c.campaigns)
     results = real_size_results(a.result, s, c)
     (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
@@ -427,7 +430,7 @@ def main():
                    help="synthesize deterministic PNG previews for the first N posts into "
                         "<out>/media/ (deterministic, offline procedural)")
     p.add_argument("--out", help="output folder (default out/run; a scenario file gets a new "
-                                 "folder in out/ for every run)")
+                                 "folder for every run)")
     # -- local data lifecycle (Phase 6). Opt-in; never deletes by default.
     p.add_argument("--status", action="store_true",
                    help="show local run inventory, disk space, and run-history "

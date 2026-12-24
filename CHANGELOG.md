@@ -5,8 +5,8 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 ## [Unreleased] — audit P0/P1 remediation
 
 ### Changed (2026-12-24 owner's decisions on scenario files)
-- Without an entered click rate, a scenario uses 0.76%, the middle rate of 15 US
-  Facebook campaigns from 2015. Before, it was 1.2% without a source, so results
+- Without an entered click rate, a scenario uses 0.76%, the middle rate of 15 large
+  US Facebook campaigns from 2015. Before, it was 1.2% without a source, so results
   with the default rate are lower now.
 - Product categories are online shop (1.05%), retail (0.23%) and other (0.76%),
   from the same study. The old names, with rates from Chinese display ads in
@@ -17,8 +17,9 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 - Typical connections must be an even number. An odd one used to be rounded.
 - "How alike are connected people?" (`audience.similarity`) is gone: it changed
   almost nothing.
-- Every scenario run gets its own folder in `out/`. It used to replace the last
-  run's results in `out/run`.
+- Every scenario run gets its own folder, also with `--out`. It used to replace
+  the last run's results.
+- Large audiences are written out ("10,000" instead of "1e+04").
 - A run expected to take two minutes or more says how long, and how much memory.
 
 ### Added (2026-12-24 owner's decisions)

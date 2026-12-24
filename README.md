@@ -61,7 +61,7 @@ These are simulated results, not a forecast. They follow from the numbers in the
 file and from three the file leaves out, which every run lists under "What we
 assumed":
 
-- a click rate of 0.76%, the middle of 15 US Facebook campaigns from 2015
+- a click rate of 0.76%, the middle of 15 large US Facebook campaigns from 2015
   ([Gordon and others, 2019](https://doi.org/10.1287/mksc.2018.1135)). The result
   is a little lower, because people tire of ads;
 - a price of $8.00 per thousand ad views and a purchase rate of 5%, which are our

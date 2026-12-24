@@ -21,8 +21,8 @@ A scenario file describes a business: its products and prices, the audience, the
 ad campaigns and any rivals. The run prints views, clicks, ad sales, spending
 and sales value for the whole business, in its own currency, and saves them as
 `results.json`. Every run gets a folder of its own, named after the file:
-`out/scenario_trail_shoe`, then `out/scenario_trail_shoe-2`. A folder you name with
-`--out` is used as it is, and its old results are replaced.
+`out/scenario_trail_shoe`, then `out/scenario_trail_shoe-2`. The same
+goes for a folder you name with `--out` if it already holds a run.
 
 - Amounts are whole numbers in the currency's smallest unit: `12900` is $129.00.
 - Only a name, a currency, one product with a price, the number of people and one
@@ -39,9 +39,10 @@ and sales value for the whole business, in its own currency, and saves them as
   purchase rate you leave out, the tool assumes one and lists it under "What we
   assumed", and in `results.json` under `assumed`.
 - Without a click rate, the product's `category` decides: `online_shop` 1.05%,
-  `retail` 0.23%, `other` 0.76%. These are the middle rates of 15 US Facebook
-  campaigns from 2015 ([Gordon and others, 2019](https://doi.org/10.1287/mksc.2018.1135)).
-  Single campaigns in that study ranged from 0.04% to 9.09%.
+  `retail` 0.23%, `other` 0.76%. These are the middle rates of 15 large US
+  Facebook campaigns from 2015 ([Gordon and others, 2019](https://doi.org/10.1287/mksc.2018.1135)).
+  Single campaigns in that study ranged from 0.04% to 9.09%, and it does not say
+  what counts as a click.
 - `interests` and `only_interests` match a person's **main** interest only.
   Someone who likes sports second-most is not reached by an ad for sports fans.
 - Each campaign keeps its own group of people from seeing it
@@ -84,7 +85,7 @@ Authoritative source: `python run.py -h`.
 | `--measure-classifier` | Classifier-component benchmark (license/source: `docs/DATA_MANIFEST.md`) -> `BENCHMARK_REPORT.md`, then exit |
 | `--sens-samples` | LHS samples for `--validate` |
 | `--media` | Synthesize N deterministic PNG images (+1 APNG) |
-| `--out` | Output folder. Default `out/run`; a scenario file gets a new folder in `out/` for every run |
+| `--out` | Output folder. Default `out/run`; a scenario file gets a new folder for every run |
 | `--scenario` | Run a business scenario file and print its results at real size |
 | `--status` | Show saved runs, disk space and the state of the run-history database, then exit |
 | `--cleanup` | Apply the retention rule to `out/`; a dry run unless `--yes` is given. Needs `--keep-last`, `--max-age-days` or both |

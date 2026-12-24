@@ -54,11 +54,16 @@ def assumed_numbers(s: Scenario) -> list[str]:
             by = {"online_shop": " by online shops", "retail": " by retailers", "other": ""}[category]
             lines.append(
                 f"{typical_click_rate(category):.2%} of views get a click. This is the middle of "
-                f"{len(rates)} US Facebook ad campaigns{by} from 2015, which ranged from "
+                f"{len(rates)} large US Facebook ad campaigns{by} from 2015, which ranged from "
                 f"{rates[0]:.2%} to {rates[-1]:.2%}. {own}")
         if "purchase_rate" not in c.model_fields_set:
             lines.append(f"{c.purchase_rate:.0%} of clicks lead to a sale. "
                          f"This is our assumption, not a measured rate. {own}")
+    if s.rivals:
+        lines.append(
+            "Rivals pay the market price of your longest campaign, run for as long, advertise to your "
+            f"whole audience, and get a click on {typical_click_rate('other'):.2%} of views. "
+            "This is our assumption, not a measurement.")
     return list(dict.fromkeys(lines))
 
 

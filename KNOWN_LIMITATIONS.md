@@ -44,6 +44,9 @@ This file tracks the evidence-first operating limits after the v4 remediation.
 - The run report counts normal sales only among people a campaign is aimed at.
   With the default ages, that leaves out under-18s, about 8% of people. The
   printed normal sales are the number entered, for the whole business.
+- The report compares each campaign with normal sales of its own. Two campaigns
+  for the same product both count that product's normal sales, so do not add
+  their figures together.
 - Expected time and memory come from runs timed on one computer. The largest run
   timed was 10,000 people for 1 week (3.3 minutes, 1.2 GB); 10,000 people for 4
   weeks is worked out from it, not timed.
