@@ -828,5 +828,30 @@
     "classification": "technical_constant",
     "value": "1",
     "justification": "Version of the file format."
+  },
+  "socio_sim/scenario/compile.py::ALMOST_ZERO": {
+    "classification": "technical_constant",
+    "value": "1e-09",
+    "justification": "Stands in for zero, which the engine refuses as a detection rate."
+  },
+  "socio_sim/scenario/compile.py::CONNECTION_CHANGE['never']": {
+    "classification": "technical_constant",
+    "value": "0.0",
+    "justification": "Never means no change."
+  },
+  "socio_sim/scenario/compile.py::HARMFUL_LEVEL['typical']": {
+    "classification": "technical_constant",
+    "value": "1.0",
+    "justification": "Typical means the usual shares, unchanged."
+  },
+  "socio_sim/scenario/compile.py::HOURS_PER_WEEK": {
+    "classification": "technical_constant",
+    "value": "168",
+    "justification": "Hours in a week."
+  },
+  "socio_sim/scenario/compile.py::MAX_WEEKS": {
+    "classification": "technical_constant",
+    "value": "4",
+    "justification": "Longest simulated stretch: waiting time against length; longer campaigns are scaled up and the output says so."
   }
 }

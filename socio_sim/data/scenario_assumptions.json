@@ -452,6 +452,46 @@
       "rationale": "Chance that a new tie closes a triangle; the engine's existing fallback for this network type. A modeling choice; not a measured rate."
     },
     {
+      "id": "assumption.scenario.harmful_low",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Harmful content: low",
+      "path": "socio_sim.scenario.compile.HARMFUL_LEVEL['low']",
+      "value": 0.5,
+      "units": "times the usual share",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "Half the engine's usual share of each harmful type. A modeling choice; not a measured platform."
+    },
+    {
+      "id": "assumption.scenario.harmful_high",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Harmful content: high",
+      "path": "socio_sim.scenario.compile.HARMFUL_LEVEL['high']",
+      "value": 2.0,
+      "units": "times the usual share",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "Twice the engine's usual share of each harmful type. A modeling choice; not a measured platform."
+    },
+    {
+      "id": "assumption.scenario.connections_slowly",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Connections change slowly",
+      "path": "socio_sim.scenario.compile.CONNECTION_CHANGE['slowly']",
+      "value": 0.01,
+      "units": "chance per active person per day, for gaining and for losing a tie",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "A modeling choice; not a measured rate of following or unfollowing."
+    },
+    {
+      "id": "assumption.scenario.connections_quickly",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Connections change quickly",
+      "path": "socio_sim.scenario.compile.CONNECTION_CHANGE['quickly']",
+      "value": 0.05,
+      "units": "chance per active person per day, for gaining and for losing a tie",
+      "scope": "What a plain choice in a scenario means to the engine",
+      "rationale": "A modeling choice; not a measured rate of following or unfollowing."
+    },
+    {
       "id": "assumption.moderation.appeal_rate_min",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Lowest chance that an author appeals a removal",

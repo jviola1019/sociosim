@@ -11,7 +11,8 @@ from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import Annotated, Literal, TypeVar, get_args
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (AfterValidator, BaseModel, ConfigDict, Field, ValidationError,
+                      model_validator)
 
 from socio_sim.ads.campaigns import Campaign
 from socio_sim.ads.markets import ADVERTISER_VERTICALS
@@ -191,6 +192,19 @@ class Scenario(_Part):
             if c.market_cpm_minor is None and self.currency != "USD":
                 raise ValueError(f"Market price per thousand views is needed for {self.currency}")
         return self
+
+
+def read_scenario(text: str) -> Scenario:
+    """A saved scenario, or a ValueError with one line per mistake: where, then what."""
+    try:
+        return Scenario.model_validate_json(text)
+    except ValidationError as e:
+        problems = e.errors()
+    if problems[0]["type"] == "json_invalid":
+        raise ValueError("This is not a scenario file")
+    raise ValueError("\n".join(
+        ": ".join(filter(None, [".".join(map(str, p["loc"])), p["msg"].removeprefix("Value error, ")]))
+        for p in problems))
 
 
 def iter_controls(model: type[BaseModel] = Scenario, prefix: str = "") -> list[tuple[str, Control]]:
