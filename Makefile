@@ -37,14 +37,18 @@ wheel-qa:
 
 # Install the built wheel into a throwaway venv and run a replay-verified
 # simulation from it (the same check CI and the release workflow run).
+# -I: import the installed wheel, not the checkout we are standing in.
 installed-wheel-smoke:
 	rm -rf .wheel-env && $(PY) -m venv .wheel-env
 	.wheel-env/bin/pip -q install dist/*.whl
-	.wheel-env/bin/python -c "import tempfile; \
+	.wheel-env/bin/python -I -c "import tempfile; \
+	from socio_sim.api.app import build_asgi; \
+	from socio_sim.api.server import build_state; \
 	from socio_sim.config import RunConfig; \
 	from socio_sim.pipeline import run_and_analyze; \
 	a = run_and_analyze(RunConfig.test(n_agents=50, n_ticks=6, out_dir=tempfile.mkdtemp()), verify_replay=True); \
-	assert a.summary and a.replay['ok']; print('installed wheel smoke OK')"
+	assert a.summary and a.replay['ok']; \
+	assert build_asgi(build_state('127.0.0.1')); print('installed wheel smoke OK')"
 
 # Everything CI runs, in CI order.
 verify: lint gates test e2e a11y asset-qa security build wheel-qa installed-wheel-smoke
