@@ -1,0 +1,166 @@
+trait,group,kind,mean,se,everyone
+age,18-24,total,54136,2993.35,81905
+age,25-34,total,78579,1531.34,81905
+age,35-44,total,93650,2355.04,81905
+age,45-54,total,106658,3227.94,81905
+age,55-64,total,85442,1777.64,81905
+age,65+,total,64445,1786.03,81905
+age,18-24,food,7955,731.62,10633
+age,25-34,food,9955,418.59,10633
+age,35-44,food,12143,420.43,10633
+age,45-54,food,15083,699.49,10633
+age,55-64,food,10226,305.66,10633
+age,65+,food,8226,312.95,10633
+age,18-24,housing,19540,892.29,27790
+age,25-34,housing,29324,637.63,27790
+age,35-44,housing,32725,972.80,27790
+age,45-54,housing,31422,1726.28,27790
+age,55-64,housing,27224,662.86,27790
+age,65+,housing,23430,586.22,27790
+age,18-24,health,1845,193.52,6470
+age,25-34,health,4347,196.59,6470
+age,35-44,health,5843,219.10,6470
+age,45-54,health,6773,183.00,6470
+age,55-64,health,7317,310.19,6470
+age,65+,health,7986,217.48,6470
+age,25-34,footwear,328,56.70,470
+age,35-44,footwear,446,55.99,470
+age,45-54,footwear,865,120.55,470
+age,55-64,footwear,546,75.32,470
+age,65+,footwear,290,40.95,470
+income,1,total,37935,741.66,81905
+income,2,total,51405,1199.09,81905
+income,3,total,68983,1326.91,81905
+income,4,total,92250,1654.83,81905
+income,5,total,159512,2470.56,81905
+income,1,food,5156,180.67,10633
+income,2,food,7468,234.16,10633
+income,3,food,9701,374.13,10633
+income,4,food,12503,475.47,10633
+income,5,food,18415,389.58,10633
+income,1,housing,16184,354.19,27790
+income,2,housing,20232,412.19,27790
+income,3,housing,24487,442.28,27790
+income,4,housing,29815,623.68,27790
+income,5,housing,48373,1729.38,27790
+income,1,health,3949,121.03,6470
+income,2,health,4994,211.58,6470
+income,3,health,6099,221.93,6470
+income,4,health,7429,238.90,6470
+income,5,health,9910,239.91,6470
+income,1,footwear,148,28.25,470
+income,2,footwear,274,44.55,470
+income,3,footwear,354,79.72,470
+income,4,footwear,591,86.37,470
+income,5,footwear,989,130.57,470
+education,1 No diploma,total,45855,2268.09,81905
+education,2 High school,total,51565,1070.07,81905
+education,3 Some college,total,64966,2825.89,81905
+education,4 Associate,total,70267,1683.91,81905
+education,5 Bachelor,total,92494,1736.80,81905
+education,6 Advanced,total,123046,3170.48,81905
+education,1 No diploma,food,8486,563.26,10633
+education,2 High school,food,7125,297.23,10633
+education,3 Some college,food,8897,347.84,10633
+education,4 Associate,food,9898,481.37,10633
+education,5 Bachelor,food,11931,277.98,10633
+education,6 Advanced,food,13929,435.58,10633
+education,1 No diploma,housing,16598,729.38,27790
+education,2 High school,housing,19003,389.51,27790
+education,3 Some college,housing,22705,1415.52,27790
+education,4 Associate,housing,23623,575.61,27790
+education,5 Bachelor,housing,31151,725.75,27790
+education,6 Advanced,housing,40194,953.55,27790
+education,1 No diploma,health,3557,217.54,6470
+education,2 High school,health,4327,207.74,6470
+education,3 Some college,health,5661,166.86,6470
+education,4 Associate,health,6080,202.85,6470
+education,5 Bachelor,health,7222,196.41,6470
+education,6 Advanced,health,8956,265.53,6470
+education,2 High school,footwear,225,30.81,470
+education,3 Some college,footwear,295,50.67,470
+education,4 Associate,footwear,320,41.49,470
+education,5 Bachelor,footwear,649,72.16,470
+education,6 Advanced,footwear,549,67.78,470
+family,Couple,total,93802,1786.89,81905
+family,Oldest under 6,total,112479,3877.90,81905
+family,Oldest 6-17,total,124691,3937.98,81905
+family,Oldest 18+,total,115538,4943.12,81905
+family,Other couple,total,114730,4109.82,81905
+family,One parent,total,67732,3728.04,81905
+family,Single and other,total,57646,966.00,81905
+family,Couple,food,11599,398.16,10633
+family,Oldest under 6,food,13029,882.18,10633
+family,Oldest 6-17,food,17183,901.72,10633
+family,Oldest 18+,food,16267,788.60,10633
+family,Other couple,food,17158,813.65,10633
+family,One parent,food,8985,809.58,10633
+family,Single and other,food,7082,144.80,10633
+family,Couple,housing,30336,748.82,27790
+family,Oldest under 6,housing,42866,1854.13,27790
+family,Oldest 6-17,housing,37175,1375.21,27790
+family,Oldest 18+,housing,32955,3057.64,27790
+family,Other couple,housing,36535,2298.31,27790
+family,One parent,housing,26307,1193.25,27790
+family,Single and other,housing,22014,325.78,27790
+family,Couple,health,9464,319.91,6470
+family,Oldest under 6,health,7972,467.31,6470
+family,Oldest 6-17,health,8098,273.35,6470
+family,Oldest 18+,health,8460,241.68,6470
+family,Other couple,health,9060,638.39,6470
+family,One parent,health,3661,301.83,6470
+family,Single and other,health,4419,97.47,6470
+family,Couple,footwear,454,53.55,470
+family,Oldest under 6,footwear,507,119.96,470
+family,Oldest 6-17,footwear,751,84.70,470
+family,Oldest 18+,footwear,1067,176.63,470
+family,One parent,footwear,362,87.70,470
+family,Single and other,footwear,298,43.17,470
+job,Self-employed,total,116437,5036.60,81905
+job,Managers and professionals,total,107955,2458.46,81905
+job,Office and sales,total,76746,2474.56,81905
+job,Service,total,71068,2145.23,81905
+job,Construction and mechanics,total,71083,2339.09,81905
+job,Operators and laborers,total,69401,3125.73,81905
+job,Retired,total,60948,1611.63,81905
+job,Other,total,59665,1803.34,81905
+job,Self-employed,food,14132,742.94,10633
+job,Managers and professionals,food,13028,349.46,10633
+job,Office and sales,food,9962,465.13,10633
+job,Service,food,9965,465.02,10633
+job,Construction and mechanics,food,9592,626.95,10633
+job,Operators and laborers,food,10582,836.04,10633
+job,Retired,food,7749,344.11,10633
+job,Other,food,9671,543.20,10633
+job,Self-employed,housing,34571,1346.68,27790
+job,Managers and professionals,housing,35565,1174.98,27790
+job,Office and sales,housing,26346,720.52,27790
+job,Service,housing,24336,646.23,27790
+job,Construction and mechanics,housing,26152,1303.47,27790
+job,Operators and laborers,housing,21618,674.16,27790
+job,Retired,housing,22966,641.09,27790
+job,Other,housing,20943,705.23,27790
+job,Self-employed,health,7713,392.40,6470
+job,Managers and professionals,health,7274,192.70,6470
+job,Office and sales,health,5620,230.40,6470
+job,Service,health,4788,212.35,6470
+job,Construction and mechanics,health,4734,492.97,6470
+job,Operators and laborers,health,4732,237.10,6470
+job,Retired,health,7938,219.30,6470
+job,Other,health,4223,249.09,6470
+job,Self-employed,footwear,634,99.15,470
+job,Managers and professionals,footwear,546,58.13,470
+job,Office and sales,footwear,505,102.42,470
+job,Service,footwear,342,38.78,470
+job,Retired,footwear,349,54.13,470
+job,Other,footwear,496,114.75,470
+area,Urban,total,81857,1236.79,81905
+area,Rural,total,82093,3380.17,81905
+area,Urban,food,10659,209.81,10633
+area,Rural,food,10527,455.52,10633
+area,Urban,housing,28405,413.29,27790
+area,Rural,housing,25269,1610.52,27790
+area,Urban,health,6291,107.21,6470
+area,Rural,health,7206,288.82,6470
+area,Urban,footwear,458,32.75,470
+area,Rural,footwear,519,86.80,470

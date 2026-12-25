@@ -4,6 +4,17 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Added (2026-12-24 studio mockup and segment design, documents only)
+- A clickable mockup of the whole studio for review:
+  `docs/superpowers/specs/mockups/2026-12-24-studio/index.html`. None of its code ships.
+- Draft design for people's traits, segments and positioning, with the tests behind it.
+- Joint tests of gender, income, education, job, family and area on 19,560 real households
+  and four marketing data sets. All six qualify for the design.
+- The studio design, control catalogue and roadmap were checked again and corrected.
+- The owner approved the mockup and the segment design. Plan 3, the interface, is written.
+- Mockup corrected: 31% of harmful posts were removed in the example run, not 27%. The first
+  count left out posts removed by reviewers.
+
 ### Changed (2026-12-24 owner's decisions on scenario files)
 - Without an entered click rate, a scenario uses 0.76%, the middle rate of 15 large
   US Facebook campaigns from 2015. Before, it was 1.2% without a source, so results

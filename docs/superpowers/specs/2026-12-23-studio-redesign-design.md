@@ -1,7 +1,12 @@
 # SocioSim Studio redesign: design
 
-Status: **approved by the owner on 2026-12-23. Nothing in this document is built yet.**
+Status: **approved by the owner on 2026-12-23, checked and corrected on 2026-12-24**
+(section 16 lists every correction). Phases 0 to 2 are built and merged. Phases 3
+to 7 are not.
 Date: 2026-12-23. Baseline commit: `da45646` plus uncommitted UI fixes.
+
+A clickable mockup of the finished product is in
+[mockups/2026-12-24-studio](mockups/2026-12-24-studio/README.md).
 
 ## 1. Intent
 
@@ -28,7 +33,11 @@ platforms, tax or legal advice.
 can trace, presents an assumption as a measurement, or shows an output no
 reader would act on.
 
-## 2. What exists today (measured 2026-12-23)
+## 2. What existed on 2026-12-23, before any work
+
+Since then, phases 0 and 1 fixed the lint errors and split the server file. Phase 2
+fixed ad pricing, ties and organic sales for scenario files. The web page still
+shows the rest as described here.
 
 | Area | Finding | Evidence |
 |---|---|---|
@@ -246,6 +255,9 @@ no link to a run, because they only change how results are displayed. Products
 belong to a scenario, so duplicating a scenario copies them and every run stays
 self-contained.
 
+**Changed on 2026-12-24, approved by the owner:** `SCENARIO`, `PRODUCT`, `CAMPAIGN` and
+`BUSINESS_INPUTS` are one row holding the scenario file as JSON (section 16).
+
 Existing saved runs are migrated, not dropped:
 the old payload moves to `RUN_ARTIFACT` and stays readable. The migration backs
 up the database file first.
@@ -264,6 +276,9 @@ measured effect and decision for each control, is in the
 | **3 Advertising** | Budget, total or per day; start month and length; headline, text and button; "worth it if" | Market price for views, highest price you'd pay, click and purchase rates, share held back for comparison, daily limit per person, ad disclosure, rivals |
 | **4 Money** (can be skipped) | Cash now; start-up costs; monthly running costs | Payment timing, loan, tax rate, busy season, market growth |
 | **5 Review and run** | Every choice in plain words, each with an Edit link; run size with estimated time; name | Random seed, repeat check, text generator, comparison targets |
+
+**Until phase 6** setup has four steps, without Money, and the results have four tabs,
+without Financials (section 16).
 
 Skipping step 4 still gives marketing results and contribution per sale. The
 Financials tab then lists exactly what to enter to get the full statements.
@@ -305,6 +320,14 @@ Eleven tabs become five.
 | **Marketing** | Did the ads cause sales? | Lift against the holdout, reach, frequency, cost per customer, ads shown beside harmful posts, audience over time, Plan a test, Compare a change |
 | **Financials** | Is this a viable business? | Section 9 |
 | **Evidence** | Can I trust this run? | Assumptions, charts, network, cascades, fairness, target comparison, audit log, replay check |
+
+**Run sizes,** timed on the owner's computer for a four-week campaign:
+
+| Choice | Simulated people | Time | Memory | Repeated to prove it gives the same result |
+|---|---|---|---|---|
+| Quick look | 300 | about 1 minute | 0.3 GB | Yes |
+| Standard | 1,000 | about 3 minutes | 0.8 GB | Yes |
+| Thorough | 3,000 | about 4 minutes | 1.5 GB | No |
 
 Each number shows a range, a unit and a source tag. Too little data shows "Not
 enough data", with what would fix it, instead of 0.000 or a dash. Where a
@@ -402,7 +425,7 @@ simulated person stands for `M / n` real ones.
 
 | Movement | Driver |
 |---|---|
-| Unreached to aware | Advertising with carryover and diminishing returns, plus word of mouth from current customers |
+| Unreached to aware | Advertising with carryover and diminishing returns, plus word of mouth from current customers. The engine does not show diminishing returns itself (section 16), so this model has to add them |
 | Aware to customer | Purchase rate from the run, or entered |
 | Customer to lapsed | Monthly cancellation, or no repeat purchase |
 | Lapsed to customer | Win-back rate |
@@ -425,7 +448,7 @@ about the user's product):
 
 | Quantity | Reference | Source |
 |---|---|---|
-| Spontaneous adoption `p` | 0.03 average | Sultan, Farley and Lehmann 1990, 213 applications |
+| Spontaneous adoption `p` | 0.03 average | Sultan, Farley and Lehmann 1990, 213 applications, as quoted by Stremersch and Van den Bulte 2004 |
 | Word-of-mouth adoption `q` | 0.38 average | same |
 | Short-term ad elasticity | 0.12; later work reports 0.09 | Sethuraman, Tellis and Briesch 2011; Henningsen 2011 |
 | Long-term ad elasticity | 0.24 | Sethuraman, Tellis and Briesch 2011 |
@@ -563,13 +586,65 @@ then a commit and an updated handoff note.
 6. The image models are optional downloads, never bundled. Z-Image-Turbo is the
    default; FLUX.2 klein is added only for product photos.
 7. Exchange rates are typed in or fetched on request, never automatically.
-8. Eleven controls are retired and still load from old saved runs.
+8. Fifteen of the 69 settings and two of the 11 campaign fields are retired. They
+   still load from old saved runs.
+
+## 16. Corrections made on 2026-12-24
+
+Every figure, link and count in this design and the control catalogue was checked
+again before the mockups were drawn.
+
+### Facts corrected
+
+| Was | Now | Why |
+|---|---|---|
+| Holiday sales 1.16 times the adjusted figure | 1.14 | Census, fourth quarter of 2025: $365.4 billion over $320.0 billion. Every fourth quarter from 2021 gives 1.14 or 1.15 |
+| 3.27% of subscribers cancel each month (Recurly 2021) | No default | The page is gone. Its [replacement](https://recurly.com/research/churn-rate-benchmarks/) gives 3.60% overall and 4.25% for online shops, but not whether that is per month or per year |
+| 25 controls kept, 8 redesigned, 4 moved, 12 retired | 26, 7, 1 and 15 | The first two were miscounted. Three "file only" controls were retired while planning phase 2 |
+| Return rates are 15.8% and 19.3% | Same, with a caution | They are estimates by large US retailers about their own sales |
+
+The other checked references stand: Stripe's 2.9% + $0.30, the ad elasticities of
+0.12, 0.24 and 0.09, Meta's limits for pictures and text, and the 29 currencies of
+the European Central Bank.
+
+### Found while measuring
+
+| Finding | Evidence | What it changes |
+|---|---|---|
+| **The engine shows no diminishing returns** | Doubling the budget of the trail shoe example from $5,000 to $10,000 raised ad sales by 113%. Tiredness fades by 5% an hour, so it never builds up over a campaign | Results for bigger budgets are a best case, and the screen has to say so until phase 5 |
+| **Click and purchase rates scale ad sales exactly** | Halving either rate halves ad sales | Low and high guesses and the "what if" sliders need no extra run |
+| **Runs of 300 people differ by up to 8%** | Eight runs of one plan, changing only the seed: $5.05 to $5.47 back per dollar | Compare must call a gap this small "about the same" |
+| **`config_hash` cannot tell campaigns apart** | Three plans with other budgets and ages share one hash. Campaigns are recorded separately | A scenario needs a hash of its own file |
+| **85% flagged and 31% removed can both be true** | Of 226 harmful posts, 178 were flagged, 61 were removed at once and reviewers removed 9 more. First written as 27%, because the engine's own figure leaves reviewers out | Evidence shows these steps one by one |
+| **The 5% purchase rate has no source** | None found that fits a new product | It stays marked as our assumption, and the Summary says so first |
+
+### Changes the owner approved on 2026-12-24
+
+1. **Store a scenario as one file, not four tables.** Section 4 splits it into
+   `SCENARIO`, `PRODUCT`, `CAMPAIGN` and `BUSINESS_INPUTS`. Phase 2 since gave every
+   control one typed definition and a versioned file. Four tables would define each
+   control a second time and need a database change for every new control.
+   Instead: one `SCENARIO` row with the file as JSON, its version and hash, plus
+   name, draft state and times for the Runs list. Run results keep their own tables.
+2. **Money and Financials arrive together in phase 6.** Until then setup has four
+   steps and results four tabs, so no screen asks for a number that nothing uses.
+3. **Phase 3 needs a simple feed.** It deletes the old interface, while the full feed
+   arrives in phase 4. So phase 3 shows posts in proportion to what people saw, with
+   typeset cards and no pictures.
+
+### Added on 2026-12-24
+
+The owner asked for segmentation, positioning and more traits per person. They have
+their own design:
+[people, segments and positioning](2026-12-24-people-segments-positioning-design.md).
+It adds "Who to target" and "Positioning" to Marketing and one line to the Summary.
+The five tabs stay.
 
 ## Sources
 
 - [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), [Ollama image models](https://ollama.com/x/flux2-klein), [Qwen2.5-VL 3B licence](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/main/LICENSE), [Qwen3-VL 4B](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)
 - [Sultan, Farley and Lehmann 1990](https://business.columbia.edu/faculty/research/meta-analysis-applications-diffusion-models)
-- [Sethuraman, Tellis and Briesch 2011](https://papers.ssrn.com/ab_id=1866002), [Henningsen 2011](https://link.springer.com/article/10.1007/BF03342755), [Robyn](https://arxiv.org/pdf/2403.14674)
+- [Sethuraman, Tellis and Briesch 2011](https://papers.ssrn.com/ab_id=1866002) (published in the Journal of Marketing Research 48(3)), [Henningsen 2011](https://link.springer.com/article/10.1007/BF03342755), [Robyn](https://arxiv.org/pdf/2403.14674)
 - [Gordon et al. on ad measurement](https://www.kellogg.northwestern.edu/faculty/gordon_b/files/fb_comparison.pdf)
 - [McCarthy, Fader and Hardie on customer-based valuation](https://journals.sagepub.com/doi/pdf/10.1177/0022243718802843)
 - [SBA business plan guidance](https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan)
@@ -577,7 +652,9 @@ then a commit and an updated handoff note.
 - [Meta feed ad specification](https://en-gb.facebook.com/business/ads-guide/update/image/instagram-feed)
 - [Emil Kowalski's skills](https://github.com/emilkowalski/skills), [FastAPI frontend serving](https://fastapi.tiangolo.com/tutorial/frontend/)
 
-These were read as search extracts or public pages. The full text of the
-academic papers was not reviewed. No FTC rule specific to AI-generated product
+These were first read as search extracts or public pages. On 2026-12-24 the
+elasticities of Sethuraman, Tellis and Briesch were confirmed in the paper. The
+adoption rates were only seen quoted in a later paper, and Lewis and Rao only in
+their abstract. No FTC rule specific to AI-generated product
 photos was confirmed, so the AI label in section 8 is a precaution, not a
 statement of what the law requires.

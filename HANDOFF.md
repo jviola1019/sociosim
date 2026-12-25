@@ -1,11 +1,46 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-24 STUDIO INTERFACE PLAN (plan 3, branch feat/studio-03-interface, from main @ 3832a82)
+
+- **Plan 3 is written and waits for the owner's review:**
+  `docs/superpowers/plans/2026-12-24-studio-03-interface.md`, 15 tasks. Its section "Calls
+  for the owner to check" lists what differs from the design or the mockup.
+- **Done:** clickable mockup of the whole studio
+  (`docs/superpowers/specs/mockups/2026-12-24-studio/`); planning documents checked and
+  corrected; design for traits, segments and positioning
+  (`docs/superpowers/specs/2026-12-24-people-segments-positioning-design.md`).
+- **Not done:** no interface or engine code. Plan 3b is written after plan 3 lands.
+- **Decided by the owner:** all six traits that were tested and qualified (gender, income,
+  education, job, family, area); US spending as the starting value, replaceable; all four
+  checks before "Aim at"; statement, ad check, map and survey for positioning.
+- **Trait tests:** `docs/superpowers/specs/evidence/2026-12-24-traits/`. Use the traits in
+  one joint model, never as separate gaps multiplied. Area does not move buying yet.
+- **Also decided:** mockup and segment design approved; run sizes 300, 1,000 (default) and
+  3,000; one stored file per scenario; Money and Financials together in plan 6; a simple
+  feed first; 3b right after the interface.
+- **Corrected:** 31% of harmful posts were removed in the example run, not 27%. The engine's
+  own figure (`moderation_confusion`) leaves out removals by reviewers.
+- **Checked for plan 3:** a throwaway build with React 19.3.1, Vite 8.4.6 and TypeScript 7.1.2
+  gives the same bytes twice on Windows and runs without inline styles or scripts. Whether
+  Linux builds the same bytes is not known yet; the new CI job will show it.
+- **Data for 3b:** free 2015 household records (R package `rpms`, CC0) are enough to start.
+  Better: the 2024 Interview file (CSV) of the Consumer Expenditure Survey, saved from a
+  browser, because the Bureau refuses scripts. Keep that one off GitHub.
+- **Facts to keep:** age and interests do not change who clicks or buys today. Click and
+  purchase rates scale ad sales exactly. Doubling a budget about doubles sales, which is
+  too good to be true. `config_hash` does not cover campaigns.
+- **Checks:** full suite 698 passed, 1 skipped, 0 failed (before plan 3 was written; no code changed since); claim, secret,
+  numeric, asset and ruff scans pass with the new evidence files included. Not done: a
+  screen reader review of the mockup.
+- **Next:** once the owner has reviewed plan 3, build it task by task on this branch.
+- **Unchanged:** all product code and the three locked stream hashes.
+
 ## Context-Reset Packet — 2026-12-24 OWNER DECISIONS (branch feat/studio-02b-decisions, from main @ 4f651d9)
 
 - **Done:** all eleven questions left open by plan 2 are decided and carried out;
   decisions, source and tasks are in
   `docs/superpowers/plans/2026-12-24-studio-02b-owner-decisions.md`. PRs #12 and
-  #13 are merged. `main` requires the checks `test`, `controls` and `windows`.
+  #13 are merged, and this work as PR #14 (`3832a82`). `main` requires the checks `test`, `controls` and `windows`.
 - **Where things are:** click rates and their table in
   `socio_sim/scenario/click_rates.py`; `assumed_numbers` in `results.py`;
   `expected_load` in `run_size.py`; `new_run_folder` in `run.py`.

@@ -1,7 +1,9 @@
 # Control catalogue: every control, what it does, and what happens to it
 
 Companion to the [studio redesign](2026-12-23-studio-redesign-design.md).
-Status: **approved by the owner on 2026-12-23. Nothing here is built yet.**
+Status: **approved by the owner on 2026-12-23, corrected on 2026-12-24.** The 44
+controls that already change a result are built and work from a scenario file. No
+screen shows them yet. Corrections are listed in section 16 of the redesign.
 
 ## 1. How each control was tested
 
@@ -47,7 +49,7 @@ it cannot measure this.
 
 "Step" is the new location. **Adv** means under Advanced.
 
-Of the 69 controls, 25 are kept with clearer names, 20 merge into fewer choices, 8 are redesigned, 4 move out of setup and 12 are retired. Retired controls still load from old saved runs, so past results can be repeated.
+Of the 69 controls, 26 are kept with clearer names, 20 merge into fewer choices, 7 are redesigned, 1 moves out of setup and 15 are retired. Retired controls still load from old saved runs, so past results can be repeated.
 
 | Today | Measured | Decision | Becomes | Step |
 |---|---|---|---|---|
@@ -66,14 +68,14 @@ Of the 69 controls, 25 are kept with clearer names, 20 merge into fewer choices,
 | Agents | Real | **Redesign** | Set by run size; exact number of simulated people under Advanced | 5 Adv |
 | Ticks | Real | **Redesign** | "Runs for", in weeks | 3 |
 | Topics | Real | **Redesign** | Pick interests by name. Today 9 to 32 repeat the first eight names | 2 |
-| Network model | Real | **Redesign** | "How are people connected?" Like a social network, Close communities, Custom | 2 Adv |
+| Network model | Real | **Redesign** | "How are people connected?" Like a social network, or Close communities | 2 Adv |
 | Attachments | Small | **Merge** | "Typical connections per person" | 2 Adv |
 | Neighbours | Small | **Merge** | Same field | 2 Adv |
 | Minimum degree | Small | **Merge** | Same field | 2 Adv |
 | Triad probability | Small | **Merge** | "Do friends know each other?" | 2 Adv |
 | Triangle swaps | Weak | **Merge** | Same field | 2 Adv |
-| Degree exponent | Weak | **Move** | Scenario file only | File |
-| Rewire chance | Weak | **Move** | Scenario file only | File |
+| Degree exponent | Weak | **Retire** | Neither connection style uses it | - |
+| Rewire chance | Weak | **Retire** | "Do friends know each other?" sets it | - |
 | Homophily | Weak: half a percentage point of harmful views, as expected in 19 of 24 pairs | **Retire** | Owner's decision of 2026-12-24; the engine keeps its default | - |
 | Follow rate | Small | **Merge** | "How fast do connections change?" | 2 Adv |
 | Unfollow rate | Weak | **Merge** | Same field | 2 Adv |
@@ -102,7 +104,7 @@ Of the 69 controls, 25 are kept with clearer names, 20 merge into fewer choices,
 | Appeal grant rate | Weak | **Keep** | "Wrong removals reversed on appeal"; too few appeals in short runs, and the screen says so | 2 Adv |
 | Feed ranking | Weak | **Keep** | "What order do posts appear in?" | 2 Adv |
 | EU opt-out | Weak; dead outside EU | **Keep** | Shown only when the EU is chosen | 2 Adv |
-| Exploration | Weak | **Move** | Scenario file only | File |
+| Exploration | Weak | **Retire** | Its effect was too weak to detect | - |
 | Feed size | Real | **Keep** | "Posts seen per visit" | 2 Adv |
 | Ads on | Real | **Retire** | A budget of 0 means no ads. "Without ads" becomes a standard comparison | - |
 | Ad disclosure | Label only | **Keep** | "Label ads as ads"; on by default | 3 Adv |
@@ -135,7 +137,7 @@ Of the 69 controls, 25 are kept with clearer names, 20 merge into fewer choices,
 | Purchase rate | Real | **Keep** | Percent | 3 Adv |
 | Conversion value | Real | **Merge** | The price from step 1 | 1 |
 | LTV multiplier | Report-only | **Retire** | Calculated from cancellations or repeat purchases | - |
-| Attribution window | Report-only | **Keep** | "Count a sale if it happens within", in days | 3 Adv |
+| Attribution window | Report-only | **Retire** | 99.9% of ad sales land within a day, so 1 day and 30 days give the same answer | - |
 
 ## 3. Controls to add
 
@@ -150,15 +152,15 @@ field, never silent facts about the user's product.
 | **Goal** | Sell more / Get sign-ups / Get known | Decides which number leads the Summary | Ad planners start from an objective |
 | **Worth it if** | "Ads pay for themselves" or a target cost per customer | A verdict needs a stated pass mark | Owner's choice |
 | **Normal weekly sales** | Units per week without ads | Replaces a hidden purchase chance (section 2) | None: the user knows this, or enters 0 |
-| **Returns** (physical) | Percent of sales | Without it, sales are overstated | 15.8% of all US retail sales, 19.3% online (NRF 2025) |
+| **Returns** (physical) | Percent of sales | Without it, sales are overstated | 15.8% of all US retail sales, 19.3% online (NRF 2025, estimates by large US retailers) |
 | **Payment fee** | Percent plus a fixed amount | Paid on every card sale | 2.9% + $0.30 (Stripe US list price) |
 | **Shipping cost** (physical) | Amount per order | Part of the cost of each sale | None |
-| **Cancellations** (subscription) | Percent per month | Drives lifetime value and payback | 3.27% a month (Recurly 2021, its own customers) |
+| **Cancellations** (subscription) | Percent per month | Drives lifetime value and payback | None yet. Recurly gives 3.60% but not the period it covers |
 | **Buys again** (physical, digital) | Average purchases per customer per year | Same role for non-subscriptions | None |
 | **Start-up costs, monthly running costs** | Amounts | Needed for break-even and cash runway | SCORE templates include both |
 | **Customers pay after / you pay suppliers after** | Days | Without them, money owed never appears | 0 days for card sales |
 | **Stock to hold** (physical) | Weeks of sales | Ties up cash before a sale | None |
-| **Busy season** | Even / Holiday peak / Own 12 months | A yearly plan is wrong without it | US online sales in Q4 2025 were 1.16 times the seasonally adjusted figure (Census) |
+| **Busy season** | Even / Holiday peak / Own 12 months | A yearly plan is wrong without it | US online sales in Q4 2025 were 1.14 times the seasonally adjusted figure (Census) |
 
 ### Campaign inputs
 
@@ -306,6 +308,9 @@ check.
 | Ad sales are counted from random draws | Summed from known probabilities (section 7) |
 | The report opens as raw text | Formatted, printable, with a contents list |
 
+| Low and high guesses would each need a run | Ad sales follow the click and purchase rates exactly, so one run answers every guess |
+| Small gaps look like findings | "About the same" when a gap is inside the spread between seeds |
+
 A figure earns its place on a main tab only if it can change a decision. The
 rest moves to **Evidence**.
 
@@ -345,9 +350,10 @@ as a check that the summed figure and the experiment agree.
 
 - Currency: [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html), [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html), [Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat), [IAS 21](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ias21.html), [ASC 830, Deloitte](https://dart.deloitte.com/USDART/home/codification/broad-transactions/asc830-10/roadmap-foreign-currency-transactions-translations/chapter-5-foreign-currency-translations)
 - Campaign inputs: [Meta ad sets](https://www.facebook.com/business/help/621956575422138), [Google Performance Planner](https://support.google.com/google-ads/answer/9230124)
-- Business inputs: [NRF returns 2025](https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025), [Stripe pricing](https://stripe.com/pricing), [Recurly churn](https://recurly.com/2021-churn-benchmarks.html), [Census e-commerce](https://www.census.gov/retail/ecommerce.html), [SCORE projections template](https://www.score.org/resource/template/financial-projections-template)
+- Business inputs: [NRF returns 2025](https://nrf.com/media-center/press-releases/consumers-expected-to-return-nearly-850-billion-in-merchandise-in-2025), [Stripe pricing](https://stripe.com/pricing), [Recurly churn](https://recurly.com/research/churn-rate-benchmarks/), [Census e-commerce](https://www.census.gov/retail/ecommerce.html), [SCORE projections template](https://www.score.org/resource/template/financial-projections-template)
 - Measurement: [Lewis and Rao 2015](https://ideas.repec.org/a/oup/qjecon/v130y2015i4p1941-1973.html)
 - Forms: [GOV.UK check answers](https://design-system.service.gov.uk/patterns/check-answers/), [WCAG error prevention](https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html), [WCAG dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
 
-The ECB, Stripe, GOV.UK and WCAG pages were read directly. The rest were read
-as search extracts, and should be opened before a figure ships in the product.
+The ECB, Stripe, GOV.UK, WCAG, NRF, Census and Recurly pages were read directly.
+The rest were read as search extracts, and should be opened before a figure ships
+in the product.
