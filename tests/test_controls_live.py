@@ -201,8 +201,9 @@ def results(request) -> dict:
 
 
 def test_every_control_has_a_case():
-    # Names only appear beside results; test_scenario_run.py covers currency.
-    exempt = {"name", "currency", "products[].name", "rivals[].name"}
+    # Names only appear beside results; test_scenario_run.py covers currency. The repeat
+    # check is not part of the simulation; test_studio_jobs.py covers it.
+    exempt = {"name", "currency", "products[].name", "rivals[].name", "run.repeat_check"}
     assert {p for p, _ in iter_controls()} - exempt == {c.path for c in CASES}
 
 

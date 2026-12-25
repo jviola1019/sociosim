@@ -125,15 +125,17 @@ def run_and_analyze(cfg: RunConfig, *, write: bool = True,
         >1 = Research run; additionally attaches `mc` Monte Carlo percentile
         intervals (provenance 'mc-replicated') over that many replicates.
     verify_replay: None auto-decides by scale (<= REPLAY_AGENT_LIMIT agents).
-    progress_callback(tick, n_ticks): per-tick hook (e.g. web progress meter).
+    progress_callback(tick, n_ticks): per-tick hook (e.g. web progress meter), called
+        in the replay too. Raising from it ends the run.
     on_phase(str): coarse phase labels ("simulating", "verifying replay").
     """
     def phase(p):
         if on_phase:
             on_phase(p)
 
+    skipped = "skipped"
     if verify_replay is None:
-        verify_replay = cfg.n_agents <= REPLAY_AGENT_LIMIT
+        verify_replay, skipped = cfg.n_agents <= REPLAY_AGENT_LIMIT, "skipped (large run)"
 
     phase("simulating")
     result = Simulation(cfg, campaigns=campaigns_fn(cfg) if campaigns_fn else None
@@ -143,7 +145,7 @@ def run_and_analyze(cfg: RunConfig, *, write: bool = True,
     targets = load_targets(cfg.benchmark)
     i_components = implausibility_components(observed, targets)
 
-    replay = {"checked": False, "ok": None, "msg": "skipped (large run)"}
+    replay = {"checked": False, "ok": None, "msg": skipped}
     if verify_replay:
         phase("verifying replay")
         def _replay_run(cd):
@@ -151,7 +153,7 @@ def run_and_analyze(cfg: RunConfig, *, write: bool = True,
             campaigns = campaigns_from_specs(result.manifest.campaign_specs)
             if campaigns is None and campaigns_fn:
                 campaigns = campaigns_fn(rc)
-            return Simulation(rc, campaigns=campaigns).run().log
+            return Simulation(rc, campaigns=campaigns).run(progress_callback=progress_callback).log
         ok, msg = verify(result.manifest, result.log.stream_hash(), _replay_run)
         replay = {"checked": True, "ok": bool(ok), "msg": msg}
 

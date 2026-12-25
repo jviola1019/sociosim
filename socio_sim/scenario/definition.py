@@ -193,6 +193,8 @@ class RunSize(_Part):
         "Simulated people", 5, advanced=True, unit="people")] = 1000
     random_seed: Annotated[int, Field(ge=0, le=2**53 - 1), Control(
         "Random seed", 5, advanced=True)] = RunConfig.root_seed
+    repeat_check: Annotated[bool, Control(
+        "Prove this run can be repeated", 5, advanced=True)] = True
 
 
 class Scenario(_Part):

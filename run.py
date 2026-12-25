@@ -318,14 +318,15 @@ def run_scenario(path: Path, out_dir: str | None = None) -> int:
     scale = f"{c.people_scale:,.0f}" if c.people_scale >= 1000 else f"{c.people_scale:.4g}"
     print(f"{s.name}: simulating {c.config.n_agents:,} people for {length(c.config.n_ticks // 168)}. "
           f"Each stands for {scale} of your {s.audience.people:,}.", flush=True)
-    minutes, gigabytes = expected_load(c.config)
+    minutes, gigabytes = expected_load(c.config, s.run.repeat_check)
     if minutes >= 2:
         print(f"This should take about {minutes:.0f} minutes and {gigabytes:.1f} GB of memory. "
               "That is a guide from one computer; yours may be slower or faster.", flush=True)
     out = Path(out_dir or Path("out", path.stem))
     if not out_dir or (out / "manifest.json").exists():     # every finished run leaves a manifest
         out = new_run_folder(out.parent, out.name)
-    a = run_and_analyze(replace(c.config, out_dir=str(out)), campaigns_fn=c.campaigns)
+    a = run_and_analyze(replace(c.config, out_dir=str(out)), campaigns_fn=c.campaigns,
+                        verify_replay=None if s.run.repeat_check else False)
     results = real_size_results(a.result, s, c)
     verdicts = [judge(s, results, i) for i in range(len(s.campaigns))]
     plan, (lead, amount) = judge_plan(s, results), lead_figure(s, results)

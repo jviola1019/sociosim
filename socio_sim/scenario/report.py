@@ -183,6 +183,7 @@ class Report(BaseModel):
     simulated_people: int
     people_each: float
     plan: Verdict
+    saw: int                        # people who saw an ad from any of your campaigns
     campaigns: list[CampaignReport]
     products: list[ProductReport]
     inputs: list[Input]
@@ -201,6 +202,33 @@ def plan_hash(s: Scenario) -> str:
     """The same for two runs of one plan, whatever their name, size and seed."""
     text = json.dumps(s.model_dump(mode="json", exclude={"name", "run"}), sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()
+
+
+class Headline(BaseModel):
+    """What the list of runs shows."""
+    currency: str
+    verdict: str
+    tone: str
+    views: int
+    saw: int
+    spend_minor: int
+    sales: float
+    sales_value_minor: int
+    return_on_spend: float | None
+    kept_minor: int | None
+    simulated_people: int
+    random_seed: int
+
+
+def headline(r: Report) -> Headline:
+    e = r.plan.expected
+    return Headline(
+        currency=r.scenario.currency, verdict=r.plan.text, tone=r.plan.tone,
+        views=sum(c.views for c in r.campaigns), saw=r.saw,
+        spend_minor=sum(c.spend_minor for c in r.campaigns), sales=e.sales,
+        sales_value_minor=e.sales_value_minor, return_on_spend=e.return_on_spend,
+        kept_minor=e.kept_minor, simulated_people=r.simulated_people,
+        random_seed=r.scenario.run.random_seed)
 
 
 def build_report(s: Scenario, c: CompiledRun, a: Analysis, figures: dict) -> Report:
@@ -232,7 +260,7 @@ def build_report(s: Scenario, c: CompiledRun, a: Analysis, figures: dict) -> Rep
 
     return Report(
         scenario=s, weeks=longest_weeks(s), weeks_simulated=min(longest_weeks(s), MAX_WEEKS),
-        simulated_people=len(people), people_each=c.people_scale, plan=judge_plan(s, figures),
+        simulated_people=len(people), people_each=c.people_scale, plan=judge_plan(s, figures), saw=figures["people_reached"],
         campaigns=[_campaign(s, c, result, figures, i, seen[k.id], match[k.id], ad_free[k.id], beside)
                    for i, k in enumerate(yours)],
         products=figures["products"], inputs=_inputs(s), crowd=crowd,
