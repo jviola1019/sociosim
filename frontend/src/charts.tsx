@@ -42,23 +42,27 @@ export const AsTable = ({ label, children }: { label: string; children: ReactNod
 );
 
 /** One launch after the other. `at` is a place in ORDER, null when all are shown. */
-export function usePlaying(): { at: number | null; play: () => void; stop: () => void } {
+export function usePlaying(each = 800): { at: number | null; play: () => void; stop: () => void } {
   const [at, setAt] = useState<number | null>(null);
   useEffect(() => {
     if (at === null) return;
-    const next = window.setTimeout(() => setAt((at + 1) % ORDER.length), 800);
+    const next = window.setTimeout(() => setAt((at + 1) % ORDER.length), each);
     return () => window.clearTimeout(next);
-  }, [at]);
+  }, [at, each]);
   return { at, play: () => setAt(0), stop: () => setAt(null) };
 }
 
-const LEFT = 16, ROOM = 200, TOP = 30;        // pixels
+const LEFT = 16, TOP = 30;        // pixels
 /** Dots that show first are the ones that fall first. */
 const WAIT = ORDER.map((_, k) => Math.round(260 * Math.sqrt(ORDER.indexOf(k) / ORDER.length)));
 
-/** A row of 50 dots for every entry, all on one line. `playing` lights one launch. */
-export function LaunchLine({ data, currency, target, playing = null, label }: {
+const cut = (text: string, most: number) => (text.length > most ? `${text.slice(0, most - 1).trimEnd()}…` : text);
+
+/** A row of 50 dots for every entry, all on one line. `playing` lights one launch, and
+ * joins it to the same launch in the next row. */
+export function LaunchLine({ data, names, currency, target, playing = null, label }: {
   data: Launches[];
+  names?: string[];                      // of the rows
   currency: string;
   target?: number | undefined;            // for cost per sale
   playing?: number | null;
@@ -75,10 +79,14 @@ export function LaunchLine({ data, currency, target, playing = null, label }: {
   const missing = known.length < values.flat().length, width = all - (missing ? NONE : 0);
   const at = (v: number) => LEFT + ((Math.min(v, end) - low) / (end - low)) * (width - EDGE - LEFT);
   const origin = measure === "cost_per_sale" ? target ?? 0 : 0, zero = at(origin);
-  const base = (row: number) => TOP + ROOM + row * (ROOM + 16), floor = base(data.length - 1);
+  // A name has its own line: above the first row, and between the others.
+  const top = names ? TOP + 24 : TOP, room = names ? 150 : 200;
+  const base = (row: number) => top + room + row * (room + 36), floor = base(data.length - 1);
   const beyond = most > end, marks = axis(low, end, all < 620 ? 3 : 6).filter((v) => !beyond || at(v) < width - 145);
   const bracket = one?.low != null && one.high !== null ? [at(one.low), at(one.high)] as const : null;
   const height = floor + (bracket ? 62 : 30), late = zero > all - 130;
+  const rows = data.map((d) => pile(d.shown.map((x) => (x.value === null ? null : x.value - origin)), { width, zero, end: end - origin, room }));
+  const pair = playing === null ? [] : rows.flatMap((spots, row) => { const s = spots[playing]; return s ? [`${s.x},${base(row) - s.y}`] : []; });
   const red = (d: Launches, v: number | null, k: number) =>
     (measure === "kept" ? (v ?? 0) < 0 : measure === "cost_per_sale" && k >= d.shown.length - (d.failing ?? 0));
   return (
@@ -88,8 +96,8 @@ export function LaunchLine({ data, currency, target, playing = null, label }: {
         {beyond && <text x={width} y={floor + 20} textAnchor="end">{write(end)} or more</text>}
         {missing && <text x={width + NONE / 2} y={floor + 20} textAnchor="middle">No sale</text>}
         {measure !== "sales" && <>
-          <path className="zero" d={`M${zero},14V${floor + 5}`} />
-          <text className="key" x={late ? zero - 8 : zero + 8} y="24" textAnchor={late ? "end" : "start"}>
+          <path className="zero" d={`M${zero},${top - 16}V${floor + 5}`} />
+          <text className="key" x={late ? zero - 8 : zero + 8} y={top - 6} textAnchor={late ? "end" : "start"}>
             {measure === "kept" ? "Break even" : `Your target, ${write(origin)}`}
           </text>
         </>}
@@ -97,18 +105,17 @@ export function LaunchLine({ data, currency, target, playing = null, label }: {
           <path d={`M${bracket[0]},${floor + 30}v7H${bracket[1]}v-7`} />
           <text className="key" x={Math.min(Math.max((bracket[0] + bracket[1]) / 2, 68), all - 68)} y={floor + 54} textAnchor="middle">8 in 10 land here</text>
         </g>}
-        {data.map((d, row) => {
-          const spots = pile(d.shown.map((x) => (x.value === null ? null : x.value - origin)), { width, zero, end: end - origin, room: ROOM });
-          return (
-            <g key={row}>
-              <path className="base" d={`M0,${base(row)}H${all}`} />
-              {spots.map((s, k) => (
-                <circle key={k} r={s.r} className={[red(d, d.shown[k]?.value ?? null, k) && "neg", k === playing && "on"].filter(Boolean).join(" ")}
-                  style={{ transform: `translate(${s.x}px,${base(row) - s.y}px)`, "--w": `${WAIT[k]}ms` } as CSSProperties} />
-              ))}
-            </g>
-          );
-        })}
+        {data.map((d, row) => (
+          <g key={row}>
+            <path className="base" d={`M0,${base(row)}H${all}`} />
+            {names?.[row] && <text className="key name" x={all} y={row ? base(row - 1) + 24 : 16} textAnchor="end">{cut(names[row], Math.floor(all / 8))}</text>}
+            {rows[row]?.map((s, k) => (
+              <circle key={k} r={s.r} className={[red(d, d.shown[k]?.value ?? null, k) && "neg", k === playing && "on"].filter(Boolean).join(" ")}
+                style={{ transform: `translate(${s.x}px,${base(row) - s.y}px)`, "--w": `${WAIT[k]}ms` } as CSSProperties} />
+            ))}
+          </g>
+        ))}
+        {pair.length > 1 && <path className="join" d={`M${pair.join("L")}`} />}
       </>}
     </svg>
   );

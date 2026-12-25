@@ -13,6 +13,7 @@ from typing import Literal, NamedTuple
 
 import numpy as np
 from pydantic import BaseModel
+from scipy.optimize import linear_sum_assignment
 
 from socio_sim.scenario.definition import Scenario
 from socio_sim.scenario.judge import Outcome, Verdict, judge, judge_plan
@@ -57,10 +58,11 @@ class Against(BaseModel):
     same: bool              # no further apart than runs of one plan with other seeds
     a: Launches
     b: Launches             # b.shown[i] is the same launch as a.shown[i]
-    a_better: int           # of 50; ties count for neither
+    a_better: int           # of the 50 shown; ties count for neither
     b_better: int
     a_loss: int | None      # what a launch that loses money loses on average
     b_loss: int | None
+    seed_spread: float = SEED_SPREAD
 
 
 class _Drawn(NamedTuple):
@@ -122,8 +124,8 @@ def _draw(s: Scenario, figures: dict, campaign: int | None, click_rate: float | 
                   margin - spend if costs_known else None)
 
 
-def _tell(s: Scenario, d: _Drawn, measure: Measure, order: np.ndarray | None = None) -> Launches:
-    """`order` lists the launches in the order to show them; its own worst first if None."""
+def _tell(s: Scenario, d: _Drawn, measure: Measure, these: np.ndarray | None = None) -> Launches:
+    """`these` are the 50 launches to show; if None, one from the middle of every fiftieth, worst first."""
     if measure == "cost_per_sale":
         value = np.divide(d.spend, d.sales, out=np.full(DRAWS, np.inf), where=d.sales > 0)
         fails = d.spend >= s.target_cost_minor * d.sales
@@ -138,8 +140,8 @@ def _tell(s: Scenario, d: _Drawn, measure: Measure, order: np.ndarray | None = N
 
     ranked = np.argsort(value, kind="stable")
     each = DRAWS // SHOWN
-    shown = (ranked if order is None else order)[each // 2::each]
-    failing = None if measure == "sales" else int(fails[ranked[each // 2::each]].sum())
+    middle = ranked[each // 2::each]
+    failing = None if measure == "sales" else int(fails[middle].sum())
     if failing is None:
         text = ""
     elif failing == 1:
@@ -157,7 +159,7 @@ def _tell(s: Scenario, d: _Drawn, measure: Measure, order: np.ndarray | None = N
         measure=measure, failing=failing, text=text,
         low=whole(value[ranked[tenth]]), high=whole(value[ranked[-tenth - 1]]),
         shown=[Launch(click_rate=float(d.click[i]), purchase_rate=float(d.buy[i]),
-                      sales=int(d.sales[i]), value=whole(value[i])) for i in shown])
+                      sales=int(d.sales[i]), value=whole(value[i])) for i in (middle if these is None else these)])
 
 
 def launches(s: Scenario, figures: dict, campaign: int | None = None, *, click_rate: float | None = None,
@@ -221,6 +223,25 @@ def _moves(s: Scenario, figures: dict, campaign: int, now: Outcome, rates: dict,
     return sorted((m for m in found if m.lower != m.higher), key=lambda m: -abs(m.higher - m.lower))
 
 
+def _for_both(va: np.ndarray, vb: np.ndarray) -> np.ndarray:
+    """50 launches that stand for two plans at once: one from every fiftieth of each, as near to
+    its middle as it can be and, like the middle, a gain or a loss. Lowest first in `va`.
+    Every fiftieth of one plan meets 100 launches of the other, so such a choice always exists."""
+    each = DRAWS // SHOWN
+    part, away = [], np.zeros(DRAWS)
+    for v in (va, vb):
+        ranked = np.argsort(v, kind="stable")
+        rank = np.empty(DRAWS, int)
+        rank[ranked] = np.arange(DRAWS)
+        part.append(rank // each)
+        lost = v[ranked[each // 2::each]] < 0
+        away += abs(rank % each - each // 2) / each + SHOWN * ((v < 0) != lost[part[-1]])
+    last = np.argsort(-away, kind="stable")                         # of several for one cell the nearest stays
+    cells, cost, best = (part[0][last], part[1][last]), np.full((SHOWN, SHOWN), 1e6), np.zeros((SHOWN, SHOWN), int)
+    cost[cells], best[cells] = away[last], last
+    return best[linear_sum_assignment(cost)]
+
+
 def against(a: tuple[Scenario, dict], b: tuple[Scenario, dict]) -> Against | None:
     """Two plans under the same 50 launches: what a guess gets wrong, it gets wrong for both.
     None: no ads ran in one of them."""
@@ -230,7 +251,7 @@ def against(a: tuple[Scenario, dict], b: tuple[Scenario, dict]) -> Against | Non
     one_currency = a[0].currency == b[0].currency
     measure = "kept" if one_currency and all(d.kept is not None for d in drawn) else "sales"
     va, vb = (getattr(d, measure) for d in drawn)
-    order = np.argsort(va, kind="stable")
+    these = _for_both(va, vb)
 
     def close(x: float, y: float) -> bool:
         return x == y or abs(x - y) < SEED_SPREAD * min(abs(x), abs(y))
@@ -246,6 +267,6 @@ def against(a: tuple[Scenario, dict], b: tuple[Scenario, dict]) -> Against | Non
         measure=measure,
         same=one_currency and close(drawn[0].spend, drawn[1].spend)
         and close(income(a, drawn[0]), income(b, drawn[1])),
-        a=_tell(a[0], drawn[0], measure), b=_tell(b[0], drawn[1], measure, order),
-        a_better=round(float((va > vb).mean()) * SHOWN), b_better=round(float((vb > va).mean()) * SHOWN),
+        a=_tell(a[0], drawn[0], measure, these), b=_tell(b[0], drawn[1], measure, these),
+        a_better=int((va > vb)[these].sum()), b_better=int((vb > va)[these].sum()),
         a_loss=loss(va), b_loss=loss(vb))

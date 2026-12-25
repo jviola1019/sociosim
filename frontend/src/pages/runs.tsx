@@ -1,9 +1,9 @@
 // Where everything starts: a new plan, plans that were left, and the finished runs.
 import { type ReactNode, type SubmitEvent, useEffect, useRef, useState } from "react";
 import { ApiError, download, get, send, told } from "../api.ts";
-import type { Plan, PlanRow, Plans, RunDetail, RunRow, Runs } from "../api.gen.ts";
-import { count, decimals, moment, money, oneOf } from "../format.ts";
-import { type PlanFile, copyOf, salesOf } from "../model.ts";
+import type { Headline, Plan, PlanRow, Plans, RunDetail, RunRow, Runs } from "../api.gen.ts";
+import { count, decimals, moment, money, range } from "../format.ts";
+import { type PlanFile, copyOf } from "../model.ts";
 import { go } from "../router.ts";
 import { Icon, type Item, Menu, Problem, Title, useAnswer, useStudio } from "../ui.tsx";
 
@@ -83,8 +83,10 @@ export function RunsPage({ going }: { going: string | undefined }) {
   const blank = { currency: preferences.new_currency, products: [{}], audience: {}, campaigns: [{}] };
   return (
     <>
-      <Title name="Runs">Plan an ad campaign before you pay for it</Title>
-      <p className="lede">Describe a product and an audience, run a simulated crowd, and see what might come back.</p>
+      <div className="lead">
+        <Title name="Runs">Plan an ad campaign before you pay for it</Title>
+        <p className="lede">Describe what you sell and what you want to spend. SocioSim shows your ads to simulated people and works out what might come back.</p>
+      </div>
       <section aria-labelledby="start">
         <h2 id="start" className="sr">Start a plan</h2>
         <div className="starts">
@@ -183,7 +185,7 @@ function Finished({ runs, picked, setPicked, edit, items, rename }: {
   const [naming, setNaming] = useState("");
   const kept = runs.filter((r) => r.headline), both = picked.length === 2;
   const currencies = new Set(kept.map((r) => r.headline?.currency));
-  const [only = "USD"] = currencies;
+  const shared = currencies.size === 1 && scaleFor(kept.flatMap((r) => (r.headline ? [r.headline] : [])));
   const pick = (id: string, on: boolean) => setPicked((all) => (on ? [...all, id].slice(-2) : all.filter((x) => x !== id)));
   return (
     <section aria-labelledby="runs">
@@ -196,13 +198,12 @@ function Finished({ runs, picked, setPicked, edit, items, rename }: {
           </button>
         )}
       </div>
-      {!runs.length ? <p>No runs yet. Start a plan above.</p> : (
+      {!runs.length ? <p>No runs yet. Start a plan above.</p> : <>
         <table className="runs stack" aria-labelledby="runs">
           <thead>
             <tr>
-              <th scope="col">Run</th><th scope="col">Spent</th><th scope="col">Ad sales</th>
-              <th scope="col">{currencies.size > 1 ? "Sales for each 1 spent" : `Sales for each ${oneOf(only)}`}</th>
-              <th scope="col">Left after costs and ads</th><th scope="col"><span className="sr">Actions</span></th>
+              <th scope="col">Run</th><th scope="col">Spent</th><th scope="col" className="land">{LANDS}</th>
+              <th scope="col">Expected</th><th scope="col">Lose money</th><th scope="col"><span className="sr">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -227,9 +228,9 @@ function Finished({ runs, picked, setPicked, edit, items, rename }: {
                   </th>
                   {h ? <>
                     <Cell label="Spent">{money(h.spend_minor, h.currency, 0)}</Cell>
-                    <Cell label="Ad sales">{salesOf(h.sales)}</Cell>
-                    <Cell label={`Sales for each ${oneOf(h.currency)}`}>{h.return_on_spend === null ? <small>No ads shown</small> : back(h.return_on_spend, h.currency)}</Cell>
-                    <Cell label="Left after costs and ads">{h.kept_minor === null ? <small>Cost not entered</small> : money(h.kept_minor, h.currency, 0)}</Cell>
+                    <Cell label={LANDS} className="land wide"><Lands h={h} shared={shared} /></Cell>
+                    <Cell label="Expected">{h.views && h.kept_minor !== null ? money(h.kept_minor, h.currency, 0) : null}</Cell>
+                    <Cell label="Lose money">{h.losing === null ? null : `${h.losing} of 50`}</Cell>
                   </> : <td colSpan={4} className="wide" />}
                   <td className="wide">
                     <span className="do">
@@ -243,12 +244,34 @@ function Finished({ runs, picked, setPicked, edit, items, rename }: {
             })}
           </tbody>
         </table>
-      )}
+        {shared && <p className="note">The mark on each bar is the expected result, and the thin line is break even. All runs share one scale, so their bars can be compared.</p>}
+      </>}
     </section>
   );
 }
 
-const Cell = ({ label, children }: { label: string; children: ReactNode }) => <td data-label={label}>{children}</td>;
+const LANDS = "Left after product and ads, 8 in 10 launches";
+const Cell = ({ label, className, children }: { label: string; className?: string; children: ReactNode }) => <td data-label={label} className={className}>{children}</td>;
+
+/** Where an amount stands, in percent of one scale that holds every run. False: no run has a bar. */
+function scaleFor(all: Headline[]) {
+  const ends = all.flatMap((h) => [h.low_minor, h.high_minor, h.low_minor === null ? null : h.kept_minor]).filter((v) => v !== null);
+  const low = Math.min(0, ...ends), size = Math.max(0, ...ends) - low;
+  return ends.length > 0 && size > 0 && ((v: number) => ((v - low) / size) * 100);
+}
+
+function Lands({ h, shared }: { h: Headline; shared: false | ((minor: number) => number) }) {
+  if (h.low_minor === null || h.high_minor === null)
+    return <small>{!h.views ? "The ads did not run" : h.kept_minor === null ? "Cost not entered" : "Not worked out"}</small>;
+  const says = range(h.low_minor, h.high_minor, (v) => money(v, h.currency, 0));
+  return !shared ? says : (
+    <div role="img" aria-label={says}>
+      <u style={{ left: `${shared(0)}%` }} />
+      <i style={{ left: `${shared(h.low_minor)}%`, right: `${100 - shared(h.high_minor)}%` }} />
+      <b style={{ left: `${shared(h.kept_minor ?? 0)}%` }} />
+    </div>
+  );
+}
 
 /** What came back for each dollar, euro or yen. */
 export const back = (share: number, currency: string) => money(share * 10 ** decimals(currency), currency);

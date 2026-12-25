@@ -8,7 +8,7 @@ from functools import cache
 import pytest
 
 from socio_sim.scenario import Scenario
-from tests.studio import FILE, HOME, accessible
+from tests.studio import FILE, HOME, accessible, keep, trail, trail_report
 from tests.test_report import report
 from tests.test_studio_running import begin
 from tests.test_studio_setup import THREE, heading, is_saved
@@ -19,7 +19,8 @@ STARTERS = {"trail_shoe": "Trail shoe", "veg_box": "Weekly veg box", "bike_repai
 OLD = {"config": {}, "report_md": "# Report\nAll the text.", "manifest": {"config_hash": "a", "stream_hash": "b"}}
 SHOWN = {"currency": "USD", "verdict": "The ads pay for themselves", "tone": "good", "views": 620_000,
          "saw": 38_000, "spend_minor": 500_000, "sales": 196.2, "sales_value_minor": 2_530_980,
-         "return_on_spend": 5.06, "kept_minor": 971_500, "simulated_people": 300, "random_seed": 7}
+         "return_on_spend": 5.06, "kept_minor": 971_500, "simulated_people": 300, "random_seed": 7,
+         "low_minor": -230_000, "high_minor": 3_480_000, "losing": 11}
 
 
 @cache
@@ -30,13 +31,19 @@ def real():
 def saved(store, run_id, name, file=FILE, *, views=620_000, most=112, **headline):
     """A finished run with these figures, without running it."""
     whole = {**real(), "scenario": file,
-             "campaigns": [{**real()["campaigns"][0], "views": views, "most_seen": most}]}
+             "campaigns": [{**real()["campaigns"][0], "views": views, "most_seen": most} for _ in file["campaigns"]]}
     store.save_run(run_id, name=name, scenario=file, plan_hash=run_id, elapsed_s=60.0, report=whole,
                    headline={**SHOWN, "views": views, "currency": file["currency"], **headline})
 
 
 def budget(minor, **more):
     return {**FILE, "campaigns": [{"budget_minor": minor, "weeks": 4}], **more}
+
+
+def double():
+    """The stored run with twice the budget."""
+    return trail(name="Double budget", campaign={"budget_minor": 1_000_000},
+                 ran={"views": 1_248_600, "spend_minor": 999_800, "clicks": 8020})
 
 
 def row(page, name):
@@ -118,18 +125,61 @@ def test_many_plans_not_run_yet_do_not_push_the_runs_away(studio):
 
 # -- the list
 
-def test_the_list_shows_each_run_in_its_own_currency(studio):
-    saved(studio.live.store, "a", "Trail shoe launch")
+def test_runs_show_where_8_in_10_launches_land(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, double(), "b")
     page = studio.open()
-    expect(page.get_by_role("columnheader", name="Sales for each $1")).to_be_visible()
-    cells = row(page, "Trail shoe launch").get_by_role("cell")
-    expect(cells).to_have_text(["$5,000", "196", "$5.06", "$9,715", re.compile("Edit and run again")])
-    expect(row(page, "Trail shoe launch")).to_contain_text("300 people")
-    saved(studio.live.store, "b", "Laufschuh", {**FILE, "currency": "EUR"}, kept_minor=None, sales=3.42, return_on_spend=None)
-    page.reload()
+    expect(page.get_by_role("columnheader")).to_have_text(
+        ["Run", "Spent", "Left after product and ads, 8 in 10 launches", "Expected", "Lose money", "Actions"])
+    one, two = row(page, "Trail shoe launch"), row(page, "Double budget")
+    expect(one.get_by_role("cell")).to_have_text(["$4,999", "", "$9,690", "11 of 50", re.compile("Edit and run again")])
+    expect(two.get_by_role("cell")).to_have_text(["$9,998", "", "$20,077", "10 of 50", re.compile("Edit and run again")])
+    expect(one).to_contain_text("300 people")
+    expect(one.get_by_role("img", name="−$2,299 to $34,826")).to_be_visible()
+    expect(two.get_by_role("img", name="−$4,298 to $71,752")).to_be_visible()
+
+    def at(which, part):                                        # (left, right) on the screen
+        box = which.locator(f".land {part}").bounding_box()
+        return box["x"], box["x"] + box["width"]
+    dollar = (at(two, "i")[1] - at(two, "i")[0]) / 76_050       # one scale for every bar
+    assert at(one, "u")[0] == pytest.approx(at(two, "u")[0], abs=1)
+    for which, low, kept, high in ((one, -2299, 9690, 34826), (two, -4298, 20077, 71752)):
+        zero = at(which, "u")[0]
+        assert at(which, "i") == pytest.approx((zero + low * dollar, zero + high * dollar), abs=2)
+        assert sum(at(which, "b")) / 2 == pytest.approx(zero + kept * dollar, abs=2)
+    expect(page.get_by_text("All runs share one scale")).to_be_visible()
+
+
+def test_the_break_even_line_stays_off_the_words_on_a_phone(studio):
+    saved(studio.live.store, "a", "Trail shoe launch")
+    page = studio.open(width=390)
+    line = page.locator(".land u").bounding_box()
+    cells = [c.bounding_box() for c in row(page, "Trail shoe launch").get_by_role("cell").all()]
+    assert line["y"] >= cells[1]["y"] + 18 and line["y"] + line["height"] <= cells[2]["y"]
+
+
+def test_runs_in_two_currencies_have_no_shared_bar(studio):
+    saved(studio.live.store, "a", "Trail shoe launch")
+    saved(studio.live.store, "b", "Laufschuh", {**FILE, "currency": "EUR"})
+    page = studio.open()
     expect(row(page, "Laufschuh").get_by_role("cell")).to_have_text(
-        ["€5,000", "3.4", "No ads shown", "Cost not entered", re.compile("Edit and run again")])
-    expect(page.get_by_role("columnheader", name="Sales for each 1 spent")).to_be_visible()
+        ["€5,000", "−€2,300 to €34,800", "€9,715", "11 of 50", re.compile("Edit and run again")])
+    expect(row(page, "Trail shoe launch").get_by_role("cell").nth(1)).to_have_text("−$2,300 to $34,800")
+    expect(page.locator(".land i")).to_have_count(0)
+    expect(page.get_by_text("All runs share one scale")).to_have_count(0)
+
+
+def test_a_run_saved_before_this_says_so(studio):
+    unknown = dict.fromkeys(("low_minor", "high_minor", "losing"))
+    saved(studio.live.store, "a", "Trail shoe launch", **unknown)
+    saved(studio.live.store, "b", "No cost", kept_minor=None, **unknown)
+    saved(studio.live.store, "c", "No ads", views=0, spend_minor=0, sales=0, return_on_spend=None, kept_minor=0, **unknown)
+    page = studio.open()
+    again = re.compile("Edit and run again")
+    expect(row(page, "Trail shoe launch").get_by_role("cell")).to_have_text(["$5,000", "Not worked out", "$9,715", "", again])
+    expect(row(page, "No cost").get_by_role("cell")).to_have_text(["$5,000", "Cost not entered", "", "", again])
+    expect(row(page, "No ads").get_by_role("cell")).to_have_text(["$0", "The ads did not run", "", "", again])
+    expect(page.get_by_text("All runs share one scale")).to_have_count(0)
 
 
 def test_edit_and_run_again_leaves_the_old_run_alone(studio):
@@ -339,42 +389,93 @@ def test_choosing_two_runs(studio):
     page.wait_for_url("**/compare/b/c")
 
 
-def test_compare_two_runs_lists_what_differs(studio):
-    saved(studio.live.store, "a", "Launch", budget(500_000))
-    saved(studio.live.store, "b", "Double", budget(1_000_000, run={"simulated_people": 1000}), views=1_244_000,
-          spend_minor=1_000_000, sales=417.1, return_on_spend=5.39, kept_minor=2_130_000, saw=40_000)
+def test_compare_counts_the_launches(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, double(), "b")
     page = studio.open("/compare/b/a")                          # the older one comes first
-    heading(page, "Each dollar brings back about the same in both")
-    expect(page.get_by_text("The gap is 6.5%. Eight runs of one plan with 300 people, changing only the random seed, differed by up to 8%.")).to_be_visible()
-    assert table(page, "What is different") == [["Budget", "$5,000", "$10,000"], ["Simulated people", "100 people", "1,000 people"]]
+    heading(page, "Double budget leaves more in 40 of 50 possible launches")
+    expect(page.locator(".lede")).to_have_text(
+        "When a launch goes wrong, it also loses more: about $4,300 on average, against $2,200.")
+    assert page.locator(".dots circle").count() == 100 and page.locator(".dots .neg").count() == 21
+    expect(page.get_by_role("img", name="Trail shoe launch: 11 of 50 possible launches lose money. "
+                                        "Double budget: 10 of 50 possible launches lose money.")).to_be_visible()
+    expect(page.locator(".dots .name")).to_have_text(["Trail shoe launch, $4,999", "Double budget, $9,998"])
+    page.get_by_text("Show as a table").click()
+    rows = table(page, "The same 50 launches, under each plan")
+    assert len(rows) == 50 and rows[0] == ["1", "−$4,324", "−$8,648"]       # 9 and 18 sales at $75, less the ads
+    assert table(page, "What is different") == [["Budget", "$5,000", "$10,000"]]
     assert table(page, "What happened") == [
-        ["Spent", "$5,000", "$10,000", "+100%"], ["Ad views", "620,000", "1,244,000", "+101%"],
-        ["People who saw an ad", "38,000", "40,000", "+5%"],
-        ["Most times one person saw the same ad", "112", "112", "Same"], ["Sales from ads", "196", "417", "+113%"],
-        ["Sales for each $1 spent", "$5.06", "$5.39", "+7%"], ["Left after costs and ads", "$9,715", "$21,300", "+119%"]]
-    expect(page.get_by_text("Read the bigger budget as a best case")).to_be_visible()
+        ["Spent", "$4,999", "$9,998", "+100%"], ["Ad views", "620,000", "1,248,600", "+101%"],
+        ["People who saw an ad", "38,000", "38,000", "Same"],
+        ["Most times one person saw the same ad", "112", "112", "Same"], ["Sales from ads", "196", "401", "+105%"],
+        ["Sales for each $1 spent", "$5.05", "$5.17", "+2%"], ["Left after product and ads", "$9,690", "$20,077", "+107%"],
+        ["Launches that lose money", "11 of 50", "10 of 50", ""]]
+    expect(page.get_by_role("heading", name="Read the bigger budget as a best case")).to_be_visible()
 
 
-def test_compare_says_which_run_does_better(studio):
-    saved(studio.live.store, "a", "Launch", budget(500_000), kept_minor=-20_000)
-    saved(studio.live.store, "b", "Launch", budget(500_000, products=[{**FILE["products"][0], "price_minor": 9900}]), return_on_spend=9.0)
+def test_compare_names_the_better_plan_whichever_is_first(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, trail(name="Lower price", product={"price_minor": 9900}), "b")
+    keep(studio.live.store, trail(product={"price_minor": 9900}), "c")
     page = studio.open("/compare/a/b")
-    expect(page.get_by_role("heading", level=1)).to_have_text(re.compile(r"^Launch \(.+\) brings back more for each dollar$"))
-    expect(page.get_by_text("The gap is 78%, more than the 8% seen between eight runs of one plan.")).to_be_visible()
-    assert table(page, "What is different") == [["Price", "$50", "$99"]]
-    assert table(page, "What happened")[-1] == ["Left after costs and ads", "−$200", "$9,715", "+$9,915"]
+    heading(page, "Trail shoe launch leaves more in 50 of 50 possible launches")
+    expect(page.locator(".lede")).to_have_text(
+        "When a launch goes wrong, it also loses less: about $2,200 on average, against $2,400.")
+    assert table(page, "What is different") == [["Price", "$129", "$99"]]
     expect(page.get_by_text("Read the bigger budget as a best case")).to_have_count(0)
+    page = studio.open("/compare/a/c")                          # the same name twice
+    expect(page.get_by_role("heading", level=1)).to_have_text(re.compile(r"^Trail shoe launch \(.+\) leaves more in 50 of 50"))
+
+
+@pytest.mark.parametrize(("clicks", "says"), [(4000, "Both plans leave about the same"),
+                                              (4300, "Two runs of one plan, with only chance between them")])
+def test_two_seeds_leave_about_the_same(studio, clicks, says):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, trail(ran={"clicks": clicks}), "b", seed=43)
+    page = studio.open("/compare/a/b")
+    heading(page, says)
+    expect(page.locator(".lede")).to_contain_text("Eight runs of one plan with 300 people, changing only the random seed, differed by up to 8%.")
+    expect(page.get_by_text("Only the random seed. The gaps below are chance.")).to_be_visible()
+
+
+def test_compare_without_product_cost_counts_sales(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, trail(name="No cost", product={"unit_cost_minor": None}, ran={"clicks": 4700}), "b")
+    page = studio.open("/compare/a/b")
+    heading(page, "No cost brings in more sales in 50 of 50 possible launches")
+    expect(page.locator(".lede")).to_have_text("What one sale costs is not entered for No cost, so this counts sales instead of money.")
+    expect(page.locator(".dots .zero")).to_have_count(0)
+    assert page.locator(".dots .neg").count() == 0
+    assert table(page, "What happened")[-1][0] == "Left after product and ads"
+
+
+def test_play_a_pair_joins_the_two_dots(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, double(), "b")
+    page = studio.open("/compare/a/b")
+    expect(page.locator(".join")).to_have_count(0)
+    page.get_by_role("button", name="Play them one by one").click()
+    expect(page.locator(".side p")).to_have_text(re.compile(r"^Launch 1 of 50: −?\$[\d,]+ with Trail shoe launch, −?\$[\d,]+ with Double budget\.$"))
+    expect(page.locator(".dots .on")).to_have_count(2)
+    line, dots = page.evaluate("""() => { const at = e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+        const l = document.querySelector('.join'), m = l.getScreenCTM(), end = n => { const p = l.getPointAtLength(n).matrixTransform(m); return [p.x, p.y]; };
+        return [[end(0), end(l.getTotalLength())], [...document.querySelectorAll('.dots .on')].map(at)]; }""")
+    for x, y in zip(line, dots, strict=True):
+        assert x == pytest.approx(y, abs=1)
+    expect(page.locator(".side p")).to_contain_text("Launch 2 of 50")
+    page.get_by_role("button", name="Show all 50").click()
+    expect(page.locator(".join")).to_have_count(0)
 
 
 def test_compare_two_currencies_leaves_money_out(studio):
-    saved(studio.live.store, "a", "Dollars", budget(500_000))
-    saved(studio.live.store, "b", "Euros", {**FILE, "currency": "EUR", "campaigns": [
-        {"budget_minor": 500_000, "weeks": 4, "market_cpm_minor": 800}]})
+    keep(studio.live.store, trail(name="Dollars", campaign={"market_cpm_minor": 800}), "a")
+    keep(studio.live.store, trail(name="Euros", currency="EUR", campaign={"market_cpm_minor": 800}), "b")
     page = studio.open("/compare/a/b")
     heading(page, "Two currencies, so amounts are left out")
     assert table(page, "What is different") == [["Currency", "US dollars (USD)", "Euros (EUR)"]]
     assert [r[0] for r in table(page, "What happened")] == [
         "Ad views", "People who saw an ad", "Most times one person saw the same ad", "Sales from ads"]
+    expect(page.locator(".dots")).to_have_count(0)
 
 
 @pytest.mark.parametrize(("seed", "said"), [(7, "Nothing. These are two runs of the same plan."),
@@ -388,7 +489,7 @@ def test_compare_two_runs_of_one_plan(studio, seed, said):
 
 
 def test_compare_with_plans_of_different_length(studio):
-    saved(studio.live.store, "a", "Three", THREE, return_on_spend=None, spend_minor=0)
+    saved(studio.live.store, "a", "Three", THREE, return_on_spend=None, spend_minor=0, views=0)
     saved(studio.live.store, "b", "One", {**FILE, "products": THREE["products"][:1], "campaigns": [{"budget_minor": 100, "weeks": 1}]})
     page = studio.open("/compare/a/b")
     heading(page, "Three and One, side by side")                # one of them spent nothing
@@ -407,12 +508,18 @@ def test_compare_with_a_run_that_is_gone(studio):
 @pytest.mark.parametrize("width", [1440, 700, 390, 320])
 @pytest.mark.parametrize("page", ["runs", "compare"])
 def test_runs_and_compare_are_accessible(studio, page, theme, width):
-    saved(studio.live.store, "a", "Trail shoe launch with a rather long name", budget(500_000))
-    saved(studio.live.store, "b", "Double", budget(1_000_000), spend_minor=999_999_999, kept_minor=-123_456_789)
     if page == "compare":
+        keep(studio.live.store, trail(name="Trail shoe launch with a rather long name, for spring"), "a")
+        keep(studio.live.store, double(), "b")
         shown = studio.open("/compare/a/b", theme=theme, width=width)
         expect(shown.get_by_role("table")).to_have_count(2)
+        accessible(shown)
+        shown.get_by_text("Show as a table").click()
+        shown.get_by_role("button", name="Play them one by one").click()
+        expect(shown.locator(".join")).to_have_count(1)
         return accessible(shown)
+    saved(studio.live.store, "a", "Trail shoe launch with a rather long name", budget(500_000))
+    saved(studio.live.store, "b", "Double", budget(1_000_000), spend_minor=999_999_999, kept_minor=-123_456_789)
     studio.live.store.save("old", OLD, label="Last year")
     studio.live.plan(FILE)
     shown = studio.open(theme=theme, width=width)

@@ -40,6 +40,7 @@ export interface Against {
   b_better: number;
   a_loss: number | null;
   b_loss: number | null;
+  seed_spread: number;
 }
 
 export interface AgeModeration {

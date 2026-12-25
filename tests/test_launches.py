@@ -202,18 +202,38 @@ def test_a_rate_a_fifth_higher_stops_at_100_percent():
 
 def test_twice_the_budget_leaves_more_in_40_of_50():
     x = against((shoe(), RUN), (shoe(), DOUBLE))
-    assert (x.measure, x.same, x.b_better, x.a_better) == ("kept", False, 40, 10)
+    assert (x.measure, x.same, x.b_better, x.a_better) == ("kept", False, 41, 9)     # 40 and 10 in all 5,000
     assert (x.a.failing, x.b.failing) == (10, 10)
     assert (x.a_loss, x.b_loss) == pytest.approx((217_736, 427_574), rel=.01)
-    assert x.a == launches(shoe(), RUN)
+    assert x.a.text == launches(shoe(), RUN).text
     assert [p.click_rate for p in x.a.shown] == [p.click_rate for p in x.b.shown]   # the same launch
     y = against((shoe(), DOUBLE), (shoe(), RUN))
-    assert (y.a_better, y.b_better) == (40, 10)
+    assert (y.a_better, y.b_better) == (41, 9)
+
+
+@pytest.mark.parametrize("other", [
+    (shoe(), DOUBLE), (shoe(price_minor=9_900), RUN), (shoe(unit_cost_minor=12_000), RUN),
+    (shoe(click_rate_low=.001, click_rate=.02, click_rate_high=.03), DOUBLE)],
+    ids=["double", "cheaper", "costly", "other guesses"])
+def test_the_50_shown_stand_for_both_plans(other):
+    """What a reader can count in the picture is what the text beside it says, on this page
+    and on each plan's own."""
+    x = against((shoe(), RUN), other)
+    pairs = [(p.value, q.value) for p, q in zip(x.a.shown, x.b.shown, strict=True)]
+    for told, own, values in ((x.a, launches(shoe(), RUN), [p for p, _ in pairs]), (x.b, launches(*other), [q for _, q in pairs])):
+        assert told.failing == own.failing == sum(v < 0 for v in values)
+        assert (told.low, told.high, told.text) == (own.low, own.high, own.text)
+        line = [v.value for v in own.shown]             # each dot stays near its place on the plan's own page
+        for i, v in enumerate(sorted(values)):
+            assert line[max(i - 1, 0)] <= v <= line[min(i + 1, 49)] or i in (0, 49)
+    assert x.a_better == sum(p > q for p, q in pairs) and x.b_better == sum(q > p for p, q in pairs)
+    assert [p for p, _ in pairs] == sorted(p for p, _ in pairs)
 
 
 def test_two_seeds_of_one_plan_are_the_same():
     other = {"campaigns": [RUN["campaigns"][0] | {"clicks": 4010.93 * 1.05}]}
-    assert against((shoe(), RUN), (shoe(), other)).same
+    x = against((shoe(), RUN), (shoe(), other))
+    assert x.same and x.seed_spread == SEED_SPREAD
 
 
 def test_a_lower_product_cost_is_a_real_difference():

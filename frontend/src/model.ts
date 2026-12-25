@@ -259,12 +259,6 @@ export function differences(a: PlanFile, b: PlanFile, controls: ControlInfo[]): 
   return found;
 }
 
-/** Eight runs of one plan with 300 people, each with its own random seed, gave
- * back up to 8% more or less for each dollar. A smaller gap may be chance. */
-export const SPREAD = 0.08;
-export const gapOf = (a: number, b: number): number => (a === b ? 0 : Math.max(a, b) / Math.min(a, b) - 1);
-export const sameResult = (a: number, b: number): boolean => gapOf(a, b) < SPREAD;
-
 /** All that a plan would spend. */
 export const plannedSpend = (file: PlanFile): number => items(file, "campaigns").reduce((sum, c) =>
   sum + Number(c.budget_minor) * (c.budget_is === "per_day" ? Number(c.weeks) * 7 : 1), 0);

@@ -125,7 +125,7 @@ progress::-webkit-progress-bar{background:var(--well)}progress::-webkit-progress
 /* Runs and Compare */
 main>section+section{margin-top:56px}
 .head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;min-height:44px;margin-bottom:8px}
-.lede+section{margin-top:32px}
+.lead+section{margin-top:32px}
 .starts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .start{display:flex;flex-direction:column;justify-content:flex-end;min-height:148px;padding:18px;border:1px solid var(--well);border-radius:8px;background:var(--well);text-align:left;cursor:pointer;transition:transform .16s var(--out),border-color .15s}
 .start:active{transform:scale(.98)}
@@ -143,7 +143,9 @@ th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);ver
 thead th{border-bottom:1.5px solid var(--ink);vertical-align:bottom;font-size:.875rem;font-weight:600}
 tbody th{font-weight:500}
 th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
-.runs td,.runs th{vertical-align:middle}.runs thead th{vertical-align:bottom}.runs th:first-child{width:36%}
+.runs td,.runs th{vertical-align:middle}.runs thead th{vertical-align:bottom}.runs th:first-child{width:27%}
+.land{width:32%}thead .land{text-align:left}.land div{position:relative;height:26px}.land u{position:absolute;top:-10px;bottom:-10px;width:1px;background:var(--edge)}
+.land i{position:absolute;top:9px;height:8px;border-radius:4px;background:var(--gain)}.land b{position:absolute;top:3px;width:3px;height:20px;margin-left:-1.5px;border-radius:1px;background:var(--ink)}
 .runs .name{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}.runs a:not(.btn){display:inline-block;padding-block:2px}
 .runs input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);margin:0}
 .hit{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-11px}label.hit{cursor:pointer}
@@ -151,13 +153,13 @@ th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:la
 .scroll{overflow-x:auto;overscroll-behavior-x:contain}
 .cmp{margin-top:12px;overflow-wrap:anywhere}.sheet td,.sheet thead th:last-child{white-space:nowrap}.cmp:not(.sheet) :is(th,td){width:33%}
 .sheet .name{position:sticky;left:0;z-index:1;background:var(--bg);min-width:210px}
-.up{margin-bottom:14px}.caution{margin-top:28px}.caution p+p{margin-top:8px}
+.up{margin-bottom:14px}main>.caution{padding:20px 24px;border-radius:12px;background:var(--surface)}.caution h2{font-size:1.25rem;margin-bottom:6px}
 .old{margin:0;padding:18px;border-radius:6px;background:var(--well);font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* Results */
-.result h1{font-size:clamp(1.9rem,1.1rem + 3.1vw,3.5rem);line-height:1.04;letter-spacing:-.032em;font-weight:680;max-width:20ch}
-.result h2{font-size:1.25rem}
-.result .lede{font-size:clamp(1.0625rem,1rem + .35vw,1.25rem);margin-block:14px 22px}.result p.lede{min-height:3em}.result .lede b{color:var(--ink);font-weight:600}.result .lede .link{text-align:left}
+.lead h1{overflow-wrap:anywhere;font-size:clamp(1.9rem,1.1rem + 3.1vw,3.5rem);line-height:1.04;letter-spacing:-.032em;font-weight:680;max-width:20ch}
+.result h2,.launches h2{font-size:1.25rem}
+.lead .lede{font-size:clamp(1.0625rem,1rem + .35vw,1.25rem);margin-block:14px 22px}.result p.lede{min-height:3em}.result .lede b{color:var(--ink);font-weight:600}.result .lede .link{text-align:left}
 .not-run p+p{margin-top:8px}
 .lead+.sr+.field{margin-top:36px}
 .figures{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 28px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line)}
@@ -171,6 +173,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:la
 svg text{font:13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--soft);font-variant-numeric:tabular-nums}svg .key{fill:var(--ink);font-weight:600}
 .dots .base{stroke:var(--edge)}.dots .zero{stroke:var(--ink);stroke-width:1.5}.span path{fill:none;stroke:var(--s3);stroke-width:1.5}
 .dots circle{fill:var(--gain);transition:transform .2s var(--out),fill .2s,opacity .2s}.dots .neg{fill:var(--loss)}
+.join{fill:none;stroke:var(--ink);stroke-width:1.5}.pair-said{min-height:4.5em}
 .one circle{opacity:.2}.one .on{opacity:1;stroke:var(--ink);stroke-width:2.5}
 .drop .dots circle{animation:drop .5s var(--out) var(--w) both}@keyframes drop{from{opacity:0;translate:0 -28px}}
 .as-table{margin-top:10px}.as-table summary{width:fit-content;min-height:28px;color:var(--accent);font-weight:500;cursor:pointer}
@@ -260,7 +263,7 @@ details.more>:not(summary){padding:6px 0 28px}
   .stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:12px;border-bottom:1px solid var(--line)}
   .stack tbody :is(th,td),.stack th:first-child{width:auto;border:0;padding:3px 0;text-align:left}.stack .wide{grid-column:1/-1}.stack td:empty{display:none}
   .stack td[data-label]::before{content:attr(data-label);display:block;font-size:.8125rem;color:var(--soft)}
-  .stack .do{justify-content:flex-start}.do .quiet{margin-left:-10px}.waiting li{flex-wrap:wrap;gap:0 16px}
+  .stack .land u{inset-block:0}.stack .do{justify-content:flex-start}.do .quiet{margin-left:-10px}.waiting li{flex-wrap:wrap;gap:0 16px}
   .cmp{font-size:.875rem}.cmp :is(th,td){padding-inline:0 8px}.cmp :is(th,td):last-child{padding-right:0}.sheet .name{min-width:130px;max-width:150px}
   .actions>span:empty{display:none}.actions .btn{flex:1}
   .top{gap:2px}.brand{margin-right:6px}.brand b,.prefs span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

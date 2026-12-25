@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ControlInfo } from "./api.gen.ts";
-import { differences, get, inCurrency, minutesInWords, removeProduct, sameResult, set, timeLeft, whatItBuys } from "./model.ts";
+import { differences, get, inCurrency, minutesInWords, removeProduct, set, timeLeft, whatItBuys } from "./model.ts";
 
 test("reading and changing one place leaves the rest as it was", () => {
   const file = { products: [{ name: "Shoe" }, { name: "Sock" }], audience: { people: 100 } };
@@ -85,11 +85,4 @@ test("differences reads like the setup", () => {
   assert.deepEqual(differences(two, { ...two, audience: {}, campaigns: [A.campaigns[0], { budget_minor: 100, weeks: 2 }] }, controls),
     [{ label: "Runs for, Campaign 2", a: "1 week", b: "2 weeks" }, { label: "Main interests", a: "Sports", b: "Any" }]);
   assert.deepEqual(differences(A, two, controls).map((d) => [d.label, d.a]), [["Campaign 2", "None"], ["Main interests", "Any"]]);
-});
-test("8% is the line", () => {
-  assert.ok(sameResult(5, 5.39));
-  assert.ok(!sameResult(5, 5.41));
-  assert.ok(!sameResult(5.41, 5));
-  assert.ok(sameResult(0, 0));
-  assert.ok(!sameResult(0, 1));
 });
