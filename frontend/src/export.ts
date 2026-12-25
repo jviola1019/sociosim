@@ -8,8 +8,9 @@ type Cell = string | number | null;
 export type Row = [figure: string, value: Cell, unit: string, low: Cell, high: Cell, from: string];
 
 /** A spreadsheet runs text that starts like this as a formula. A quote mark in front stops that. */
-const FORMULA = /^[=+\-@\t\r\n]/;
-const cell = (c: Cell) => (typeof c === "string" ? `"${c.replace(FORMULA, "'$&").replaceAll('"', '""')}"` : c ?? "");
+const START = /^(?=\s*[=+\-@]|[\t\r\n])/, AFTER = /([;\t\r\n]\s*)(?=[=+\-@])/g;     // some Excels also split at ";"
+// shortcut: columns are split at commas, which Excel shows as one column where it expects ";". Write .xlsx if people there ask.
+const cell = (c: Cell) => (typeof c === "string" ? `"${c.replace(AFTER, "$1'").replace(START, "'").replaceAll('"', '""')}"` : c ?? "");
 
 /** Text in quotes, numbers without, as RFC 4180 has it. */
 export const toCsv = (rows: Cell[][]): string => rows.map((r) => `${r.map(cell).join(",")}\r\n`).join("");

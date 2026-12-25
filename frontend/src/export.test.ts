@@ -78,3 +78,8 @@ test("a guess is shown beside its input, not as another one", () => {
   assert.ok(found.every((b) => !/_(low|high)$/.test(b.path)));
   assert.equal(found.length, stored().inputs.length - 4);
 });
+
+test("a name with a semicolon starts no formula where Excel splits at semicolons", () => {
+  const text = toCsv([["Product name", "Shoe;=1+1; +2\n-3, -4", "", null, null, ""]]);
+  assert.equal(text, `"Product name","Shoe;'=1+1; '+2\n'-3, -4","",,,""\r\n`);
+});

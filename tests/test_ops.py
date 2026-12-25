@@ -148,6 +148,18 @@ def test_prune_never_drops_a_row_whose_run_still_exists_under_out(tmp_path):
     assert store.payload("r1") is not None
 
 
+def test_prune_keeps_what_the_studio_saved(tmp_path):
+    """Runs of the studio have no folder of their own under out/. They live only in the database."""
+    from socio_sim.storage import RunStore
+    from tests.studio import keep, trail
+    out, db = tmp_path / "out", tmp_path / "s.db"
+    _make_run(out, "another")
+    store = RunStore(db)
+    keep(store, trail())
+    assert ops.prune_orphan_history(db, out)["pruned"] == 0
+    assert store.run("trail") is not None
+
+
 def test_vacuum_db_roundtrip(tmp_path):
     from socio_sim.storage import RunStore
     db = tmp_path / "s.db"

@@ -70,6 +70,8 @@ jobs:
           a = run_and_analyze(cfg, verify_replay=True)
           assert a.summary and a.replay["ok"]
           assert build_asgi(build_state("127.0.0.1"))
+          from socio_sim.api.routes.files import index
+          assert b"SocioSim Studio" in index().body
           print("installed wheel smoke OK")
           PY
 

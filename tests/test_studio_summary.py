@@ -107,6 +107,17 @@ def test_every_figure_explains_itself(studio, name, value, says):
     expect(box).to_be_visible()
 
 
+def test_an_explanation_opens_again_right_after_escape(studio):
+    """The browser reports that a box closed a moment after it did. A press in between counts."""
+    page = result(studio)
+    page.get_by_role("button", name="Sales from ads: 196. What is this?").click()
+    box = page.get_by_role("dialog", name="Sales from ads")
+    expect(box).to_be_visible()
+    box.evaluate("async (d) => { d.requestClose(); await null; document.activeElement.click(); }")
+    page.wait_for_timeout(300)
+    expect(box).to_be_visible()
+
+
 # -- the levers
 
 def test_a_lever_moves_heading_figures_dots_and_table_together(studio):
@@ -296,7 +307,7 @@ def test_keyboard_moves_without_animation(studio):
     assert page.evaluate(slow) == 0
     x, y, width = track(page, BUY)
     page.mouse.click(x + width * .8, y)
-    page.wait_for_function(f"({slow})() > 0")
+    page.wait_for_function(f"() => ({slow})() > 0")       # bare text would need eval
 
 
 # -- other plans

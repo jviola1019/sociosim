@@ -36,7 +36,7 @@ def test_e2e_dashboard_runs_and_renders():
             browser = p.chromium.launch()
             try:
                 page = browser.new_page()
-                page.goto(base)
+                page.goto(base + "/old")
                 assert page.title() == "SocioSim"
                 page.emulate_media(reduced_motion="no-preference")
 

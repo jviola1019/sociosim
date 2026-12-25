@@ -12,10 +12,13 @@ Surfaces scanned (the places a number becomes a default a user inherits):
 - argparse add_argument(default=...) in run.py and scripts/
 - HTML <input> value/min/max/step attributes         (web/static/*.html)
 - JS `?? <number>` fallbacks                         (web/static/*.js)
+- UPPERCASE constants and `?? <number>` fallbacks    (frontend/src/*.ts, *.tsx)
 
 Deliberately out of scope, with reasons (not silent exemptions):
 - function keyword defaults on internal helpers: implementation plumbing,
   reached only through the surfaces above;
+- `?? 0` in frontend/src: the compiler asks for it wherever a list is read
+  by its index. All of them were read on 2026-12-25; none is a starting value;
 - tests/: test-only values by definition;
 - literals inside expressions/algorithms: behavior, not defaults -- the
   claim scanner and evidence gate police what is SAID about them.
@@ -116,6 +119,19 @@ def _scan_js(path: Path, rel: str, found: dict) -> None:
         found[f"{rel}::{name}??"] = m.group(2)
 
 
+_TS_LINE = re.compile(r"^\s*(?:export )?const (?=[A-Z][A-Z_\d]* = )(.*)", re.MULTILINE)
+_TS_CONST = re.compile(r"\b([A-Z][A-Z_\d]*) = (-?\d[\d_]*(?:\.\d+)?)\s*(?=[,;])")
+
+
+def _scan_ts(path: Path, rel: str, found: dict) -> None:
+    fallbacks: dict = {}
+    _scan_js(path, rel, fallbacks)
+    found.update((k, v) for k, v in fallbacks.items() if float(v))
+    for line in _TS_LINE.finditer(path.read_text(encoding="utf-8")):
+        for name, number in _TS_CONST.findall(line.group(1)):
+            found[f"{rel}::{name}"] = number
+
+
 def _registry_paths() -> list[str]:
     data = json.loads(ASSUMPTIONS_PATH.read_text(encoding="utf-8"))
     return [str(item.get("path", "")) for item in data["assumptions"]]
@@ -135,6 +151,9 @@ def collect() -> dict:
         _scan_html(path, path.relative_to(ROOT).as_posix(), found)
     for path in sorted(static.glob("*.js")):
         _scan_js(path, path.relative_to(ROOT).as_posix(), found)
+    for path in sorted((ROOT / "frontend" / "src").rglob("*.ts*")):
+        if not path.name.endswith((".test.ts", ".gen.ts")):
+            _scan_ts(path, path.relative_to(ROOT).as_posix(), found)
     return found
 
 

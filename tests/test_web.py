@@ -203,7 +203,7 @@ def test_live_server_runs_simulation_end_to_end():
         assert "llm_available" in meta
 
         # index served
-        html = urllib.request.urlopen(f"{base}/").read().decode()
+        html = urllib.request.urlopen(f"{base}/old").read().decode()
         assert "SocioSim" in html
 
         body = json.dumps({

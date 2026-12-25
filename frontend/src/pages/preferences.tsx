@@ -53,7 +53,7 @@ export function PreferencesPanel({ open, onClose, preferences: p, change, folder
           options={[["system", "Match device"], ["reduced", "Less motion"]]} />
       </section>
       <YourData folder={folder} onCleared={onCleared} />
-      <p className="small"><a href={`${import.meta.env.BASE_URL}licenses.txt`}>Licenses</a></p>
+      <p className="small row"><a href="/old">The old page, with its picture feed</a><a href={`${import.meta.env.BASE_URL}licenses.txt`}>Licenses</a></p>
     </Drawer>
   );
 }

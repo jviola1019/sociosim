@@ -1,7 +1,11 @@
 """Ad views are priced against a market price the user enters."""
 
+import math
+from types import SimpleNamespace
+
 import pytest
 
+from socio_sim.ads import pricing
 from socio_sim.ads.campaigns import Campaign, campaign_to_spec, campaigns_from_specs
 from tests.ad_week import camp, run_week
 
@@ -37,6 +41,17 @@ def test_spending_never_passes_the_budget():
 def test_currency_size_does_not_change_decisions():
     usd, jpy = (run_week([camp("a", market_cpm=8.0 * k, budget=20.0 * k)])["a"] for k in (1, 150))
     assert (usd.views, usd.clicks) == (jpy.views, jpy.clicks)
+
+
+@pytest.mark.parametrize("way", [0, math.inf])
+def test_prices_are_the_same_on_every_computer(monkeypatch, way):
+    """Windows and Linux differ in the last digit of some exponentials. Prices are
+    part of the events, so one such digit would change the fingerprint of a run."""
+    def prices():
+        return [pricing.market_price(camp("a", market_cpm=8.0), 42, 0, p, 0) for p in range(3000)]
+    here = prices()
+    monkeypatch.setattr(pricing, "math", SimpleNamespace(exp=lambda x: math.nextafter(math.exp(x), way)))
+    assert prices() == here
 
 
 def test_mixed_pricing_is_refused():

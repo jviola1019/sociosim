@@ -13,6 +13,6 @@ export default defineConfig({
     cssCodeSplit: false,
     rolldownOptions: { output: { entryFileNames: "app.js", assetFileNames: "[name][extname]" } },
   },
-  // `npm run dev` beside `python run.py --serve`
+  // `npm run dev` beside `python run.py --web --no-open`
   server: { proxy: { "/api": "http://127.0.0.1:8765" } },
 });

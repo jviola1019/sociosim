@@ -100,8 +100,7 @@ class Studio:
         return self.ok("GET", f"/api/runs/{job['run_id']}")
 
 
-#: Where the new page is until it replaces the old one.
-PAGE = "/static/app/index.html"
+PAGE = "/"
 WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 
@@ -142,6 +141,8 @@ def accessible(page):
     """No WCAG 2.0 to 2.2 A or AA rule that axe can check is broken, and nothing
     makes the page scroll sideways."""
     from axe_playwright_python.sync_playwright import Axe
+    # A box that is still fading in has less contrast than the one people read.
+    page.evaluate("() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null)))")
     found = Axe().run(page, options={"runOnly": {"type": "tag", "values": WCAG}, "resultTypes": ["violations"]})
     broken = [(v["id"], [n["html"][:160] for n in v["nodes"]]) for v in found.response["violations"]]
     assert broken == []

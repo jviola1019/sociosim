@@ -346,7 +346,8 @@ export function Drawer({ title, open, onClose, children }: {
     if (!open) dialog.current?.close();
   }, [open]);
   return (
-    <dialog ref={dialog} className="drawer" aria-labelledby={id} onClose={onClose}
+    // Escape sends "cancel" at once and "close" a moment later, when it may be open again.
+    <dialog ref={dialog} className="drawer" aria-labelledby={id} onCancel={onClose} onClose={() => { if (!dialog.current?.open) onClose(); }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <header>
         <h2 id={id}>{title}</h2>

@@ -9,6 +9,8 @@ import pytest
 
 from socio_sim.storage import RunStore
 
+pytest.register_assert_rewrite("tests.studio")          # so a failed check there shows its values
+
 
 def pytest_configure(config):
     folder = Path(tempfile.mkdtemp(prefix="sociosim_test_"))

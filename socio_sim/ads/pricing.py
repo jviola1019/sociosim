@@ -28,4 +28,6 @@ def market_price(campaign: Campaign, root_seed: int, replicate: int,
     thousand; one person and hour is equally dear or cheap for every campaign."""
     z = NormalDist().inv_cdf(seeded_uniform(root_seed, replicate, "price", person, tick))
     s = MARKET_PRICE_SPREAD
-    return campaign.market_cpm / 1000 * math.exp(s * z - s * s / 2)
+    # Windows and Linux differ in the last digits of exp and log. Prices are logged, so
+    # without rounding the same run would have another fingerprint on each.
+    return campaign.market_cpm / 1000 * round(math.exp(s * z - s * s / 2), 6)
