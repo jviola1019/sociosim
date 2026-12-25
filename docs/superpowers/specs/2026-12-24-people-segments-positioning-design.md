@@ -1,8 +1,7 @@
 # People, segments and positioning: design
 
-**Status:** 2026-12-24. The owner decided the traits, how buying differences get in, the
-four checks and positioning (section 9). The document as a whole still needs approval, and
-nothing here is built. The [mockup](mockups/2026-12-24-studio/README.md) shows it under Marketing, Audience and
+**Status:** approved by the owner on 2026-12-24, together with the mockup. Nothing here is
+built yet. The [mockup](mockups/2026-12-24-studio/README.md) shows it under Marketing, Audience and
 Product.
 
 **Adds to** the [studio redesign](2026-12-23-studio-redesign-design.md). **Order:** its own
@@ -281,7 +280,7 @@ nobody has measured how often the four checks find them, or raise a false alarm.
 | 2 | How do buying differences get in? | **Owner:** US spending as the starting value, replaceable by the user's own figures |
 | 3 | How strict is "Aim at"? | **Owner:** all four checks |
 | 4 | How much positioning? | **Owner:** statement, ad check, map from real ratings, and how many customers to ask |
-| 5 | When? | Open. Recommended: plan 3b, right after the interface |
+| 5 | When? | **Owner:** plan 3b, right after the interface |
 | 6 | Can you download the 2024 household file? | Open. Helps, but nothing waits for it |
 
 ## Sources

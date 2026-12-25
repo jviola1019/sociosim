@@ -255,6 +255,9 @@ no link to a run, because they only change how results are displayed. Products
 belong to a scenario, so duplicating a scenario copies them and every run stays
 self-contained.
 
+**Changed on 2026-12-24, approved by the owner:** `SCENARIO`, `PRODUCT`, `CAMPAIGN` and
+`BUSINESS_INPUTS` are one row holding the scenario file as JSON (section 16).
+
 Existing saved runs are migrated, not dropped:
 the old payload moves to `RUN_ARTIFACT` and stays readable. The migration backs
 up the database file first.
@@ -273,6 +276,9 @@ measured effect and decision for each control, is in the
 | **3 Advertising** | Budget, total or per day; start month and length; headline, text and button; "worth it if" | Market price for views, highest price you'd pay, click and purchase rates, share held back for comparison, daily limit per person, ad disclosure, rivals |
 | **4 Money** (can be skipped) | Cash now; start-up costs; monthly running costs | Payment timing, loan, tax rate, busy season, market growth |
 | **5 Review and run** | Every choice in plain words, each with an Edit link; run size with estimated time; name | Random seed, repeat check, text generator, comparison targets |
+
+**Until phase 6** setup has four steps, without Money, and the results have four tabs,
+without Financials (section 16).
 
 Skipping step 4 still gives marketing results and contribution per sale. The
 Financials tab then lists exactly what to enter to get the full statements.
@@ -609,10 +615,10 @@ the European Central Bank.
 | **Click and purchase rates scale ad sales exactly** | Halving either rate halves ad sales | Low and high guesses and the "what if" sliders need no extra run |
 | **Runs of 300 people differ by up to 8%** | Eight runs of one plan, changing only the seed: $5.05 to $5.47 back per dollar | Compare must call a gap this small "about the same" |
 | **`config_hash` cannot tell campaigns apart** | Three plans with other budgets and ages share one hash. Campaigns are recorded separately | A scenario needs a hash of its own file |
-| **85% flagged and 27% removed can both be true** | Of 226 harmful posts, 178 were flagged and 61 scored high enough to be removed | Evidence shows these steps one by one |
+| **85% flagged and 31% removed can both be true** | Of 226 harmful posts, 178 were flagged, 61 were removed at once and reviewers removed 9 more. First written as 27%, because the engine's own figure leaves reviewers out | Evidence shows these steps one by one |
 | **The 5% purchase rate has no source** | None found that fits a new product | It stays marked as our assumption, and the Summary says so first |
 
-### Proposed changes that need the owner
+### Changes the owner approved on 2026-12-24
 
 1. **Store a scenario as one file, not four tables.** Section 4 splits it into
    `SCENARIO`, `PRODUCT`, `CAMPAIGN` and `BUSINESS_INPUTS`. Phase 2 since gave every

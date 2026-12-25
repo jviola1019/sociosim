@@ -11,6 +11,9 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 - Joint tests of gender, income, education, job, family and area on 19,560 real households
   and four marketing data sets. All six qualify for the design.
 - The studio design, control catalogue and roadmap were checked again and corrected.
+- The owner approved the mockup and the segment design. Plan 3, the interface, is written.
+- Mockup corrected: 31% of harmful posts were removed in the example run, not 27%. The first
+  count left out posts removed by reviewers.
 
 ### Changed (2026-12-24 owner's decisions on scenario files)
 - Without an entered click rate, a scenario uses 0.76%, the middle rate of 15 large
