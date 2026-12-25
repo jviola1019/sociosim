@@ -17,7 +17,8 @@ export const saveToFile = (file: PlanFile) =>
 async function readPlan(from: File): Promise<PlanFile> {
   if (!from.size) throw new Error("This file is empty.");
   if (from.size > BIGGEST) throw new Error("This file is too big to be a plan.");
-  const plan: unknown = await from.text().then(JSON.parse).catch(() => null);
+  const read = await from.text().then(JSON.parse).catch(() => null);
+  const plan: unknown = read?.report ? read.plan : read;              // from "Everything, for a check"
   if (!plan || typeof plan !== "object" || Array.isArray(plan)) throw new Error("This is not a plan SocioSim can open.");
   return plan as PlanFile;
 }

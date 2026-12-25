@@ -1,6 +1,6 @@
 // What the pages work out about a plan. A plan is kept exactly as typed, finished
 // or not, so any value in it can be missing or be text nobody could read.
-import type { ControlInfo, Job } from "./api.gen.ts";
+import type { ControlInfo, Input, Job, Report } from "./api.gen.ts";
 import { count, currencyName, decimals, money, plain, rate } from "./format.ts";
 
 export type PlanFile = Record<string, unknown>;
@@ -220,6 +220,31 @@ export function inWords(file: PlanFile, controls: ControlInfo[], full = file): S
     ...each,
     ...(changed.length ? [{ title: "Changed under advanced", rows: changed }] : []),
   ];
+}
+
+/* ---- What a result rests on ---- */
+
+export interface Basis extends Pick<Input, "path" | "label" | "value" | "unit" | "source"> { low?: Input["value"]; high?: Input["value"]; notes: string[] }
+
+/** Each input once, with its low and high guess beside it. */
+export function basis({ inputs, scenario }: Pick<Report, "inputs" | "scenario">): Basis[] {
+  const at = new Map(inputs.map((i) => [i.path, i])), file = scenario as unknown as PlanFile;
+  return inputs.filter((i) => !/_(low|high)$/.test(i.path)).map(({ note, ...i }) => {
+    const [low, high] = [at.get(`${i.path}_low`), at.get(`${i.path}_high`)], [kind = "", n] = i.path.split(".");
+    const whose = LISTS.includes(kind) && items(file, kind).length > 1 ? `, ${itemName(file, kind, Number(n))}` : "";
+    return {
+      ...i, label: i.label + whose, notes: [...new Set([note, low?.note, high?.note].flatMap((x) => x || []))],
+      ...(low && high && { low: low.value, high: high.value }),
+    };
+  });
+}
+
+/** The value of an input, or one of its guesses, as the setup shows it. */
+export function basisInWords({ path }: Basis, value: Input["value"], scenario: Report["scenario"], controls: ControlInfo[]): string {
+  const c = controls.find((c) => c.path === controlPath(path));
+  if (/^campaigns\.\d+\.product$/.test(path)) return itemName(scenario as unknown as PlanFile, "products", Number(value));
+  if (c?.kind === "each" && typeof value === "number") return rate(value);
+  return c ? say(c, value, scenario.currency, amount) : String(value);
 }
 
 /* ---- Two plans, or two runs of one ---- */

@@ -3,10 +3,11 @@ import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "re
 import { get, told } from "../api.ts";
 import type { CampaignReport, Launches, Move, Outcome, Report, Verdict, WhatIf } from "../api.gen.ts";
 import { AsTable, LaunchLine, useOpening, usePlaying, useStill } from "../charts.tsx";
-import { count, day, money, oneOf, percent, plain, range, rate, roughly, second } from "../format.ts";
+import { rateFrom } from "../export.ts";
+import { count, money, oneOf, percent, plain, range, rate, roughly, second } from "../format.ts";
 import { ORDER } from "../launches.ts";
 import { amount, salesOf } from "../model.ts";
-import { Drawer, Picks, Title, Trouble, useStudio } from "../ui.tsx";
+import { Drawer, Picks, Press, Title, Trouble, usePaper, useStudio } from "../ui.tsx";
 import type { ResultProps } from "./run.tsx";
 import { back } from "./runs.tsx";
 
@@ -31,7 +32,7 @@ function outcome(measure: Measure, value: number | null, currency: string, about
   if (measure === "cost_per_sale") return value === null ? "No sales from ads" : `${lead}${amount(n, currency)} in ads for each sale`;
   return `${lead}${about ? amount(Math.abs(n), currency) : money(Math.abs(n), currency, 0)} ${n < 0 ? "short" : "left"} after product and ads`;
 }
-const of = (measure: Measure, o: Outcome): number | null =>
+export const of = (measure: Measure, o: Outcome): number | null =>
   ({ kept: o.kept_minor, sales: o.sales, cost_per_sale: o.cost_per_sale_minor })[measure];
 
 /** One question at a time, always about where the levers are now. What is shown is always one whole answer. */
@@ -70,7 +71,7 @@ export function Summary({ run, report, actions, edit }: ResultProps) {
   const { scenario: s } = report, { currency } = s, several = report.campaigns.length > 1;
   const { now, shown, problem, wanted, change, again } = useWhatIf(run.id, { campaign: several ? null : 0, set: {} });
   const { at, play, stop } = usePlaying(), opening = useOpening("summary"), w = wording(report);
-  const [letGo, setLetGo] = useState<Asked | null>(null);         // read out once its answer is here
+  const [letGo, setLetGo] = useState<Asked | null>(null), paper = usePaper();         // `letGo` is read out once its answer is here
   if (problem !== undefined) return <Trouble title="The possible launches didn't load" problem={problem} again={again} />;
   if (!shown) return null;
 
@@ -96,7 +97,7 @@ export function Summary({ run, report, actions, edit }: ResultProps) {
         ) : (
           <p className="lede">
             {people && `${main}. `}
-            {verdict.tone === "unknown" ? <button className="link" type="button" onClick={enterCost}>{verdict.text}</button> : verdict.text}.{" "}
+            {verdict.tone === "unknown" ? <Press className="link" onClick={enterCost}>{verdict.text}</Press> : verdict.text}.{" "}
             {launches.text && <b>{launches.text}.</b>}
           </p>
         )}
@@ -120,7 +121,7 @@ export function Summary({ run, report, actions, edit }: ResultProps) {
               label={`50 possible launches. ${launches.low !== null && launches.high !== null ? `8 in 10 land between ${[launches.low, launches.high].map((v) => (measure === "sales" ? salesOf(v) : money(v, currency, 0))).join(" and ")}. ` : ""}${launches.text && `${launches.text}.`}`} />
             <LaunchTable launches={launches} currency={currency} w={w} />
           </div>
-          {campaign !== null && one
+          {paper ? null : campaign !== null && one
             ? <Levers report={report} campaign={campaign} plan={one.verdict} now={now} verdict={verdict} w={w}
                 move={(set) => go({ campaign, set }, false)} letGo={() => setLetGo(wanted.current)} reset={() => go({ campaign, set: {} })} />
             : <p className="note levers">Choose one of your ads to change its rates, price or cost.</p>}
@@ -194,9 +195,9 @@ function Figures({ report, one, campaign, set, verdict: { low, expected, high, n
           <div key={f.name}>
             <dt>{w(f.name)}</dt>
             <dd>
-              {f.value ? <button className="why" type="button" aria-haspopup="dialog" aria-label={`${w(f.name)}: ${f.value}. What is this?`}
-                onClick={() => { setAsked(i); setOpen(true); }}><b>{f.value}</b></button>
-                : <button className="link" type="button" onClick={enterCost}>{w("Needs what one sale costs you")}</button>}
+              {f.value ? <Press className="why" aria-haspopup="dialog" aria-label={`${w(f.name)}: ${f.value}. What is this?`}
+                onClick={() => { setAsked(i); setOpen(true); }}><b>{f.value}</b></Press>
+                : <Press className="link" onClick={enterCost}>{w("Needs what one sale costs you")}</Press>}
               {f.second && <small>{f.second}</small>}
               {f.small && <small>{f.small}</small>}
             </dd>
@@ -205,7 +206,7 @@ function Figures({ report, one, campaign, set, verdict: { low, expected, high, n
       </dl>
       <p className="note under">
         The small figures under the last {expected.kept_minor === null ? "two" : "three"} are for both rates at your low guess, and both at your high guess.
-        {used && ` Amounts in ${p.also_show} use 1 ${currency} = ${plain(Number(used.value))} ${p.also_show}. ${used.source === "ECB" ? `European Central Bank, ${day(used.as_of ?? "")}` : "Typed in by you"}.`}
+        {used && ` Amounts in ${p.also_show} use 1 ${currency} = ${plain(Number(used.value))} ${p.also_show}. ${rateFrom(used)}.`}
       </p>
       <Drawer title={w(about?.name ?? "")} open={open} onClose={() => setOpen(false)}>
         <p>{w(about?.means ?? "")}</p>
@@ -421,7 +422,7 @@ export function NotRun({ report, campaign, edit }: { report: Report; campaign: n
       {all.map(({ why: [why, fix, field], i }) => (
         <p key={i}>
           {all.length > 1 && `Campaign ${i + 1}: `}{why}{" "}
-          <button className="link" type="button" onClick={() => edit(field.includes(".") ? field : `campaigns.${i}.${field}`)}>{fix}</button>
+          <Press className="link" onClick={() => edit(field.includes(".") ? field : `campaigns.${i}.${field}`)}>{fix}</Press>
         </p>
       ))}
     </div>

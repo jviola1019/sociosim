@@ -6,7 +6,7 @@ import { LOCALE, count, inField, percent, readNumber, roughly } from "../format.
 import { type Group as Gathering, type Question, groupsFor, middle } from "../gather.ts";
 import { axis } from "../launches.ts";
 import { peopleNeeded, salesOf, smallestLift } from "../model.ts";
-import { Field, Group, Picks, Title } from "../ui.tsx";
+import { Block, Field, Group, Picks, Title, usePaper } from "../ui.tsx";
 import { WEEKS, useNames } from "./feed.tsx";
 import type { ResultProps } from "./run.tsx";
 import { NotRun, wording } from "./summary.tsx";
@@ -16,9 +16,9 @@ const sum = (all: number[]) => all.reduce((a, b) => a + b, 0);
 const half = (n: number) => count(n, n % 1 ? 1 : 0);
 const times = (n: number) => (n === 1 ? "once" : n === 2 ? "twice" : `${half(n)} times`);
 
-export function Marketing({ run, report, actions, edit }: ResultProps) {
+export function Marketing({ run, report, actions, edit, campaign }: ResultProps) {
   const { campaigns } = report;
-  const [i, setI] = useState(() => Math.max(0, campaigns.findIndex((c) => c.views > 0)));
+  const [i, setI] = useState(() => campaign ?? Math.max(0, campaigns.findIndex((c) => c.views > 0)));
   const one = campaigns[i];
   if (!one) return null;
   const ran = one.views > 0, pick = campaigns.length > 1 && (
@@ -42,10 +42,9 @@ export function Marketing({ run, report, actions, edit }: ResultProps) {
         <RealTest key={i} report={report} campaign={i} />
       </div>
       {beside && (
-        <section aria-labelledby="beside">
-          <h2 id="beside">{beside.views ? percent(beside.share, 1) : "None"} of {beside.views ? "" : "the "}ad views were beside a harmful post</h2>
+        <Block title={`${beside.views ? percent(beside.share, 1) : "None"} of ${beside.views ? "" : "the "}ad views were beside a harmful post`}>
           {beside.views > 0 && <p>That is about {count(beside.views)} of {count(one.views)}. Better flagging and faster review lower it.</p>}
-        </section>
+        </Block>
       )}
     </div>
   );
@@ -87,11 +86,12 @@ function answer(question: Question, one: CampaignReport, groups: Gathering[], w:
 
 function Asking({ report, one, lead }: { report: Report; one: CampaignReport; lead: ReactNode }) {
   const [question, setQuestion] = useState<Question>("who"), [followed, setFollowed] = useState<number | null>(null);
-  const w = wording(report), name = useId(), { ages } = useNames(), { exposure: x } = one, { people } = report;
-  const gathered = useMemo(() => {
+  const w = wording(report), name = useId(), { ages } = useNames(), { exposure: x } = one, { people } = report, paper = usePaper();
+  const gather = (question: Question) => {
     const g = groupsFor(question, x, people, one.often, ages.map((a) => a.name));
     return { ...g, groups: g.groups.map((each) => ({ ...each, name: w(each.name) })) };
-  }, [question, one, ages]);
+  };
+  const gathered = useMemo(() => gather(question), [question, one, ages]);
   const seen = (i: number) => x.seen[i] ?? 0, { expected } = one.verdict;
   const most = x.seen.indexOf(Math.max(...x.seen)), ring = followed ?? most;
   const saw = x.seen.flatMap((n, i) => (n ? [i] : [])), all = gathered.rest ? [...gathered.groups, gathered.rest] : gathered.groups;
@@ -108,14 +108,16 @@ function Asking({ report, one, lead }: { report: Report; one: CampaignReport; le
         <dl className="figs">
           {[["Ad views", count(one.views)], ["Clicks", count(expected.clicks)], [w("Sales from ads"), salesOf(expected.sales)]].map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
         </dl>
-        <Group legend={<span className="sr">Ask the crowd</span>} className="asks">
-          {QUESTIONS.map(([q, text]) => (
-            <label key={q}><input type="radio" name={name} checked={q === question} onChange={() => setQuestion(q)} /><span>{text}</span></label>
-          ))}
-        </Group>
+        {paper ? <dl className="answers">{QUESTIONS.map(([q, text]) => <div key={q}><dt>{text}</dt><dd>{answer(q, one, gather(q).groups, w)}</dd></div>)}</dl> : (
+          <Group legend={<span className="sr">Ask the crowd</span>} className="asks">
+            {QUESTIONS.map(([q, text]) => (
+              <label key={q}><input type="radio" name={name} checked={q === question} onChange={() => setQuestion(q)} /><span>{text}</span></label>
+            ))}
+          </Group>
+        )}
       </div>
       <div>
-        <p className="say" aria-live="polite">{said}</p>
+        {!paper && <p className="say" aria-live="polite">{said}</p>}
         <GatherPlot gathered={gathered} exposure={x} ring={ring} onPick={setFollowed}
           caption={question === "often" ? `Ads seen in ${WEEKS[report.weeks_simulated]}` : "Age, and how many ads the middle person saw"}
           label={`${asked} ${all.map((g) => `${g.name}: ${count(g.people.length)}`).join(", ")}.`}
@@ -126,7 +128,7 @@ function Asking({ report, one, lead }: { report: Report; one: CampaignReport; le
         </ul>
         <p className="note follow">
           Each dot is one simulated person and stands for {report.people_each % 1 ? "about " : ""}{count(report.people_each)} real {Math.round(report.people_each) === 1 ? "one" : "ones"}. The ring follows person {ring}, {aged(ring)}, who {about(ring)}.{" "}
-          {saw.length > 1 && <button className="link" type="button" onClick={() => setFollowed(saw.find((i) => i > ring) ?? saw[0] ?? ring)}>Follow someone else</button>}
+          {saw.length > 1 && !paper && <button className="link" type="button" onClick={() => setFollowed(saw.find((i) => i > ring) ?? saw[0] ?? ring)}>Follow someone else</button>}
         </p>
         <AsTable label={asked ?? ""}>
           <table>
@@ -156,12 +158,11 @@ function Cause({ report, one }: { report: Report; one: CampaignReport }) {
         ? `People who could see the ads bought ${more ? "more" : "less"} often than the ad-free ones, by ${[low, high].map(points).sort((a, b) => Number(a) - Number(b)).join(" to ")} points.`
         : `${buyers ? (buyers < FEW ? `Only ${count(buyers)}` : count(buyers)) : "None"} of them bought, so the difference could be chance.`}`;
   return (
-    <section className="cause" aria-labelledby="cause">
-      <h2 id="cause">{w("Did the ads cause the sales?")}</h2>
+    <Block className="cause" title={w("Did the ads cause the sales?")}>
       <p>{!can_tell ? "This run can't tell" : more ? "In this run, yes" : "In this run, no"}</p>
       {known && <Range low={low * 100} high={high * 100} label={w(`The share who bought is somewhere between ${ends} with ads than without.`)} />}
       <p>{w(`${how} The sales figures do not rest on this check.`)}</p>
-    </section>
+    </Block>
   );
 }
 
@@ -200,8 +201,7 @@ function RealTest({ report, campaign }: { report: Report; campaign: number }) {
   const fine = !wrong.base && !wrong.rise && !wrong.kept, need = fine ? peopleNeeded(base, rise, kept) : 0, step = need > 1000 ? 100 : 10;
   const least = fine ? smallestLift(base, kept, audience) : 0;
   return (
-    <section className="test" aria-labelledby="test">
-      <h2 id="test">Plan a real test</h2>
+    <Block className="test" title="Plan a real test">
       <p>{w("Keep some real people from seeing the ads, then compare sales. This works out how many people you need.")}</p>
       <div className="three">
         {([["base", w("Buy without ads")], ["rise", "Smallest rise to spot"], ["kept", "Kept ad-free"]] as const).map(([key, label]) => (
@@ -223,6 +223,6 @@ function RealTest({ report, campaign }: { report: Report; campaign: number }) {
         {known ? w(`${inField(usual)}% comes from your plan: ${count(normal)} normal sales in ${weeks} ${weeks === 1 ? "week" : "weeks"}, in an audience of ${count(audience)}.`)
           : w("1% is only an example, because your plan has no normal sales.")}
       </p>
-    </section>
+    </Block>
   );
 }

@@ -125,7 +125,7 @@ class Screen:
                 else self.wrong.append(f"left this computer: {r.url}"))
         page.goto(f"{self.live.server.base}{PAGE}#{path}")
         if ready:
-            page.locator("h1").wait_for()
+            page.locator("h1").first.wait_for()          # the report has one for each part
         return page
 
     def expect_error(self, text):

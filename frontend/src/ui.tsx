@@ -1,5 +1,5 @@
 // The pieces every page is made of.
-import { type KeyboardEvent, type ReactNode, type Ref, type ToggleEvent, createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, type ReactNode, type Ref, type ToggleEvent, createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Controls, Currency, Preferences } from "./api.gen.ts";
 import { ApiError, told } from "./api.ts";
@@ -24,6 +24,20 @@ export const useStudio = (): Studio => {
   if (!studio) throw new Error("used outside of the studio");
   return studio;
 };
+
+/** Whether this is the report to print: everything stands still, and nothing can be pressed. */
+export const Paper = createContext(false);
+export const usePaper = () => useContext(Paper);
+
+/** A button that is part of the text. On paper only its words are left. */
+export const Press = ({ children, ...button }: ComponentProps<"button">) =>
+  (usePaper() ? <>{children}</> : <button type="button" {...button}>{children}</button>);
+
+/** A part of a page, named by its heading. */
+export function Block({ title, className, children }: { title: ReactNode; className?: string; children: ReactNode }) {
+  const id = useId();
+  return <section className={className} aria-labelledby={id}><h2 id={id}>{title}</h2>{children}</section>;
+}
 
 /** What a page adds to the header, and to the row below it. */
 export function Around({ bar, tabs }: { bar: ReactNode; tabs: ReactNode }) {
@@ -55,6 +69,8 @@ const PATHS = {
   edit: "M4 20l1-4L16 5l3 3L8 19z",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   file: "M6 3h8l4 4v14H6zM14 3v4h4",
+  print: "M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z",
+  sheet: "M4 5h16v14H4zM4 10h16M10 5v14",
   trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
 };
 
@@ -74,13 +90,14 @@ export const Mark = () => (
 
 /** The heading of a page. Coming from another page, the reader starts here. */
 export function Title({ name, children = name }: { name: string; children?: ReactNode }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { document.title = `${name} | SocioSim Studio`; }, [name]);
+  const heading = useRef<HTMLHeadingElement>(null), paper = usePaper();
+  useEffect(() => { if (!paper) document.title = `${name} | SocioSim Studio`; }, [name]);
   useEffect(() => {
-    if (!moved()) return;
+    if (paper || !moved()) return;
     scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, []);
+  if (paper) return <p className="finding">{children}</p>;          // its chapter has the heading
   return <h1 ref={heading} tabIndex={-1}>{children}</h1>;
 }
 
@@ -197,6 +214,7 @@ export function Picks<T extends string>({ value, options, onChange, ...asked }: 
   onChange: (value: T) => void;
 }) {
   const name = useId();
+  if (usePaper()) return null;
   return (
     <Group {...asked}>
       {options.map(([option, text]) => (

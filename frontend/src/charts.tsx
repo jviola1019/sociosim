@@ -5,20 +5,20 @@ import { count } from "./format.ts";
 import { type Gathered, ease, layOut } from "./gather.ts";
 import { amount, salesOf } from "./model.ts";
 import { EDGE, NONE, ORDER, axis, endOf, pile } from "./launches.ts";
-import { Wide, useStudio } from "./ui.tsx";
+import { Wide, usePaper, useStudio } from "./ui.tsx";
 
 const opened = new Set<string>();
 
 /** Whether anything may move without being asked. */
 export function useStill(): boolean {
-  const { preferences } = useStudio();
-  return preferences.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { preferences } = useStudio(), paper = usePaper();
+  return paper || preferences.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** True once for each page and visit: its picture then builds up in front of the reader. */
 export function useOpening(page: string): boolean {
-  const still = useStill(), [first] = useState(() => !still && !opened.has(page));
-  useEffect(() => { opened.add(page); }, [page]);
+  const still = useStill(), paper = usePaper(), [first] = useState(() => !still && !opened.has(page));
+  useEffect(() => { if (!paper) opened.add(page); }, [page]);
   return first;
 }
 
@@ -37,9 +37,9 @@ function useSize(box: RefObject<Element | null>): [number, number] {
 export const useWidth = (box: RefObject<Element | null>): number => useSize(box)[0];
 
 /** The same numbers as the picture above it. */
-export const AsTable = ({ label, children }: { label: string; children: ReactNode }) => (
+export const AsTable = ({ label, name = "Show as a table", children }: { label: string; name?: string; children: ReactNode }) => (
   <details className="as-table">
-    <summary>Show as a table</summary>
+    <summary>{name}</summary>
     <Wide label={label}>{children}</Wide>
   </details>
 );
@@ -82,12 +82,14 @@ export function Replay({ replay: { day, playing, play, stop, go }, days, name, c
   name: string;
   children: ReactNode;
 }) {
+  const when = <p className="when"><b>Day {day}</b><span>of {days}</span></p>;
+  if (usePaper()) return <section className="play" aria-label={`Day ${day}`}>{when}{children}</section>;
   return (
     <section className="play" aria-label="Replay the run">
       <button className="go" type="button" aria-label={playing ? "Pause" : `Play ${name}`} onClick={playing ? stop : play}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={playing ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5l11 7-11 7z"} /></svg>
       </button>
-      <p className="when"><b>Day {day}</b><span>of {days}</span></p>
+      {when}
       <div className="scrub">
         <div className="cells" aria-hidden="true">{Array.from({ length: days }, (_, n) => <i key={n} className={n >= day ? "later" : n === day - 1 ? "now" : undefined} />)}</div>
         <input type="range" min="1" max={days} step="1" value={day} aria-label="Day" aria-valuetext={`Day ${day}`}
@@ -98,7 +100,7 @@ export function Replay({ replay: { day, playing, play, stop, go }, days, name, c
   );
 }
 
-const LEFT = 16, TOP = 30;        // pixels
+const LEFT = 16, TOP = 30, UNDER = 62;        // pixels. The last: between the dots and the axis, for repeated runs
 /** Dots that show first are the ones that fall first. */
 const WAIT = ORDER.map((_, k) => Math.round(260 * Math.sqrt(ORDER.indexOf(k) / ORDER.length)));
 
@@ -106,8 +108,9 @@ const cut = (text: string, most: number) => (text.length > most ? `${text.slice(
 
 /** A row of 50 dots for every entry, all on one line. `playing` lights one launch, and
  * joins it to the same launch in the next row. */
-export function LaunchLine({ data, names, currency, target, playing = null, label }: {
+export function LaunchLine({ data, repeats, names, currency, target, playing = null, label }: {
   data: Launches[];
+  repeats?: { values: number[]; name: string };          // the same plan run again, as lines below the dots
   names?: string[];                      // of the rows
   currency: string;
   target?: number | undefined;            // for cost per sale
@@ -118,18 +121,18 @@ export function LaunchLine({ data, names, currency, target, playing = null, labe
   const measure = data[0]?.measure ?? "kept", one = data.length === 1 ? data[0] : undefined;
   const write = (v: number) => (measure === "sales" ? salesOf(v) : amount(v, currency));
   const values = data.map((d) => d.shown.map((x) => x.value)), known = values.flat().filter((v) => v !== null);
-  const most = Math.max(...known, 0), least = Math.min(...known, 0);
+  const again = repeats?.values ?? [], most = Math.max(...known, ...again, 0), least = Math.min(...known, ...again, 0);
   // Nine in ten fit; the rest pile up at the end.
-  const end = endOf(Math.max(...data.map((d) => d.high ?? most), (target ?? 0) * 1.25, -least / 5, measure === "sales" ? 10 : 1));
+  const end = endOf(Math.max(...data.map((d) => d.high ?? most), ...again, (target ?? 0) * 1.25, -least / 5, measure === "sales" ? 10 : 1));
   const low = measure === "kept" ? Math.min(-0.12 * end, 1.1 * least) : 0;
   const missing = known.length < values.flat().length, width = all - (missing ? NONE : 0);
   const at = (v: number) => LEFT + ((Math.min(v, end) - low) / (end - low)) * (width - EDGE - LEFT);
   const origin = measure === "cost_per_sale" ? target ?? 0 : 0, zero = at(origin);
   // A name has its own line: above the first row, and between the others.
   const top = names ? TOP + 24 : TOP, room = names ? 150 : 200;
-  const base = (row: number) => top + room + row * (room + 36), floor = base(data.length - 1);
+  const base = (row: number) => top + room + row * (room + 36), floor = base(data.length - 1) + (repeats ? UNDER : 0);
   const beyond = most > end, marks = axis(low, end, all < 620 ? 3 : 6).filter((v) => !beyond || at(v) < width - 145);
-  const bracket = one?.low != null && one.high !== null ? [at(one.low), at(one.high)] as const : null;
+  const bracket = !repeats && one?.low != null && one.high !== null ? [at(one.low), at(one.high)] as const : null;
   const height = floor + (bracket ? 62 : 30), late = zero > all - 130;
   const rows = data.map((d) => pile(d.shown.map((x) => (x.value === null ? null : x.value - origin)), { width, zero, end: end - origin, room }));
   const pair = playing === null ? [] : rows.flatMap((spots, row) => { const s = spots[playing]; return s ? [`${s.x},${base(row) - s.y}`] : []; });
@@ -162,6 +165,15 @@ export function LaunchLine({ data, names, currency, target, playing = null, labe
           </g>
         ))}
         {pair.length > 1 && <path className="join" d={`M${pair.join("L")}`} />}
+        {repeats && again.length > 0 && <>
+          <path className="base" d={`M0,${floor}H${all}`} />
+          <g className="rug">
+            {again.map((v, i) => <path key={i} d="M0,-18V18" style={{ transform: `translate(${at(v)}px,${floor - 26}px)`, "--w": `${130 + Math.min(i * 10, 120)}ms` } as CSSProperties} />)}
+          </g>
+          {at(Math.max(...again)) + 12 + 8 * repeats.name.length < all
+            ? <text className="key" x={at(Math.max(...again)) + 12} y={floor - 22}>{repeats.name}</text>
+            : <text className="key" x={at(Math.min(...again)) - 12} y={floor - 22} textAnchor="end">{repeats.name}</text>}
+        </>}
       </>}
     </svg>
   );
@@ -222,8 +234,9 @@ export function GatherPlot({ gathered, exposure, caption, label, ring, onPick, t
     look();
     const theme = new MutationObserver(look), dark = matchMedia("(prefers-color-scheme: dark)");
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    dark.addEventListener("change", look);
-    return () => { theme.disconnect(); dark.removeEventListener("change", look); };
+    const all = [dark, matchMedia("print")];                 // paper is white, whatever the theme
+    for (const m of all) m.addEventListener("change", look);
+    return () => { theme.disconnect(); for (const m of all) m.removeEventListener("change", look); };
   }, []);
 
   useLayoutEffect(() => {

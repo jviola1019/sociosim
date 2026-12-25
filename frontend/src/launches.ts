@@ -57,3 +57,12 @@ export function pile(values: (number | null)[], line: Line): Spot[] {
     return spots;
   }
 }
+
+const FAR = 10;                 // times as wide. Three runs alone can lie close together by chance
+
+/** Which spreads a result more: luck, seen in runs with other seeds, or the low and high guesses. */
+export function doubt(runs: number[], low: number | null, high: number | null): "far" | "guesses" | "luck" | "none" {
+  const luck = Math.max(...runs) - Math.min(...runs), guesses = low === null || high === null ? Infinity : Math.abs(high - low);
+  if (!luck && !guesses) return "none";
+  return guesses >= FAR * luck ? "far" : guesses >= luck ? "guesses" : "luck";
+}

@@ -5,7 +5,7 @@ import { AsTable, Replay, useReplay, useWidth } from "../charts.tsx";
 import { count, money, percent } from "../format.ts";
 import { axis } from "../launches.ts";
 import { amount, salesOf } from "../model.ts";
-import { Group, Picks, Title, Wide, useStudio } from "../ui.tsx";
+import { Block, Group, Picks, Title, Wide, usePaper, useStudio } from "../ui.tsx";
 import type { ResultProps } from "./run.tsx";
 import { NotRun, wording } from "./summary.tsx";
 
@@ -19,9 +19,9 @@ export function useNames() {
   return { ages: names("audience.ages"), topics: names("audience.interests"), harms: names("platform.harmful_shares") };
 }
 
-export function Feed({ run, report, actions, edit }: ResultProps) {
-  const { campaigns } = report;
-  const [i, setI] = useState(() => Math.max(0, campaigns.findIndex((c) => c.views > 0)));
+export function Feed({ run, report, actions, edit, campaign }: ResultProps) {
+  const { campaigns } = report, paper = usePaper();
+  const [i, setI] = useState(() => campaign ?? Math.max(0, campaigns.findIndex((c) => c.views > 0)));
   const one = campaigns[i], x = one?.exposure, days = x?.views.length ?? 0, ran = Boolean(one?.views);
   const replay = useReplay(days, "feed", ran);
   if (!one || !x) return null;
@@ -29,7 +29,7 @@ export function Feed({ run, report, actions, edit }: ResultProps) {
     <div className={replay.smooth ? "result feed smooth" : "result feed"}>
       <div className="lead">
         <Title name={`Feed, ${run.name}`}>{ran ? heading(x) : "The ads did not run"}</Title>
-        {ran ? <p className="lede">{story(report, i, x)}</p> : <NotRun report={report} campaign={i} edit={edit} />}
+        {ran ? <p className="lede">{story(report, i, x, paper)}</p> : <NotRun report={report} campaign={i} edit={edit} />}
         {actions}
       </div>
       {campaigns.length > 1 && (
@@ -37,7 +37,7 @@ export function Feed({ run, report, actions, edit }: ResultProps) {
           options={campaigns.map((c, n) => [String(n), `Campaign ${n + 1}, ${c.product}`] as const)} />
       )}
       {ran && <Days report={report} one={one} replay={replay} />}
-      {report.visits.length > 0 && <Visits report={report} go={ran ? (day) => replay.go(day, true) : undefined} />}
+      {report.visits.length > 0 && !campaign && <Visits report={report} go={ran && !paper ? (day) => replay.go(day, true) : undefined} />}
     </div>
   );
 }
@@ -54,12 +54,12 @@ function heading(x: Exposure): string {
     : `Three in four people who saw the ad had seen it by ${x.most_by_day === 1 ? "the end of " : ""}day ${x.most_by_day}`;
 }
 
-function story({ inputs, weeks_simulated }: Report, i: number, x: Exposure): string {
+function story({ inputs, weeks_simulated }: Report, i: number, x: Exposure, paper: boolean): string {
   const weeks = Number(inputs.find((n) => n.path === `campaigns.${i}.weeks`)?.value), shown = WEEKS[weeks_simulated];
   return [
     onlyDay(x) ? "Nobody saw them on any other day."
       : x.repeats_after !== null && `From then on, ${count(100 * x.repeats_after)} of 100 views went to someone who had already seen it.`,
-    `Play the ${shown}, or drag to any day.`,
+    !paper && `Play the ${shown}, or drag to any day.`,
     weeks > weeks_simulated && `These are the first ${shown?.replace(" weeks", "")} of ${weeks} weeks. The rest was not simulated but scaled up from them.`,
   ].filter(Boolean).join(" ");
 }
@@ -81,14 +81,12 @@ function Days({ report, one, replay }: { report: Report; one: CampaignReport; re
         <dl>{figures.map(([name, all, write]) => <div key={name}><dt>{name}</dt><dd data-end={write(all.at(-1) ?? 0)}>{write(so(all))}</dd></div>)}</dl>
       </Replay>
       <div className="pair">
-        <section aria-labelledby="reached">
-          <h2 id="reached">{count(so(reached))} people had seen the ad by day {day}</h2>
+        <Block title={`${count(so(reached))} people had seen the ad by day ${day}`}>
           <Reach reached={reached} could={one.could_see} day={day} />
-        </section>
-        <section className="tall" aria-labelledby="repeats">
-          <h2 id="repeats">{so(x.views) ? `On day ${day}, ${100 - again} of 100 views were repeats` : `Nobody saw the ad on day ${day}`}</h2>
+        </Block>
+        <Block className="tall" title={so(x.views) ? `On day ${day}, ${100 - again} of 100 views were repeats` : `Nobody saw the ad on day ${day}`}>
           <EachDay x={x} day={day} />
-        </section>
+        </Block>
       </div>
       <AsTable label="Every day">
         <table>
@@ -159,10 +157,9 @@ function ByAge({ x, day }: { x: Exposure; day: number }) {
   const { ages } = useNames(), views = x.views_by_age[day - 1] ?? [], all = sum(views);
   const bar = (share: number) => <><span>{percent(share)}</span><b><i style={{ transform: `scaleX(${share})` }} /></b></>;
   return (
-    <section aria-labelledby="by-age">
-      <h2 id="by-age">By age, day by day</h2>
+    <Block title="By age, day by day">
       <Wide label="By age, day by day">
-        <table className="byage" aria-labelledby="by-age">
+        <table className="byage" aria-label="By age, day by day">
           <thead>
             <tr><th scope="col">Age</th><th scope="col" className="days-of">Had seen it, day by day</th><th scope="col">Had seen it</th><th scope="col">Ads per person so far</th><th scope="col">Share of views</th></tr>
           </thead>
@@ -183,7 +180,7 @@ function ByAge({ x, day }: { x: Exposure; day: number }) {
           </tbody>
         </table>
       </Wide>
-    </section>
+    </Block>
   );
 }
 

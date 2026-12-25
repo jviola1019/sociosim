@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ORDER, axis, endOf, pile } from "./launches.ts";
+import { ORDER, axis, doubt, endOf, pile } from "./launches.ts";
 
 const LINE = { width: 1000, zero: 120, end: 50, room: 200 };
 const spread = Array.from({ length: 50 }, (_, i) => i - 5);
@@ -59,4 +59,13 @@ test("the marks on the line are round, include 0 and are few", () => {
   assert.deepEqual(axis(-600000, 5000000, 6), [0, 1000000, 2000000, 3000000, 4000000, 5000000]);
   assert.deepEqual(axis(-4400000, 1000000, 6), [-4000000, -3000000, -2000000, -1000000, 0, 1000000]);
   assert.deepEqual(axis(0, 10, 3), [0, 5, 10]);
+});
+
+test("what spreads a result most", () => {
+  assert.equal(doubt([100, 103, 98], 0, 300), "far");           // 60 times as wide
+  assert.equal(doubt([100, 150, 90], 0, 300), "guesses");
+  assert.equal(doubt([100, 900, 90], 0, 300), "luck");
+  assert.equal(doubt([100, 150, 90], 300, 0), "guesses");       // a cost per sale is highest at the low guesses
+  assert.equal(doubt([100, 150, 90], null, 40), "far");         // no sale at all at the low guesses
+  assert.equal(doubt([5, 5, 5], 5, 5), "none");
 });
