@@ -87,7 +87,7 @@ def test_disk_status_and_db_health(tmp_path):
     absent = ops.db_health(tmp_path / "none.db")
     assert absent["present"] is False and absent["ok"] is True
     # A real store DB is healthy; a garbage file is reported, not "repaired".
-    from socio_sim.web.store import RunStore
+    from socio_sim.storage import RunStore
     db = tmp_path / "s.db"
     RunStore(db)
     assert ops.db_health(db)["ok"] is True
@@ -100,7 +100,7 @@ def test_disk_status_and_db_health(tmp_path):
 def test_prune_orphan_history_removes_rows_for_deleted_run_dirs(tmp_path):
     """Deleting run directories must not leave the history DB pointing at
     runs that can no longer be opened (and VACUUM reclaiming nothing)."""
-    from socio_sim.web.store import RunStore
+    from socio_sim.storage import RunStore
     out = tmp_path / "out"
     kept_dir = _make_run(out, "kept")
     gone_dir = out / "gone"
@@ -129,7 +129,7 @@ def test_prune_never_drops_a_row_whose_run_still_exists_under_out(tmp_path):
     """CWD-proofing: out_dir is recorded CWD-relative, so a cleanup run from
     a different working directory must NOT prune history for a run that is
     still on disk. Matching by name against the live inventory prevents it."""
-    from socio_sim.web.store import RunStore
+    from socio_sim.storage import RunStore
     out = tmp_path / "out"
     _make_run(out, "still-here")
     db = tmp_path / "s.db"
@@ -149,7 +149,7 @@ def test_prune_never_drops_a_row_whose_run_still_exists_under_out(tmp_path):
 
 
 def test_vacuum_db_roundtrip(tmp_path):
-    from socio_sim.web.store import RunStore
+    from socio_sim.storage import RunStore
     db = tmp_path / "s.db"
     RunStore(db)
     res = ops.vacuum_db(db)

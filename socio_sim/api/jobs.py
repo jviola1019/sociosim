@@ -13,7 +13,7 @@ from socio_sim.experiments.compare import compare
 from socio_sim.llm_bootstrap import (DEFAULT_HOST, ensure_model,
                                      ensure_server, server_up)
 from socio_sim.pipeline import _headline_metrics, run_and_analyze
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 
 
 class JobRunner:

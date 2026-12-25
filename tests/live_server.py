@@ -13,7 +13,7 @@ from socio_sim.api.jobs import JobRunner
 from socio_sim.api.security import MAX_BODY_BYTES
 from socio_sim.api.server import make_server
 from socio_sim.api.state import ServerState
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 
 
 @dataclass

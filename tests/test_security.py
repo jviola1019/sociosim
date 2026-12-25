@@ -11,7 +11,7 @@ import pytest
 from socio_sim.api import run_request, security
 from socio_sim.api.server import build_state
 from socio_sim.security import validate_llm_url
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 from tests.live_server import start_live_server
 
 
@@ -147,7 +147,7 @@ def test_api_key_and_token_never_persisted_or_logged(monkeypatch, tmp_path):
     """Secrets must not reach events, reports, the run DB, or the payload."""
     from socio_sim.config import RunConfig
     from socio_sim.pipeline import run_and_analyze
-    from socio_sim.web.store import RunStore
+    from socio_sim.storage import RunStore
     secret = "sk-ant-super-secret-key-value"
     monkeypatch.setenv("ANTHROPIC_API_KEY", secret)
     monkeypatch.setenv("SOCIOSIM_ACCESS_TOKEN", "tok-secret-value")

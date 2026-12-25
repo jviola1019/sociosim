@@ -9,7 +9,7 @@ import pytest
 
 import socio_sim
 from socio_sim.api.jobs import JobRunner
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 
 
 def _imported_modules(path: Path) -> set[str]:

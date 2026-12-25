@@ -83,7 +83,7 @@ def _lifecycle_command(args) -> int | None:
     """Local data-lifecycle subcommands (Phase 6). Returns an exit code when
     one of them ran, or None to continue with a normal simulation."""
     from socio_sim import ops
-    from socio_sim.web.store import DEFAULT_DB
+    from socio_sim.storage import DEFAULT_DB
 
     out_root = Path("out")
 

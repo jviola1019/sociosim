@@ -99,6 +99,6 @@ jobs:
       - name: Tests that depend on the operating system
         run: >
           pytest -q tests/test_server_start.py tests/test_live_server.py
-          tests/test_api_guard.py tests/test_security.py tests/test_store.py
+          tests/test_api_guard.py tests/test_security.py tests/test_store.py tests/test_storage.py
           tests/test_ops.py tests/test_llm_cache.py
           tests/test_determinism_regression.py
