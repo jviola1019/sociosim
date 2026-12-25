@@ -255,15 +255,15 @@ JOB = {"id": "abc", "name": "Pretend", "plan_id": "p", "status": "running", "pha
 def test_progress_is_announced_without_flooding_a_screen_reader(studio):
     page, job = studio.open(), dict(JOB)
     pretend(page, job)
-    page.clock.install()
-    page.evaluate("location.hash = '#/jobs/abc'")
-    heading(page, "Running Pretend")
+    page.clock.install()                                        # watch first: something is said as the page opens
     page.evaluate("""() => { window.told = []; window.seen = new Set();
       new MutationObserver(() => {
-        seen.add(document.querySelector('main .lede').textContent);
+        seen.add(document.querySelector('main .lede')?.textContent);
         const now = [...document.querySelectorAll('main [role=status]')].map(e => e.textContent).join();
-        if (now !== told.at(-1)?.[0]) told.push([now, Date.now()]);
-      }).observe(document.querySelector('main'), {subtree: true, childList: true, characterData: true}); }""")
+        if (now && now !== told.at(-1)?.[0]) told.push([now, Date.now()]);
+      }).observe(document.body, {subtree: true, childList: true, characterData: true}); }""")
+    page.evaluate("location.hash = '#/jobs/abc'")
+    heading(page, "Running Pretend")
     for second in range(1, 25):                                 # a quick run: a simulated week takes six seconds
         job |= {"progress": second / 24, "day": 1 + 27 * second // 24, "elapsed_s": float(second)}
         with page.expect_response("**/api/job/*"):
