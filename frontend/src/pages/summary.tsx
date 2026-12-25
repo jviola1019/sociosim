@@ -19,9 +19,10 @@ const LEVERS: Record<Key, string> = {
   click: "Views that get a click", buy: "Clicks that lead to a sale", price: "Price", cost: "Cost of one sale",
 };
 
-/** "sales" in the words of a plan that wants sign-ups. */
+const SIGN_UPS: Record<string, string> = { sale: "sign-up", Sale: "Sign-up", buyer: "sign-up", bought: "signed up", Bought: "Signed up", buy: "sign up", Buy: "Sign up" };
+/** The same text for a plan that wants sign-ups. */
 export const wording = (report: Report) => (text: string): string =>
-  (report.scenario.goal === "sign_ups" ? text.replaceAll("sale", "sign-up").replaceAll("Sale", "Sign-up") : text);
+  (report.scenario.goal === "sign_ups" ? text.replace(/[Ss]ale|buyer|[Bb]ought|[Bb]uy/g, (word) => SIGN_UPS[word] ?? word) : text);
 
 /** What came of it, in the figure that this plan is about. */
 function outcome(measure: Measure, value: number | null, currency: string, about = false): string {
@@ -91,7 +92,7 @@ export function Summary({ run, report, actions, edit }: ResultProps) {
       <div className="lead">
         <Title name={`Summary, ${run.name}`}>{heading}</Title>
         {!launches ? <NotRun report={report} campaign={campaign} edit={edit} /> : playing ? (
-          <p className="lede">Launch {(at ?? 0) + 1} of {ORDER.length}: <b>{percent(playing.click_rate, 2)} of views click, {percent(playing.purchase_rate, 1)} of those buy, {salesOf(playing.sales)} {w("sales")}.</b></p>
+          <p className="lede">Launch {(at ?? 0) + 1} of {ORDER.length}: <b>{percent(playing.click_rate, 2)} of views click, {percent(playing.purchase_rate, 1)} of those {w("buy")}, {salesOf(playing.sales)} {w("sales")}.</b></p>
         ) : (
           <p className="lede">
             {people && `${main}. `}
@@ -289,7 +290,7 @@ function Levers({ report, campaign, plan, now, verdict, w, move, letGo, reset }:
   const pays = s.worth_it_if === "target" || cost == null || off ? ""
     : verdict.needed_return === null ? "At this price the ads can't pay for themselves."
       : even === null ? "" : even > 1 ? "At this price and click rate the ads can't pay for themselves."
-        : `The ads pay for themselves once ${percent(even, 1)} of clicks buy.`;
+        : w(`The ads pay for themselves once ${percent(even, 1)} of clicks buy.`);
   return (
     <fieldset className="levers" ref={box} disabled={off}>
       <legend>Move what you are unsure about</legend>
@@ -364,7 +365,7 @@ function Moves({ moves, measure, now, currency, w }: {
           ))}
         </tbody>
       </table>
-      <p className="note">A new budget or audience changes who sees the ads, so that needs another run. Price does not change how many people buy here.</p>
+      <p className="note">A new budget or audience changes who sees the ads, so that needs another run. {w("Price does not change how many people buy here.")}</p>
     </section>
   );
 }
@@ -386,7 +387,7 @@ function Risks({ run, report, campaign, w }: { run: string; report: Report; camp
   if (one?.top_fifth_share && one.top_fifth_share > 0.5) risks.push(["A few people saw most of the ads",
     <>The top fifth got {percent(one.top_fifth_share)} of the views. One person saw {count(one.most_seen)}. <a href={`#/runs/${run}/marketing`}>See the spread</a></>]);
   if (one && !one.ad_free.can_tell) risks.push(["The comparison with ad-free people can't tell yet",
-    <>With so few buyers, the difference between the two groups could be chance. <a href={`#/runs/${run}/marketing`}>Plan a real test</a></>]);
+    <>{w("With so few buyers")}, the difference between the two groups could be chance. <a href={`#/runs/${run}/marketing`}>Plan a real test</a></>]);
   if (spend < 0.95 * budget) risks.push([`Only ${percent(spend / budget)} of the budget was spent`,
     `${money(spend, currency, 0)} of ${amount(budget, currency)}. The audience was too small for more ads at your daily limit, or others paid more.`]);
   if (weeks > weeks_simulated) risks.push([`Only the first ${weeks_simulated} of ${weeks} weeks were simulated`,

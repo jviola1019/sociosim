@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ControlInfo } from "./api.gen.ts";
-import { differences, get, inCurrency, minutesInWords, removeProduct, set, timeLeft, whatItBuys } from "./model.ts";
+import { differences, get, inCurrency, minutesInWords, peopleNeeded, removeProduct, set, smallestLift, timeLeft, whatItBuys } from "./model.ts";
 
 test("reading and changing one place leaves the rest as it was", () => {
   const file = { products: [{ name: "Shoe" }, { name: "Sock" }], audience: { people: 100 } };
@@ -86,3 +86,15 @@ test("differences reads like the setup", () => {
     [{ label: "Runs for, Campaign 2", a: "1 week", b: "2 weeks" }, { label: "Main interests", a: "Sports", b: "Any" }]);
   assert.deepEqual(differences(A, two, controls).map((d) => [d.label, d.a]), [["Campaign 2", "None"], ["Main interests", "Any"]]);
 });
+
+test("people needed", () => {
+  assert.equal(Math.round(peopleNeeded(0.0032, 0.5, 0.1)), 114072);
+  assert.equal(Math.round(peopleNeeded(0.05, 0.2, 0.5)), 16310);
+});
+
+test("smallest rise is the inverse", () => {
+  assert.ok(Math.abs(smallestLift(0.05, 0.5, peopleNeeded(0.05, 0.2, 0.5)) - 0.2) < 1e-6);
+  assert.ok(Math.abs(smallestLift(0.0032, 0.1, 114072) - 0.5) < 1e-5);
+});
+
+test("too few people to see any rise, even if everyone bought", () => assert.equal(smallestLift(0.6, 0.1, 5), Infinity));

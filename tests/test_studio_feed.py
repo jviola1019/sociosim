@@ -332,6 +332,12 @@ def test_focus_is_never_under_the_bar(studio):
         assert inside or top >= bar - 1
 
 
+def test_on_a_phone_the_two_charts_are_below_each_other(studio):
+    page = feed(studio, width=390)
+    left, right = (page.locator(".pair > *").nth(n).bounding_box() for n in (0, 1))
+    assert left["x"] == right["x"] and left["width"] > 300
+
+
 @pytest.mark.parametrize("theme, width", [("light", 1280), ("dark", 1280), ("light", 390), ("dark", 320)])
 def test_feed_is_accessible(studio, theme, width):
     page = feed(studio, theme=theme, width=width)

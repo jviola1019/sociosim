@@ -284,3 +284,23 @@ export function timeLeft({ progress, elapsed_s, expected_s }: Pick<Job, "progres
   if (left < 55) return `About ${Math.ceil(left / 10 - 0.01) * 10} seconds left.`;
   return `${minutesInWords(left / 60)} left.`;
 }
+
+/* ---- A real test ---- */
+
+/** Real people to compare, a share `kept` of them ad-free, to see a share `base` who buy anyway rise
+ * by `lift`: with a 1 in 20 risk of a false alarm, a true rise shows 4 times in 5. */
+export function peopleNeeded(base: number, lift: number, kept: number): number {
+  const rise = base * lift, with_ads = base + rise;
+  return 7.849 * (with_ads * (1 - with_ads) / (1 - kept) + base * (1 - base) / kept) / (rise * rise);
+}
+
+/** The smallest rise this many people would show. Infinite if even everyone buying would not. */
+export function smallestLift(base: number, kept: number, people: number): number {
+  let low = 0, high = (1 - base) / base;
+  if (peopleNeeded(base, high, kept) > people) return Infinity;
+  for (let i = 0; i < 60; i++) {
+    const half = (low + high) / 2;
+    if (peopleNeeded(base, half, kept) > people) low = half; else high = half;
+  }
+  return high;
+}

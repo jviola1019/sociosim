@@ -1,6 +1,8 @@
 // The pictures of a result, and what they share.
-import { type CSSProperties, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { Launches } from "./api.gen.ts";
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { Exposure, Launches } from "./api.gen.ts";
+import { count } from "./format.ts";
+import { type Gathered, ease, layOut } from "./gather.ts";
 import { amount, salesOf } from "./model.ts";
 import { EDGE, NONE, ORDER, axis, endOf, pile } from "./launches.ts";
 import { Wide, useStudio } from "./ui.tsx";
@@ -20,18 +22,19 @@ export function useOpening(page: string): boolean {
   return first;
 }
 
-/** How wide something is now. 0 until it is on the page. */
-export function useWidth(box: RefObject<Element | null>): number {
-  const [width, setWidth] = useState(0);
+/** How wide and high something is now. 0 until it is on the page. */
+function useSize(box: RefObject<Element | null>): [number, number] {
+  const [width, setWidth] = useState(0), [height, setHeight] = useState(0);
   useLayoutEffect(() => {
-    const look = () => setWidth(box.current?.clientWidth ?? 0);
+    const look = () => { setWidth(box.current?.clientWidth ?? 0); setHeight(box.current?.clientHeight ?? 0); };
     look();
     const watch = new ResizeObserver(look);
     if (box.current) watch.observe(box.current);
     return () => watch.disconnect();
   }, [box]);
-  return width;
+  return [width, height];
 }
+export const useWidth = (box: RefObject<Element | null>): number => useSize(box)[0];
 
 /** The same numbers as the picture above it. */
 export const AsTable = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -161,5 +164,136 @@ export function LaunchLine({ data, names, currency, target, playing = null, labe
         {pair.length > 1 && <path className="join" d={`M${pair.join("L")}`} />}
       </>}
     </svg>
+  );
+}
+
+const MOVE = 850, SPREAD = 200, PAUSE = 500;    // milliseconds: one dot's way, from the first to start to the last, and before the opening
+const EDGES = 8;                                // pixels around the picture, for the ring
+const COLORS = ["s0", "s1", "s2", "s3", "s4", "ck", "ink"];
+const shade = (seen: number) => (seen < 1 ? 0 : seen < 5 ? 1 : seen < 20 ? 2 : seen < 40 ? 3 : 4);
+
+/** Everyone simulated is a dot. A new question sends each to its group, from wherever it is now. */
+export function GatherPlot({ gathered, exposure, caption, label, ring, onPick, tell }: {
+  gathered: Gathered;
+  exposure: Exposure;
+  caption: string;                       // under columns
+  label: string;
+  ring: number;                          // the person with the ring
+  onPick: (person: number) => void;
+  tell: (person: number) => ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), [width, height] = useSize(box);
+  const still = useStill(), opening = useOpening("marketing"), [over, setOver] = useState(-1), n = exposure.seen.length;
+  const placed = useMemo(() => (width > 40 && height > 40 ? layOut(gathered, width, height) : null), [gathered, width, height]);
+  const now = useRef({ x: new Float32Array(n), y: new Float32Array(n), r: 0, size: "" }), ink = useRef<Record<string, string>>({});
+  // The labels wait until most dots are there. Not on the first picture, unless that one opens.
+  const wait = useMemo(() => (now.current.size ? MOVE - SPREAD : opening ? PAUSE + MOVE - SPREAD : null), [gathered]);
+
+  const draw = useRef(() => {});
+  draw.current = () => {
+    const c = canvas.current?.getContext("2d"), { x, y, r } = now.current, { seen, clicked } = exposure, color = ink.current;
+    if (!c || !r) return;                                   // nobody has a place yet
+    c.clearRect(-EDGES, -EDGES, width + 2 * EDGES, height + 2 * EDGES);
+    const outside = new Set(gathered.rest?.people), dots: number[][] = [[], [], [], [], []], faint: number[] = [], clicks: number[] = [];
+    seen.forEach((s, i) => { if (outside.has(i)) faint.push(i); else { dots[shade(s)]?.push(i); if (clicked[i]) clicks.push(i); } });
+    const circles = (people: number[], size: number) => {
+      c.beginPath();
+      for (const i of people) { const [cx, cy] = [x[i] ?? 0, y[i] ?? 0]; c.moveTo(cx + size, cy); c.arc(cx, cy, size, 0, 2 * Math.PI); }
+    };
+    const rings = (people: number[], size: number, line: number, name: string) => { c.lineWidth = line; c.strokeStyle = color[name] ?? ""; circles(people, size); c.stroke(); };
+    c.globalAlpha = 0.45;
+    rings(faint, Math.max(r * 0.6, 1), 1, "s0");
+    c.globalAlpha = 1;
+    const thin = Math.max(1, r * 0.24);
+    rings(dots[0] ?? [], r - thin / 2, thin, "s0");
+    dots.forEach((people, s) => { if (s) { c.fillStyle = color[`s${s}`] ?? ""; circles(people, r); c.fill(); } });
+    rings(clicks, r * 0.86, Math.max(1.5, r * 0.42), "ck");
+    rings(over < 0 ? [ring] : [ring, over], r + 4, 2, "ink");
+  };
+
+  // The canvas can't use the page's colors by name, so they are looked up whenever they change.
+  useLayoutEffect(() => {
+    const look = () => {
+      const at = canvas.current;
+      if (!at) return;
+      for (const name of COLORS) { at.style.color = `var(--${name})`; ink.current[name] = getComputedStyle(at).color; }
+      draw.current();
+    };
+    look();
+    const theme = new MutationObserver(look), dark = matchMedia("(prefers-color-scheme: dark)");
+    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    dark.addEventListener("change", look);
+    return () => { theme.disconnect(); dark.removeEventListener("change", look); };
+  }, []);
+
+  useLayoutEffect(() => {
+    const at = canvas.current, me = now.current, dense = devicePixelRatio || 1, size = `${width} ${height} ${dense}`;
+    if (!placed || !at) return;
+    const first = !me.size, resized = me.size !== size, quiet = still || document.documentElement.classList.contains("instant");
+    if (resized) {
+      me.size = size;
+      at.width = (width + 2 * EDGES) * dense;
+      at.height = (height + 2 * EDGES) * dense;
+      at.getContext("2d")?.setTransform(dense, 0, 0, dense, EDGES * dense, EDGES * dense);
+    }
+    let frame = 0, timer = 0;
+    const move = () => {
+      const from = { x: me.x.slice(), y: me.y.slice(), r: me.r }, start = performance.now();
+      const step = (time: number) => {
+        for (let i = 0; i < n; i++) {
+          const to = placed.x[i] ?? 0, part = ease((time - start - (SPREAD * to) / width) / MOVE);         // they settle from left to right
+          me.x[i] = (from.x[i] ?? 0) * (1 - part) + to * part;
+          me.y[i] = (from.y[i] ?? 0) * (1 - part) + (placed.y[i] ?? 0) * part;
+        }
+        me.r = from.r + (placed.r - from.r) * ease((time - start) / MOVE);
+        draw.current();
+        if (time - start < MOVE + SPREAD) frame = requestAnimationFrame(step); else arrive();
+      };
+      frame = requestAnimationFrame(step);
+    };
+    const arrive = () => { me.x.set(placed.x); me.y.set(placed.y); me.r = placed.r; draw.current(); };
+    if (first && opening) {              // one crowd, before the first question
+      const far = (Math.min(width, height) / 2 / Math.sqrt(n)) * 0.92;
+      for (let i = 0; i < n; i++) { me.x[i] = width / 2 + far * Math.sqrt(i + 0.5) * Math.cos(i * 2.39996); me.y[i] = height / 2 + far * Math.sqrt(i + 0.5) * Math.sin(i * 2.39996); }
+      me.r = Math.min(placed.r, far * 0.8);
+      draw.current();
+      timer = window.setTimeout(move, PAUSE);
+    } else if (resized || quiet) arrive(); else move();
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(timer); };
+  }, [placed]);
+  useLayoutEffect(() => draw.current(), [ring, over, exposure]);
+  useEffect(() => {
+    if (over < 0) return;
+    const gone = (e: KeyboardEvent) => { if (e.key === "Escape") setOver(-1); };
+    addEventListener("keydown", gone);
+    return () => removeEventListener("keydown", gone);
+  }, [over]);
+
+  const nearest = (e: { clientX: number; clientY: number }) => {
+    const at = box.current?.getBoundingClientRect(), { x, y } = now.current;
+    let best = -1, far = 16 ** 2;
+    if (at) for (let i = 0; i < n; i++) {
+      const d = ((x[i] ?? 0) - e.clientX + at.x) ** 2 + ((y[i] ?? 0) - e.clientY + at.y) ** 2;
+      if (d < far) { far = d; best = i; }
+    }
+    return best;
+  };
+  const tip = over < 0 ? null : { x: now.current.x[over] ?? 0, y: now.current.y[over] ?? 0 };
+  return (
+    <div className="plot" ref={box}>
+      <canvas ref={canvas} role="img" aria-label={label} onPointerMove={(e) => setOver(nearest(e))} onPointerLeave={() => setOver(-1)}
+        onClick={(e) => { const who = nearest(e); if (who >= 0) onPick(who); }} />
+      {placed && (
+        <div className={wait === null ? "marks" : "marks late"} style={{ "--wait": `${wait ?? 0}ms` } as CSSProperties} key={label} aria-hidden="true">
+          {placed.labels.map((l, k) => (
+            <p key={k} className={l.soft ? "soft" : undefined} style={{ left: l.x, top: l.y, width: l.width }}>
+              {l.count !== undefined && <b>{count(l.count)}</b>} {l.text}{l.note && <small>{l.note}</small>}
+            </p>
+          ))}
+          {placed.foot !== null && <p className="soft" style={{ left: 0, top: placed.foot }}>{caption}</p>}
+        </div>
+      )}
+      {tip && <p className="tip" style={{ transform: `translate(${Math.min(Math.max(tip.x - 100, 0), width - 200)}px,${tip.y > 120 ? `calc(${tip.y - 14}px - 100%)` : `${tip.y + 14}px`})` }}>{tell(over)}</p>}
+    </div>
   );
 }

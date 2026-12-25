@@ -9,11 +9,11 @@ import { Group, Picks, Title, Wide, useStudio } from "../ui.tsx";
 import type { ResultProps } from "./run.tsx";
 import { NotRun, wording } from "./summary.tsx";
 
-const WEEKS = ["", "week", "two weeks", "three weeks", "four weeks"];
+export const WEEKS = ["", "week", "two weeks", "three weeks", "four weeks"];
 const sum = (all: number[]) => all.reduce((a, b) => a + b, 0);
 
 /** The names of ages, topics and harmful posts, as the setup writes them. */
-function useNames() {
+export function useNames() {
   const { controls } = useStudio().controls;
   const names = (path: string) => controls.find((c) => c.path === path)?.choices ?? [];
   return { ages: names("audience.ages"), topics: names("audience.interests"), harms: names("platform.harmful_shares") };
@@ -196,7 +196,7 @@ const WHY: Record<Visit["why"], string> = {
 const MEDIA: Record<string, string> = { text: "Text", image: "Photo", video: "Video" };
 
 function Visits({ report, go }: { report: Report; go: ((day: number) => void) | undefined }) {
-  const { visits, shares } = report, names = useNames(), group = useId();
+  const { visits, shares } = report, w = wording(report), names = useNames(), group = useId();
   const [chosen, setChosen] = useState(() => Math.max(0, visits.findIndex((v) => v.why === "bought" || v.why === "clicked")));
   const visit = visits[chosen], dayOf = (v: Visit) => Math.floor(v.hour / 24) + 1, title = NUMBERS[visits.length] ?? "Visits";
   return (
@@ -210,7 +210,7 @@ function Visits({ report, go }: { report: Report; go: ((day: number) => void) | 
               <input type="radio" name={group} checked={n === chosen} onChange={() => { setChosen(n); go?.(dayOf(v)); }} />
               <span>
                 <b>Person {v.person}, day {dayOf(v)}</b>
-                <small>{names.ages[v.age]?.name}, follows {names.topics[v.interest]?.value} most. Saw {count(v.ads_seen_in_run)} {v.ads_seen_in_run === 1 ? "ad" : "ads"}{WHY[v.why]}.</small>
+                <small>{names.ages[v.age]?.name}, follows {names.topics[v.interest]?.value} most. Saw {count(v.ads_seen_in_run)} {v.ads_seen_in_run === 1 ? "ad" : "ads"}{w(WHY[v.why])}.</small>
               </span>
             </label>
           ))}
