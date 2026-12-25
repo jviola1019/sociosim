@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Preferences } from "./api.gen.ts";
-import { clock, count, day, decimals, money, percent, plain, range, readNumber, second } from "./format.ts";
+import { amountInField, clock, count, day, decimals, inField, money, percent, plain, range, readNumber, second, toMinor } from "./format.ts";
 
 const withRate = (pair: string, value: string): Preferences => ({
   new_currency: "USD", also_show: "EUR", theme: "system", motion: "system",
@@ -63,4 +63,19 @@ test("every amount this page writes can be read back", () => {
 test("a plain number has no groups and no exponent", () => {
   assert.equal(plain(0.0000571026), "0.0000571026");
   assert.equal(plain(16374.3), "16374.3");
+});
+
+test("minor units", () => {
+  assert.equal(toMinor(12.5, "JPY"), null);
+  assert.equal(toMinor(1.234, "KWD"), 1234);
+  assert.equal(toMinor(1.15, "USD"), 115);
+  assert.equal(toMinor(1234567.89, "USD"), 123456789);
+  assert.equal(toMinor(1.005, "USD"), null);
+});
+test("a field shows what was typed, tidied", () => {
+  assert.equal(inField(50000), "50,000");
+  assert.equal(inField(12.5), "12.5");
+  assert.equal(amountInField(12900, "USD"), "129");
+  assert.equal(amountInField(12950, "USD"), "129.50");
+  assert.equal(amountInField(500, "JPY"), "500");
 });

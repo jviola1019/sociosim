@@ -1,15 +1,16 @@
 // Opening SocioSim, and what surrounds every page.
-import { Component, type ReactNode, type SubmitEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Component, type ReactNode, type SubmitEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ApiError, connect, get, keepToken, send } from "./api.ts";
 import type { Controls, Preferences, Settings } from "./api.gen.ts";
-import { type Change, PreferencesPanel } from "./pages/preferences.tsx";
+import { PreferencesPanel } from "./pages/preferences.tsx";
+import { Setup } from "./pages/setup.tsx";
 import { go, useRoute } from "./router.ts";
-import { Field, Icon, Mark, Title } from "./ui.tsx";
+import { type Change, Field, Icon, Mark, type Message, Missing, StudioContext, Title, Toast } from "./ui.tsx";
 
-interface Studio { settings: Settings; controls: Controls }
+interface Opened { settings: Settings; controls: Controls }
 
 export function App() {
-  const [studio, setStudio] = useState<Studio | null>(null);
+  const [studio, setStudio] = useState<Opened | null>(null);
   const [locked, setLocked] = useState<"" | "asked" | "refused">("");
   const [problem, setProblem] = useState("");
 
@@ -58,18 +59,25 @@ function Locked({ refused, open }: { refused: boolean; open: () => Promise<void>
   );
 }
 
-function Shell({ settings, controls }: Studio) {
+function Shell({ settings, controls }: Opened) {
   const route = useRoute();
   const [preferences, change, unsaved, startAgain] = usePreferences(settings.preferences);
   const [panel, setPanel] = useState(false);
   const [emptied, setEmptied] = useState(0);      // how often everything was deleted
+  const [message, setMessage] = useState<Message | null>(null);
+  const [bar, setBar] = useState<HTMLElement | null>(null), [tabs, setTabs] = useState<HTMLElement | null>(null);
   const main = useRef<HTMLElement>(null);
+  const say = useCallback((text: string, undo?: () => void) =>
+    setMessage((last) => (text ? { text, undo, n: (last?.n ?? 0) + 1 } : null)), []);
+  const gone = useCallback(() => setMessage(null), []);
+  const studio = useMemo(() => ({ controls, preferences, change, say, bar, tabs }), [controls, preferences, change, say, bar, tabs]);
 
   return (
-    <>
+    <StudioContext value={studio}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="top">
         <a className="brand" href="#/" aria-label="SocioSim, all runs"><Mark /><b>SocioSim</b></a>
+        <div className="bar" ref={setBar} />
         <nav className="push" aria-label="Main">
           <a href="#/" aria-current={route.page === "runs" ? "page" : undefined}>Runs</a>
         </nav>
@@ -77,25 +85,21 @@ function Shell({ settings, controls }: Studio) {
           <Icon name="gear" /><span>Preferences</span>
         </button>
       </header>
+      <div ref={setTabs} />
       <main id="main" ref={main} tabIndex={-1}>
-        <Caught key={`${emptied} ${location.hash}`}>
-          {route.page === "runs" ? <Title name="Runs" /> : <Missing />}
+        <Caught key={`${emptied} ${route.page === "plan" ? route.id : location.hash}`}>
+          {route.page === "runs" ? <Title name="Runs" />
+            : route.page === "plan" ? <Setup id={route.id} step={route.step} />
+              : <Missing />}
         </Caught>
       </main>
       <PreferencesPanel open={panel} onClose={() => setPanel(false)} preferences={preferences} change={change}
         folder={settings.folder} currencies={controls.currencies} unsaved={unsaved}
         onCleared={() => { void startAgain(); setEmptied((n) => n + 1); go("/"); }} />
-    </>
+      <Toast message={message} onGone={gone} />
+    </StudioContext>
   );
 }
-
-const Missing = () => (
-  <>
-    <Title name="Nothing here" />
-    <p className="lede">The address may be wrong, or what it showed was deleted.</p>
-    <p><a href="#/">Go to your runs</a></p>
-  </>
-);
 
 /** Used at once, and saved a moment after the last change. */
 function usePreferences(saved: Preferences): [Preferences, Change, string, () => Promise<void>] {
@@ -115,11 +119,11 @@ function usePreferences(saved: Preferences): [Preferences, Change, string, () =>
     }
   }, []);
   const show = (p: Preferences) => { latest.current = p; setNow(p); };
-  const change: Change = (how) => {
+  const change = useCallback<Change>((how) => {
     show(how(latest.current));
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(save, 400);
-  };
+  }, [save]);
   const startAgain = async () => {
     window.clearTimeout(timer.current);
     timer.current = 0;

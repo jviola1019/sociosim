@@ -81,3 +81,23 @@ export function readNumber(text: string, locale: string): number | null {
   if (whole.includes(other) && !grouped(whole, other)) return null;
   return Number(`${sign}${whole.replaceAll(other, "") || 0}.${digits.slice(at + 1) || 0}`);
 }
+
+/** Whole cents, yen or fils. Null with more decimals than the currency has. */
+export function toMinor(n: number, currency: string): number | null {
+  const digits = decimals(currency);
+  return (plain(n).split(".")[1] ?? "").length > digits ? null : Math.round(n * 10 ** digits);
+}
+
+/** In a field someone types in: grouped, with only the decimals it needs. */
+export const inField = (n: number, digits = 0): string =>
+  n.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: 12, numberingSystem: "latn" });
+
+export function amountInField(minor: number, currency: string): string {
+  const one = 10 ** decimals(currency);
+  return inField(minor / one, minor % one ? decimals(currency) : 0);
+}
+
+/** "$", "€", "CHF" */
+export const symbol = (currency: string): string =>
+  new Intl.NumberFormat(LOCALE, { style: "currency", currency }).formatToParts(0)
+    .find((p) => p.type === "currency")?.value ?? currency;

@@ -1,11 +1,10 @@
 import { type SubmitEvent, useState } from "react";
 import { ApiError, download, getFile, send } from "../api.ts";
 import type { Cleared, Currency, Preferences, Rate, Settings } from "../api.gen.ts";
-import { LOCALE, currencyName, day, decimals, money, plain, readNumber, second } from "../format.ts";
-import { Drawer, Field, Icon, Picks, Problem } from "../ui.tsx";
+import { LOCALE, day, decimals, money, plain, readNumber, second } from "../format.ts";
+import { type Change, Drawer, Field, Icon, Picks, Problem, currencyOptions } from "../ui.tsx";
 
 type Code = Preferences["new_currency"];
-export type Change = (change: (p: Preferences) => Preferences) => void;
 
 const told = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -20,9 +19,7 @@ export function PreferencesPanel({ open, onClose, preferences: p, change, folder
   onCleared: () => void;
 }) {
   const base = p.new_currency;
-  const options = currencies.map(({ code }) => ({ code: code as Code, name: currencyName(code) }))
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map(({ code, name }) => <option key={code} value={code}>{name} ({code})</option>);
+  const options = currencyOptions(currencies);
   return (
     <Drawer title="Preferences" open={open} onClose={onClose}>
       <div>
@@ -62,9 +59,9 @@ export function PreferencesPanel({ open, onClose, preferences: p, change, folder
   );
 }
 
-function ExchangeRate({ base, quote, preferences: p, change }: {
-  base: Code;
-  quote: Code;
+export function ExchangeRate({ base, quote, preferences: p, change }: {
+  base: string;
+  quote: string;
   preferences: Preferences;
   change: Change;
 }) {
@@ -102,7 +99,7 @@ function ExchangeRate({ base, quote, preferences: p, change }: {
     setAsking(false);
   };
 
-  const example = 5000 * 10 ** decimals(base), other = second(example, base, p);
+  const example = 5000 * 10 ** decimals(base), other = p.also_show === quote && second(example, base, p);
   return (
     <div>
       <Field label={<>Rate<span className="sr">, {quote} for 1 {base}</span></>} error={error}>
