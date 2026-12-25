@@ -14,7 +14,7 @@ on it.
 | [2 Engine and scenarios](2026-12-23-studio-02-engine-and-scenarios.md) | Fair ad pricing, even spending, summed sales, a scenario file you can run, the "no dead controls" test | 2 | Merged 2026-12-24 (PR #13) |
 | [2b Owner decisions](2026-12-24-studio-02b-owner-decisions.md) | Licence, sourced click rates, assumed numbers listed, stricter files, a folder and a time estimate per run | 2 | Merged 2026-12-24 (PR #14) |
 | 3 Interface | React guided setup, result tabs, a simple feed, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | [Mockup](../specs/mockups/2026-12-24-studio/README.md) ready for the owner |
-| 3b People, segments and positioning | Gender, income, job and family for each person; who buys more; "Who to target" with four checks; positioning | [Its own design](../specs/2026-12-24-people-segments-positioning-design.md) | Draft design, waiting for the owner |
+| 3b People, segments and positioning | Gender, income, education, job, family and area for each person; who buys more; "Who to target" with four checks; positioning | [Its own design](../specs/2026-12-24-people-segments-positioning-design.md) | Traits tested and decided 2026-12-24; design waiting for approval |
 | 4 Pictures and feed | Product pictures, lettering check, representative feed, ad cards, post text | 4 | After 3 |
 | 5 Audience growth | Monthly model, behaviour and recovery tests, pre-registered history test | 5 | After 3 |
 | 6 Financials | Linked statements, viability, low, expected and high cases, spreadsheet export | 6 | After 5 |
@@ -44,7 +44,7 @@ statements (plan 6). This keeps the "no dead controls" test true at every step.
 | 3 | Mockups of setup, results and Preferences, before any interface code |
 | 3 | Run sizes: 300, 1,000 or 3,000 people, taking about 1, 3 or 4 minutes |
 | 3 | The three proposed changes in [section 16 of the design](../specs/2026-12-23-studio-redesign-design.md): one stored file per scenario, Money and Financials together in plan 6, a simple feed in plan 3 |
-| 3b | The six questions in [its design](../specs/2026-12-24-people-segments-positioning-design.md), including one data file only the owner can download |
+| 3b | Approval of [its design](../specs/2026-12-24-people-segments-positioning-design.md). A newer household file from the owner helps, but nothing waits for it |
 | 4 | Download of Qwen3-VL 4B, and its lettering test against the 50-prompt set |
 | 5 | How ads wear out, because today's engine gives a doubled budget slightly more than double the sales |
 | 5 | The three public companies, periods and pass threshold, committed before any result is computed |

@@ -8,6 +8,8 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 - A clickable mockup of the whole studio for review:
   `docs/superpowers/specs/mockups/2026-12-24-studio/index.html`. None of its code ships.
 - Draft design for people's traits, segments and positioning, with the tests behind it.
+- Joint tests of gender, income, education, job, family and area on 19,560 real households
+  and four marketing data sets. All six qualify for the design.
 - The studio design, control catalogue and roadmap were checked again and corrected.
 
 ### Changed (2026-12-24 owner's decisions on scenario files)

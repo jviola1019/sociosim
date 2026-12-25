@@ -7,13 +7,22 @@
   corrected; draft design for traits, segments and positioning
   (`docs/superpowers/specs/2026-12-24-people-segments-positioning-design.md`).
 - **Not done:** no interface or engine code. Plans 3 and 3b are not written.
-- **Waiting for the owner:** approval of the mockup; run sizes; the three proposals in
-  section 16 of the studio design; the six questions in section 9 of the segment design.
-- **Needed for 3b:** the 2024 Interview file (CSV) of the Consumer Expenditure Survey,
-  saved from a browser. The Bureau refuses scripts. Keep it off GitHub.
+- **Decided by the owner:** all six traits that were tested and qualified (gender, income,
+  education, job, family, area); US spending as the starting value, replaceable; all four
+  checks before "Aim at"; statement, ad check, map and survey for positioning.
+- **Trait tests:** `docs/superpowers/specs/evidence/2026-12-24-traits/`. Use the traits in
+  one joint model, never as separate gaps multiplied. Area does not move buying yet.
+- **Waiting for the owner:** approval of the mockup and the segment design; run sizes; the
+  three proposals in section 16 of the studio design.
+- **Data for 3b:** free 2015 household records (R package `rpms`, CC0) are enough to start.
+  Better: the 2024 Interview file (CSV) of the Consumer Expenditure Survey, saved from a
+  browser, because the Bureau refuses scripts. Keep that one off GitHub.
 - **Facts to keep:** age and interests do not change who clicks or buys today. Click and
   purchase rates scale ad sales exactly. Doubling a budget about doubles sales, which is
   too good to be true. `config_hash` does not cover campaigns.
+- **Checks on this state:** full suite 698 passed, 1 skipped, 0 failed; claim, secret,
+  numeric, asset and ruff scans pass with the new evidence files included. Not done: a
+  screen reader review of the mockup.
 - **Next:** write plan 3 once the mockup is approved, then plan 3b.
 - **Unchanged:** all product code and the three locked stream hashes.
 

@@ -43,7 +43,7 @@ purchase rate halves ad sales, which extra runs confirmed, so they need no new r
 
 **Not real yet.** Anything marked **Sample**:
 
-- Groups by gender, income, job and family. The simulator does not have these traits yet.
+- Groups by gender, income, education, job, family and area. The simulator does not have these traits yet.
   The spending behind them is real (US Bureau of Labor Statistics). That buying follows
   it is our assumption. Groups by age and interest come from the real run.
 - The ratings on the positioning map are made up.

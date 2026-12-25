@@ -11,8 +11,8 @@ Documents and mockup only. No product code changed.
 |----|-----|-------|-----|--------|
 | SM-1 | P2 | The studio design, catalogue and roadmap held wrong or dead figures | Corrected; list in section 16 of the studio design | **DONE** (`07ee19f`) |
 | SM-2 | P1 | A bigger budget looks as good as a small one, because ads never wear out in the engine | Written down; the screen will say so. The fix belongs to studio plan 5 | **OPEN** |
-| SM-3 | P1 | Age and interests never change who clicks or buys, so a "best group" from a run is luck | Draft design with four checks before a group is named | **OPEN**, needs the owner |
-| SM-4 | P2 | People have no gender, income, job or family, though spending differs by them | Same draft design | **OPEN**, needs the owner |
+| SM-3 | P1 | Age and interests never change who clicks or buys, so a "best group" from a run is luck | Four checks before a group is named, agreed with the owner; built in plan 3b | **OPEN** |
+| SM-4 | P2 | People have no gender, income, education, job, family or area, though spending differs by them | All six tested and agreed with the owner; built in plan 3b | **OPEN** |
 
 SM-3, measured on the trail shoe example: 16 runs of 300 people and 3 of 1,000.
 
@@ -26,6 +26,18 @@ SM-3, measured on the trail shoe example: 16 runs of 300 people and 3 of 1,000.
 SM-4, US Consumer Expenditure Survey 2025, nine kinds of spending, 54 tests with Holm's
 correction at 5%: groups differ by income and education in 9 of 9, family 9, job 8, age 7,
 area 5.
+
+SM-4, all traits together, 19,560 households from 2015
+([method and output](docs/superpowers/specs/evidence/2026-12-24-traits/README.md)):
+
+| Question | Result |
+|---|---|
+| Kinds of spending where the trait passes the rule in all four versions of the data, of 8 | Family 8, income 7, education 5, job 5, age 5, area 2, gender 0 |
+| Gender, tested directly | Passes for footwear among people living alone (1.33 times) and for ad clicks (1.43 times) |
+| Rule tried on 320 shuffled copies | 0 passes; 676 of 12,800 single tests fell below 5% |
+| Same tests in R | Same F values |
+| Separate gaps multiplied, against real spending of one combined group | 5.47 against 2.22 times average; the joint model says 2.28 |
+| Closer to the 2025 tables than "everyone the same" | 24 of 25 without area; area 1 of 5, because the definition of rural changed |
 
 ## Session 2026-12-24: owner's decisions after studio plan 2
 

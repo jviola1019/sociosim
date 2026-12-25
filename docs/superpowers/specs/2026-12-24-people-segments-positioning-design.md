@@ -1,7 +1,8 @@
 # People, segments and positioning: design
 
-**Status:** draft for the owner, 2026-12-24. Nothing here is built. The
-[mockup](mockups/2026-12-24-studio/README.md) shows it under Marketing, Audience and
+**Status:** 2026-12-24. The owner decided the traits, how buying differences get in, the
+four checks and positioning (section 9). The document as a whole still needs approval, and
+nothing here is built. The [mockup](mockups/2026-12-24-studio/README.md) shows it under Marketing, Audience and
 Product.
 
 **Adds to** the [studio redesign](2026-12-23-studio-redesign-design.md). **Order:** its own
@@ -20,10 +21,10 @@ plan, 3b, after the interface ([roadmap](../plans/2026-12-23-studio-roadmap.md))
   family. No earlier plan had them either.
 - Age and interests decide only who can be shown an ad and what fills their feed. They
   do not change who clicks or buys. So any "best segment" shown today would be luck.
-- In US household data, income, education, family, age and job all go with large
-  differences in spending. Gender does for some products. Area hardly does.
-- The simulator should therefore get those traits from real data, and name a segment
-  only when it passes four checks.
+- **All six traits the owner asked to test qualify:** income, family, education, job, area
+  and gender. They matter for different products, and not equally (section 3).
+- The simulator should therefore copy those traits from real households, let each one
+  change buying only where it passed, and name a segment only after four checks.
 
 ## 2. What each person carries today
 
@@ -45,39 +46,59 @@ Personal response to ads explains 89.6%, and no advertiser can see that trait.
 
 ## 3. Which traits matter in real spending
 
-**Source:** US Bureau of Labor Statistics, Consumer Expenditure Survey, 2025 tables with
-standard errors. **Test:** do the groups differ by more than sampling error? Nine kinds
-of spending, six traits, 54 tests, corrected together (Holm, 5%). Figures the Bureau
-marks unreliable were left out.
+**The owner's bar (2026-12-24):** test all six traits with ANOVA, Tukey and similar tests,
+and include each one that differs, matters for decisions and separates clusters.
 
-| Trait | Kinds of spending where groups differ | Highest group spends, against the lowest (middle of nine) | In the plan |
-|---|---|---|---|
-| Income, in fifths | 9 of 9 | 5.2 times | Add |
-| Education | 9 of 9 | 3.0 times | Only if it adds something beyond income and job |
-| Family | 9 of 9 | 2.7 times | Add |
-| Age | 7 of 9 | 2.3 times | Have |
-| Job | 8 of 9 | 2.2 times | Add |
-| Area: city, other urban, rural | 5 of 9 | 1.3 times | Leave out |
-| Gender | Not testable from these tables | See below | Add |
+**The test:** 19,560 US households, eight measures of spending, every trait tested with the
+others held equal. A trait passes if the difference survives correction for 64 tests,
+repeats in both halves of the households, is at least 1.2 times, and improves predictions
+for households not seen before. The rule was written down first. On 320 shuffled copies of
+the data it passed nothing. Four sets of real marketing data were tested the same way.
+[Method, data, limits and full output](evidence/2026-12-24-traits/README.md).
 
-The nine: footwear, clothing, eating out, tickets and memberships, pets and hobbies,
-personal care, home furnishings, reading, TV and audio.
+| Trait | Passes for | Highest group against lowest, total spending | Clusters (0 to 1) | In the plan |
+|---|---|---|---|---|
+| Income | Total, food, housing, health, footwear | 2.41 times | 0.23 | Add |
+| Family | The same, and tobacco; response to a bank's campaign | 1.72 | 0.16 | Add |
+| Education | Total, food, housing, health, tobacco; the bank's campaign | 1.54 | 0.15 | Add |
+| Job | Total, food, housing, health, tobacco | 1.48 | 0.19 | Add |
+| Age | Total, housing, health, footwear, tobacco; the bank's campaign; ad clicks | 1.26 | 0.18 | Have |
+| Area | Housing, tobacco; visits to a shop's website | 1.13 | 0.11 | Add, but see below |
+| Gender | Footwear among people living alone (women 1.33 times as likely to buy); ad clicks | 1.02 | 0.12 | Add |
 
-**Gender** is published only for people living alone (2023 to 2024) and without standard
-errors. At each of the five income levels below $70,000, women spend more on personal
-care (2.1 to 3.1 times) and pets, and less on eating out. For footwear and clothing the
-answer flips from one income level to the next.
+Every trait separates the spending clusters with the others held equal. The clusters
+themselves overlap too much to name customer types after them.
 
-**What these tables can't show**
+**What this changes in the design**
 
-- They describe households, not people.
-- The ratio runs a little high for traits with more groups or fewer interviews, and the
-  test treats the groups' errors as independent.
-- Each trait is looked at alone. Part of what looks like education may be income. The
-  household-level file is needed to separate them (section 6).
-- They show who buys a **kind** of product, not who prefers a **brand**. Published
-  studies find traits predict the first and seldom the second (Fennell and others 2003;
-  Uncles and others 2012).
+- **The traits are used together, never multiplied.** Couples with top incomes, advanced
+  degrees and managers' jobs spend 2.2 times the average. Multiplying their separate gaps
+  would say 5.5 times.
+- **A trait moves buying only for the kinds of spending where it passed.** For footwear
+  that is income, family and age, plus gender for people living alone. Job, education and
+  area add nothing dependable there.
+- **Area is carried but does not move buying yet.** The records are from 2015. The pattern
+  still fits the 2025 tables for age, income, education, family and job (24 of 25
+  comparisons), but not for area (1 of 5). The Bureau changed what counts as rural in
+  between, so a newer file has to settle it.
+- **Judge groups by sales, not clicks.** In the ad data women clicked 1.43 times as often,
+  and men enquired 1.28 times as often.
+
+**What this can't show**
+
+- They are households, not people, except for those living alone. Traits are those of the
+  main earner, so men, and people in work, are slightly over-represented.
+- It shows who buys a **kind** of product, not who prefers a **brand**. Published studies
+  find traits predict the first and seldom the second (Fennell and others 2003; Uncles and
+  others 2012).
+- It shows who buys, not whom an ad would move. The one randomized test found the e-mail
+  worked about equally well in cities, suburbs and rural areas.
+
+**Against the 2025 tables,** one trait at a time, for nine kinds of spending (footwear,
+clothing, eating out, tickets, pets, personal care, furnishings, reading, TV and audio):
+groups differ by income and education in 9 of 9, family 9, job 8, age 7, area 5. Personal
+care is the clearest case for gender. Women living alone spend 2.1 to 3.1 times as much as
+men at each income level below $70,000, though those tables give no margin of error.
 
 **Interests** have no official spending data. Bought audience data named the interest
 correctly for 73% to 87% of people, and gender about as often as a coin flip (Neumann,
@@ -89,7 +110,7 @@ Tucker and Whitfield 2019). So interests stay, with no built-in buying differenc
 |---|---|---|---|
 | A | Report the best group from today's runs | No new work | It is noise. In 16 runs it named 11 different winners, and those did 2% **worse** than average in the other runs |
 | B | Multiply results by the published tables, outside the simulation | Quick | Ignores who gets reached and how often. Traits would not go together, giving retired 20-year-olds |
-| **C** | **Give simulated people real household traits and buying differences, then name a group only if it passes a tested rule** | Traits go together; reach, repeats and cost are simulated; the rule keeps luck out | Needs one data file and a small engine change |
+| **C** | **Give simulated people real household traits and buying differences, then name a group only if it passes a tested rule** | Traits go together; reach, repeats and cost are simulated; the rule keeps luck out | A small engine change; the free records are from 2015 |
 | D | Buy audience data | Large | Right 59% of the time on average in the study above; costs money; privacy duties |
 
 **Recommended: C.**
@@ -99,8 +120,8 @@ Tucker and Whitfield 2019). So interests stay, with no built-in buying differenc
 ### 5.1 Traits
 
 Each simulated adult keeps the age group the engine already drew, then copies gender,
-income, job and family **from one real household record of that age group**, picked with
-the survey's weights. So the traits go together, and ages do not change.
+income, education, job, family and area **from one real household record of that age
+group**, picked with the survey's weights. So the traits go together, and ages do not change.
 
 - Drawn from a separate seeded stream, so every existing draw and the three locked
   hashes stay as they are.
@@ -115,13 +136,15 @@ One question in Audience: **Do some groups buy more than others?**
 
 | Choice | Effect |
 |---|---|
-| Follow US spending (starting value for US audiences, if the owner agrees) | Each person's purchase chance follows what households like theirs spend on the chosen kind of product |
+| Follow US spending (starting value for US audiences) | Each person's purchase chance follows what households like theirs spend on the chosen kind of product, from **one model of all traits together** |
 | Enter my own | Percent of average for each group of one trait, from the user's own sales |
 | Everyone the same | Today's behaviour |
 
 - It moves purchases between people. On average the total for an untargeted campaign
   stays what the user's purchase rate gives.
-- It changes purchases only, not clicks. No sourced click differences were found.
+- It changes purchases only, not clicks. The one source on clicks covers a single company
+  whose ad platform chose who saw what.
+- The screen lists which traits count for the chosen kind of product.
 - **"Buying follows spending" is our assumption** and is listed with the results. Richer
   households may buy dearer things rather than more of them.
 
@@ -192,28 +215,30 @@ These fields change words, never numbers. They are tested as content, not as run
 ### 5.5 Limits by law and platform
 
 - **Housing, jobs and credit:** Product asks whether the ad is about one of them. If so,
-  targeting by age, gender, income, job and family is switched off, with the reason. For
+  targeting by age, gender and all the new traits is switched off, with the reason. For
   these ads Meta generally fixes ages at 18 to 65+, requires all genders, and bars ZIP
   codes, demographic targeting and some interests.
 - **EU:** ads may not be aimed using sensitive personal data, or by profiling minors
   (Digital Services Act, read in secondary sources only). The new traits are off there.
-- Ad platforms differ in what they let you aim at. Plan 3b checks income, job and family
+- Ad platforms differ in what they let you aim at. Plan 3b checks each trait
   against current Meta and Google options before offering "Aim at".
 - This is product behaviour, not legal advice.
 
 ## 6. Data
 
-**One file is needed from the owner:** the Bureau's *Interview* file for 2024, CSV, from
-[its download page](https://www.bls.gov/cex/pumd_data.htm). The Bureau refuses downloads by
-script, so it has to be saved from a browser. The 2025 file lacks October and November
-because of the government shutdown.
+**Enough to start:** the household records in the R package
+[rpms](https://cran.r-project.org/package=rpms), prepared from the Bureau's interviews.
+They hold all six traits and spending for the same households, and may be used freely
+(CC0). The repository gets a script, the file's checksum and one small table. Kinds of spending: total, food, housing, health and
+footwear. Tobacco was tested but is not offered.
 
-It holds traits **and** spending for the same households, which makes both the joint test
-and matched traits possible. The file stays off GitHub. The repository gets a script, the
-file's checksum and one small table. Its terms and column names are checked first.
+**Better, from the owner:** the Bureau's *Interview* file for 2024, CSV, from
+[its download page](https://www.bls.gov/cex/pumd_data.htm). It would bring current records,
+clothing, eating out, personal care and home goods, and an answer on area. The Bureau
+refuses downloads by script, so it has to be saved from a browser. It stays off GitHub. The
+2025 file lacks October and November because of the government shutdown.
 
-**Without the file,** 5.1 can't be done properly. Ages, interests and the user's own figures
-would still work with the rule in 5.3.
+Until then a product outside the kinds above uses total spending, and the results say so.
 
 ## 7. Engine and interface changes
 
@@ -233,29 +258,35 @@ No new `RunConfig` fields. The old web page, other commands and saved runs do no
 |---|---|
 | Unchanged results | Three locked hashes identical; a scenario without groups gives the same events as before |
 | Traits go together | Simulated shares match the household file within chance, for each trait and each pair |
-| Joint test | Each trait is kept only if it still differs with the others held fixed (Holm, 5%) |
-| Next year's data | Rates fitted on the 2023 file describe 2024 group spending better than "everyone the same". The bar is written down before looking |
+| Which traits move buying | Only those that passed for that kind of spending, by the rule in section 3. Done for the 2015 records; repeated on the 2024 file if it arrives |
+| Traits used together | For groups that combine two or more traits, the model lands closer to real spending than separate gaps multiplied |
+| Newer data | The model describes newer group spending better than "everyone the same". Done against the 2025 tables: 24 of 25 without area |
 | Totals | With differences on and no targeting, sales match the user's purchase rate within chance |
 | False alarms | At most 7% over at least 1,000 shuffled sets, for each run size and three different plans |
 | Finding planted groups | Rates published for each run size, as in 5.3 |
 | Blocked targeting | A housing, jobs or credit ad can't be aimed by a blocked trait, from the screen or a file |
 
-If the joint test or next year's data fails for a trait or a kind of spending, that part
-is dropped and the failure is published.
+If a trait or a kind of spending fails on newer data, that part is dropped and the failure
+is published.
 
-## 9. Questions for the owner
+**Not in 3b:** groups that combine two traits. They can hold up (top incomes with advanced
+degrees: 2.3 times average footwear spending where found, 2.0 in fresh households), but
+nobody has measured how often the four checks find them, or raise a false alarm.
 
-| # | Question | Recommended |
+## 9. Decisions
+
+| # | Question | Answer |
 |---|---|---|
-| 1 | Which traits? | Gender, income, job and family. Education only if the joint test supports it |
-| 2 | How do buying differences get in? | US spending as the starting value, replaceable by the user's own figures |
-| 3 | How strict is "Aim at"? | All four checks |
-| 4 | How much positioning? | Statement, ad check, map from real ratings, and how many customers to ask |
-| 5 | When? | Plan 3b, right after the interface |
-| 6 | Can you download the household file? | Yes, before plan 3b |
+| 1 | Which traits? | **Owner:** test all six, include those that qualify. Result: all six (section 3) |
+| 2 | How do buying differences get in? | **Owner:** US spending as the starting value, replaceable by the user's own figures |
+| 3 | How strict is "Aim at"? | **Owner:** all four checks |
+| 4 | How much positioning? | **Owner:** statement, ad check, map from real ratings, and how many customers to ask |
+| 5 | When? | Open. Recommended: plan 3b, right after the interface |
+| 6 | Can you download the 2024 household file? | Open. Helps, but nothing waits for it |
 
 ## Sources
 
+- [Household records, marketing data and full test output](evidence/2026-12-24-traits/README.md), with terms and checksums
 - [Consumer Expenditure Survey tables with standard errors](https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error.htm); single [women](https://www.bls.gov/cex/tables/cross-tab/mean/cu-singles-by-income-single-females-2023-2024.xlsx) and [men](https://www.bls.gov/cex/tables/cross-tab/mean/cu-singles-by-income-single-males-2023-2024.xlsx) by income
 - [Fennell, Allenby, Yang and Edwards 2003](https://ideas.repec.org/a/kap/qmktec/v1y2003i2p223-244.html): traits predict category use, not brand preference
 - [Neumann, Tucker and Whitfield 2019](https://ideas.repec.org/a/inm/ormksc/v38y2019i6p918-926.html): how often bought audience data is right
@@ -264,4 +295,4 @@ is dropped and the failure is published.
 - [Meta special ad categories](https://developers.facebook.com/docs/marketing-api/audiences/special-ad-category)
 
 The papers were read as abstracts or summaries, not in full. The spending tables were read
-directly, and the tests in section 3 are our own calculation.
+directly, and the tests in section 3 are our own calculation, checked in both Python and R.

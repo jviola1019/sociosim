@@ -1,0 +1,495 @@
+SPENDING, joint test, main version of the data
+tests 64
+
+## age
+total           F=  20.9 pHolm=2.5e-11 eta2=0.0127 x1.26 hi=35-49 lo=18-24 | tukey 7/10 | adds   1.1% [0.7,1.4] alone 17% | reach all 37.5 without 37.4 only 23.8 | A1 B1 C1 D1 PASS
+food            F=  16.3 pHolm=4.6e-09 eta2=0.0058 x1.19 hi=35-49 lo=18-24 | tukey 6/10 | adds   0.7% [0.4,1.1] alone 20% | reach all 31.8 without 31.8 only 23.8 | A1 B1 C0 D1
+housing         F=  22.3 pHolm=5.8e-12 eta2=0.0132 x1.37 hi=35-49 lo=18-24 | tukey 6/10 | adds   2.0% [1.4,2.7] alone 19% | reach all 36.5 without 36.5 only 24.1 | A1 B1 C1 D1 PASS
+health          F= 158.3 pHolm=2.2e-43 eta2=0.0403 x2.96 hi=65+ lo=18-24 | tukey 10/10 | adds  15.6% [13.2,18.1] alone 24% | reach all 31.8 without 30.8 only 22.8 | A1 B1 C1 D1 PASS
+shoes bought    F=  16.2 pHolm=4.9e-09 eta2=0.0026 x1.33 hi=18-24 lo=65+ | tukey 6/10 | adds   4.0% [1.3,6.7] alone 32% | reach all 28.5 without 28.6 only 23.3 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=   4.9 pHolm=1.8e-02 eta2=0.0029 x1.20 hi=35-49 lo=65+ | tukey 2/10 | adds   2.2% [-0.6,5.0] alone 25% | reach all 27.1 without 27.2 only 22.1 | A1 B0 C1 D0
+shoes $ all     F=   8.0 pHolm=2.2e-04 eta2=0.0012 x1.65 hi=18-24 lo=65+ | tukey 4/10 | adds   3.3% [0.5,6.1] alone 33% | reach all 36.2 without 36.0 only 26.0 | A1 B0 C1 D1
+tobacco bought  F=  33.8 pHolm=8.2e-17 eta2=0.0086 x1.90 hi=35-49 lo=65+ | tukey 6/10 | adds   7.8% [5.0,10.5] alone 14% | reach all 38.9 without 38.0 only 22.7 | A1 B1 C1 D1 PASS
+
+## gender
+total           F=   5.3 pHolm=2.7e-01 eta2=0.0003 x1.02 hi=Man lo=Woman | tukey 1/1 | adds   0.0% [-0.0,0.1] alone 4% | reach all 37.5 without 37.5 only 21.4 | A0 B0 C0 D0
+food            F=  65.2 pHolm=3.0e-11 eta2=0.0035 x1.07 hi=Man lo=Woman | tukey 1/1 | adds   0.5% [0.2,0.7] alone 6% | reach all 31.8 without 31.8 only 21.7 | A1 B1 C0 D1
+housing         F=   3.9 pHolm=4.6e-01 eta2=0.0002 x1.02 hi=Woman lo=Man | tukey 0/1 | adds  -0.0% [-0.1,0.1] alone 2% | reach all 36.5 without 36.5 only 20.7 | A0 B0 C0 D0
+health          F=   0.5 pHolm=1.0e+00 eta2=0.0000 x1.02 hi=Woman lo=Man | tukey 0/1 | adds  -0.0% [-0.1,0.1] alone 2% | reach all 31.8 without 31.9 only 20.4 | A0 B0 C0 D0
+shoes bought    F=  24.9 pHolm=5.1e-05 eta2=0.0011 x1.10 hi=Woman lo=Man | tukey 1/1 | adds   1.8% [0.0,3.5] alone -0% | reach all 28.5 without 28.3 only 18.8 | A1 B1 C0 D1
+shoes $ buyers  F=   6.3 pHolm=1.7e-01 eta2=0.0010 x1.07 hi=Man lo=Woman | tukey 1/1 | adds   0.9% [-0.8,2.6] alone 7% | reach all 27.1 without 27.1 only 20.3 | A0 B0 C0 D0
+shoes $ all     F=   0.3 pHolm=1.0e+00 eta2=0.0000 x1.02 hi=Woman lo=Man | tukey 0/1 | adds  -0.3% [-0.7,0.1] alone 2% | reach all 36.2 without 36.4 only 19.0 | A0 B0 C0 D0
+tobacco bought  F=  35.6 pHolm=7.8e-07 eta2=0.0022 x1.21 hi=Man lo=Woman | tukey 1/1 | adds   1.8% [0.5,3.1] alone 3% | reach all 38.9 without 38.5 only 20.3 | A1 B1 C1 D1 PASS
+
+## income
+total           F= 566.5 pHolm=6.1e-76 eta2=0.1555 x2.41 hi=5 highest lo=1 lowest | tukey 15/15 | adds  15.9% [14.8,17.0] alone 77% | reach all 37.5 without 34.9 only 37.1 | A1 B1 C1 D1 PASS
+food            F= 167.0 pHolm=1.9e-48 eta2=0.0553 x1.63 hi=5 highest lo=1 lowest | tukey 14/15 | adds   8.4% [7.4,9.4] alone 59% | reach all 31.8 without 30.8 only 30.5 | A1 B1 C1 D1 PASS
+housing         F= 245.8 pHolm=7.3e-57 eta2=0.0732 x2.05 hi=5 highest lo=1 lowest | tukey 14/15 | adds  12.1% [10.9,13.4] alone 69% | reach all 36.5 without 34.7 only 35.1 | A1 B1 C1 D1 PASS
+health          F=  62.7 pHolm=3.7e-29 eta2=0.0308 x2.25 hi=5 highest lo=1 lowest | tukey 13/15 | adds  11.7% [9.5,14.0] alone 33% | reach all 31.8 without 31.6 only 28.6 | A1 B1 C1 D1 PASS
+shoes bought    F=  26.1 pHolm=9.8e-16 eta2=0.0093 x1.63 hi=5 highest lo=0 none reported | tukey 11/15 | adds  16.0% [11.1,20.9] alone 58% | reach all 28.5 without 28.1 only 27.0 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  19.3 pHolm=3.3e-12 eta2=0.0193 x1.61 hi=5 highest lo=1 lowest | tukey 10/15 | adds  19.0% [11.7,26.3] alone 69% | reach all 27.1 without 25.0 only 26.0 | A1 B1 C1 D1 PASS
+shoes $ all     F=  24.9 pHolm=3.4e-15 eta2=0.0080 x2.46 hi=5 highest lo=1 lowest | tukey 11/15 | adds  15.8% [9.8,21.9] alone 70% | reach all 36.2 without 34.0 only 35.1 | A1 B1 C1 D1 PASS
+tobacco bought  F=  23.8 pHolm=1.2e-14 eta2=0.0064 x1.81 hi=2 lo=0 none reported | tukey 5/15 | adds   5.9% [3.6,8.2] alone 8% | reach all 38.9 without 38.3 only 20.9 | A1 B1 C1 D1 PASS
+
+## job
+total           F=  67.0 pHolm=2.4e-30 eta2=0.0277 x1.48 hi=Managers, professionals lo=Not working | tukey 11/15 | adds   2.4% [1.9,3.0] alone 41% | reach all 37.5 without 37.4 only 29.1 | A1 B1 C1 D1 PASS
+food            F=  14.6 pHolm=1.6e-09 eta2=0.0082 x1.24 hi=Managers, professionals lo=Not working | tukey 9/15 | adds   1.1% [0.7,1.5] alone 30% | reach all 31.8 without 31.7 only 25.9 | A1 B1 C1 D1 PASS
+housing         F=  27.0 pHolm=3.7e-16 eta2=0.0115 x1.37 hi=Managers, professionals lo=Not working | tukey 9/15 | adds   1.7% [1.2,2.3] alone 38% | reach all 36.5 without 36.3 only 28.6 | A1 B1 C1 D1 PASS
+health          F=  28.9 pHolm=5.0e-17 eta2=0.0093 x1.56 hi=Retired lo=Not working | tukey 10/15 | adds   3.2% [2.0,4.4] alone 26% | reach all 31.8 without 31.9 only 22.3 | A1 B1 C1 D1 PASS
+shoes bought    F=   5.5 pHolm=2.5e-03 eta2=0.0012 x1.21 hi=Managers, professionals lo=Retired | tukey 4/15 | adds   1.6% [-0.3,3.6] alone 49% | reach all 28.5 without 28.3 only 24.9 | A1 B0 C1 D0
+shoes $ buyers  F=   2.3 pHolm=4.6e-01 eta2=0.0021 x1.23 hi=Managers, professionals lo=Not working | tukey 1/15 | adds  -0.2% [-2.9,2.5] alone 35% | reach all 27.1 without 27.3 only 22.0 | A0 B0 C1 D0
+shoes $ all     F=   2.5 pHolm=3.8e-01 eta2=0.0005 x1.28 hi=Managers, professionals lo=Retired | tukey 0/15 | adds  -0.0% [-2.0,1.9] alone 47% | reach all 36.2 without 36.3 only 27.3 | A0 B0 C1 D0
+tobacco bought  F=  15.5 pHolm=4.4e-10 eta2=0.0070 x1.75 hi=Not working lo=Retired | tukey 10/15 | adds   5.0% [2.8,7.2] alone 34% | reach all 38.9 without 38.1 only 30.7 | A1 B1 C1 D1 PASS
+
+## family
+total           F= 336.6 pHolm=2.6e-70 eta2=0.1143 x1.72 hi=Other couple lo=Single | tukey 24/28 | adds  11.1% [10.3,12.0] alone 45% | reach all 37.5 without 37.5 only 29.3 | A1 B1 C1 D1 PASS
+food            F= 317.4 pHolm=5.8e-69 eta2=0.1654 x2.03 hi=Other couple lo=Single | tukey 19/28 | adds  28.7% [26.8,30.6] alone 68% | reach all 31.8 without 31.0 only 29.1 | A1 B1 C1 D1 PASS
+housing         F= 164.5 pHolm=4.2e-54 eta2=0.0576 x1.63 hi=Oldest 6-17 lo=Single | tukey 20/28 | adds   9.5% [8.4,10.5] alone 39% | reach all 36.5 without 36.3 only 29.0 | A1 B1 C1 D1 PASS
+health          F= 118.3 pHolm=5.9e-47 eta2=0.0549 x2.19 hi=Other couple lo=Single | tukey 17/28 | adds  21.5% [18.6,24.4] alone 45% | reach all 31.8 without 29.7 only 27.3 | A1 B1 C1 D1 PASS
+shoes bought    F=  17.6 pHolm=5.4e-14 eta2=0.0082 x1.51 hi=Oldest 6-17 lo=Single | tukey 11/28 | adds  13.4% [8.7,18.0] alone 44% | reach all 28.5 without 27.6 only 25.5 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  17.6 pHolm=5.9e-14 eta2=0.0158 x1.74 hi=Oldest 18+ lo=Oldest under 6 | tukey 13/28 | adds  15.2% [8.5,21.9] alone 38% | reach all 27.1 without 27.3 only 23.6 | A1 B1 C1 D1 PASS
+shoes $ all     F=  14.3 pHolm=1.4e-11 eta2=0.0049 x1.81 hi=One parent lo=Oldest under 6 | tukey 12/28 | adds  10.5% [5.1,15.9] alone 41% | reach all 36.2 without 35.7 only 31.1 | A1 B1 C1 D1 PASS
+tobacco bought  F=  26.4 pHolm=2.4e-19 eta2=0.0137 x2.03 hi=Other lo=Oldest 6-17 | tukey 14/28 | adds  12.1% [8.8,15.4] alone 19% | reach all 38.9 without 37.3 only 30.3 | A1 B1 C1 D1 PASS
+
+## education
+total           F= 130.6 pHolm=2.7e-43 eta2=0.0418 x1.54 hi=6 Advanced lo=1 No diploma | tukey 14/15 | adds   3.7% [3.2,4.3] alone 28% | reach all 37.5 without 37.3 only 29.1 | A1 B1 C1 D1 PASS
+food            F=  47.2 pHolm=2.4e-24 eta2=0.0134 x1.27 hi=6 Advanced lo=1 No diploma | tukey 13/15 | adds   1.9% [1.4,2.4] alone 17% | reach all 31.8 without 31.7 only 25.5 | A1 B1 C1 D1 PASS
+housing         F=  72.6 pHolm=8.6e-32 eta2=0.0297 x1.57 hi=6 Advanced lo=1 No diploma | tukey 14/15 | adds   4.7% [3.9,5.4] alone 31% | reach all 36.5 without 36.1 only 29.1 | A1 B1 C1 D1 PASS
+health          F=  16.0 pHolm=2.5e-10 eta2=0.0084 x1.53 hi=6 Advanced lo=1 No diploma | tukey 10/15 | adds   2.9% [1.8,4.1] alone 14% | reach all 31.8 without 31.8 only 25.2 | A1 B1 C1 D1 PASS
+shoes bought    F=   4.5 pHolm=1.6e-02 eta2=0.0014 x1.20 hi=6 Advanced lo=1 No diploma | tukey 4/15 | adds   1.9% [-0.1,3.9] alone 18% | reach all 28.5 without 28.0 only 23.6 | A1 B0 C1 D0
+shoes $ buyers  F=   6.6 pHolm=3.9e-04 eta2=0.0065 x1.23 hi=6 Advanced lo=4 Associate | tukey 7/15 | adds   4.2% [0.0,8.4] alone 23% | reach all 27.1 without 27.1 only 23.4 | A1 B1 C1 D1 PASS
+shoes $ all     F=   9.6 pHolm=2.8e-06 eta2=0.0017 x1.47 hi=6 Advanced lo=4 Associate | tukey 4/15 | adds   2.6% [-0.4,5.6] alone 23% | reach all 36.2 without 35.4 only 27.3 | A1 B1 C1 D0
+tobacco bought  F=  71.1 pHolm=2.1e-31 eta2=0.0172 x2.44 hi=2 High school lo=6 Advanced | tukey 11/15 | adds  20.3% [16.2,24.5] alone 44% | reach all 38.9 without 37.2 only 26.9 | A1 B1 C1 D1 PASS
+
+## area
+total           F=  18.8 pHolm=1.7e-08 eta2=0.0074 x1.13 hi=Largest cities lo=Rural | tukey 5/6 | adds   0.6% [0.4,0.8] alone 5% | reach all 37.5 without 37.4 only 22.5 | A1 B1 C0 D1
+food            F=  43.1 pHolm=6.1e-17 eta2=0.0085 x1.15 hi=Largest cities lo=Rural | tukey 5/6 | adds   1.2% [0.8,1.6] alone 5% | reach all 31.8 without 31.7 only 22.3 | A1 B1 C0 D1
+housing         F=  63.1 pHolm=2.9e-22 eta2=0.0298 x1.45 hi=Largest cities lo=Rural | tukey 6/6 | adds   4.8% [4.0,5.5] alone 15% | reach all 36.5 without 36.1 only 24.2 | A1 B1 C1 D1 PASS
+health          F=   1.3 pHolm=1.0e+00 eta2=0.0008 x1.14 hi=Rural lo=Largest cities | tukey 0/6 | adds   0.2% [-0.1,0.6] alone 0% | reach all 31.8 without 31.8 only 19.2 | A0 B0 C0 D0
+shoes bought    F=   1.5 pHolm=1.0e+00 eta2=0.0006 x1.14 hi=Largest cities lo=Rural | tukey 0/6 | adds   0.3% [-1.0,1.6] alone 4% | reach all 28.5 without 28.4 only 20.8 | A0 B0 C0 D0
+shoes $ buyers  F=   1.7 pHolm=1.0e+00 eta2=0.0015 x1.15 hi=Largest cities lo=Rural | tukey 0/6 | adds   0.7% [-1.4,2.8] alone 6% | reach all 27.1 without 27.2 only 21.9 | A0 B0 C0 D0
+shoes $ all     F=   1.4 pHolm=1.0e+00 eta2=0.0004 x1.33 hi=Largest cities lo=Rural | tukey 0/6 | adds   0.7% [-1.0,2.3] alone 8% | reach all 36.2 without 36.1 only 22.4 | A0 B0 C1 D0
+tobacco bought  F=  19.4 pHolm=9.9e-09 eta2=0.0072 x1.81 hi=Rural lo=Largest cities | tukey 5/6 | adds   7.2% [4.6,9.7] alone 12% | reach all 38.9 without 38.1 only 25.2 | A1 B1 C1 D1 PASS
+
+## region
+total           F=   9.2 pHolm=3.5e-04 eta2=0.0040 x1.08 hi=West lo=South | tukey 4/6 | adds   0.3% [0.1,0.4] alone 3% | reach all 37.5 without 37.5 only 22.2 | A1 B1 C0 D1
+food            F=   9.9 pHolm=1.6e-04 eta2=0.0057 x1.12 hi=West lo=Midwest | tukey 3/6 | adds   0.8% [0.5,1.1] alone 2% | reach all 31.8 without 31.7 only 22.2 | A1 B1 C0 D1
+housing         F=  14.4 pHolm=1.4e-06 eta2=0.0126 x1.18 hi=Northeast lo=South | tukey 4/6 | adds   1.9% [1.4,2.4] alone 7% | reach all 36.5 without 36.4 only 22.9 | A1 B1 C0 D1
+health          F=   4.7 pHolm=5.7e-02 eta2=0.0025 x1.17 hi=Midwest lo=West | tukey 2/6 | adds   0.8% [0.2,1.4] alone 0% | reach all 31.8 without 32.0 only 19.8 | A0 B1 C0 D1
+shoes bought    F=   4.9 pHolm=4.6e-02 eta2=0.0016 x1.15 hi=West lo=South | tukey 1/6 | adds   2.5% [0.4,4.6] alone 6% | reach all 28.5 without 28.1 only 22.2 | A1 B0 C0 D1
+shoes $ buyers  F=   1.9 pHolm=9.7e-01 eta2=0.0014 x1.10 hi=Northeast lo=West | tukey 0/6 | adds   0.5% [-1.6,2.5] alone 1% | reach all 27.1 without 27.3 only 21.5 | A0 B0 C0 D0
+shoes $ all     F=   2.2 pHolm=7.3e-01 eta2=0.0006 x1.17 hi=Northeast lo=South | tukey 0/6 | adds   0.3% [-1.8,2.4] alone 4% | reach all 36.2 without 36.3 only 21.1 | A0 B0 C0 D0
+tobacco bought  F=  11.2 pHolm=4.2e-05 eta2=0.0038 x1.40 hi=Midwest lo=West | tukey 3/6 | adds   3.7% [1.9,5.6] alone 6% | reach all 38.9 without 37.7 only 22.7 | A1 B1 C1 D1 PASS
+{'total': (19560, 53.6), 'food': (19469, 40.8), 'housing': (19485, 39.1), 'health': (15469, 21.0), 'shoes bought': (19560, 4.6), 'shoes $ buyers': (6359, 8.7), 'shoes $ all': (19560, 8.1), 'tobacco bought': (19560, 9.2)}
+
+SPENDING, version: nodup (Tukey skipped)
+## age
+total           F=  17.7 pHolm=9.6e-10 eta2=0.0134 x1.28 hi=35-49 lo=18-24 | tukey 0/10 | adds   1.1% [0.7,1.5] alone 17% | reach all 37.3 without 37.3 only 23.9 | A1 B1 C1 D1 PASS
+housing         F=  20.5 pHolm=4.4e-11 eta2=0.0143 x1.39 hi=35-49 lo=18-24 | tukey 0/10 | adds   2.2% [1.5,2.9] alone 20% | reach all 36.7 without 36.6 only 24.1 | A1 B1 C1 D1 PASS
+health          F= 148.5 pHolm=4.6e-42 eta2=0.0384 x2.92 hi=65+ lo=18-24 | tukey 0/10 | adds  15.4% [12.7,18.2] alone 24% | reach all 31.5 without 30.6 only 22.8 | A1 B1 C1 D1 PASS
+shoes bought    F=  20.9 pHolm=2.8e-11 eta2=0.0033 x1.40 hi=18-24 lo=65+ | tukey 0/10 | adds   5.6% [2.2,9.0] alone 33% | reach all 28.7 without 29.0 only 23.2 | A1 B1 C1 D1 PASS
+shoes $ all     F=   9.3 pHolm=3.7e-05 eta2=0.0015 x1.80 hi=18-24 lo=65+ | tukey 0/10 | adds   4.4% [0.9,7.8] alone 34% | reach all 36.5 without 36.5 only 26.1 | A1 B1 C1 D1 PASS
+tobacco bought  F=  34.7 pHolm=3.6e-17 eta2=0.0092 x1.91 hi=35-49 lo=65+ | tukey 0/10 | adds   8.2% [5.3,11.1] alone 15% | reach all 38.7 without 38.0 only 23.0 | A1 B1 C1 D1 PASS
+## gender
+tobacco bought  F=  33.5 pHolm=1.8e-06 eta2=0.0022 x1.21 hi=Man lo=Woman | tukey 0/1 | adds   2.0% [0.6,3.3] alone 3% | reach all 38.7 without 38.6 only 20.7 | A1 B1 C1 D1 PASS
+## income
+total           F= 423.4 pHolm=3.5e-69 eta2=0.1511 x2.41 hi=5 highest lo=1 lowest | tukey 0/15 | adds  15.6% [14.4,16.8] alone 77% | reach all 37.3 without 34.8 only 37.0 | A1 B1 C1 D1 PASS
+food            F= 140.3 pHolm=9.2e-45 eta2=0.0529 x1.62 hi=5 highest lo=1 lowest | tukey 0/15 | adds   8.0% [6.9,9.1] alone 59% | reach all 31.8 without 30.9 only 30.7 | A1 B1 C1 D1 PASS
+housing         F= 195.0 pHolm=9.1e-52 eta2=0.0692 x2.04 hi=5 highest lo=1 lowest | tukey 0/15 | adds  11.8% [10.5,13.2] alone 69% | reach all 36.7 without 34.9 only 35.1 | A1 B1 C1 D1 PASS
+health          F=  54.5 pHolm=1.0e-26 eta2=0.0274 x2.13 hi=5 highest lo=1 lowest | tukey 0/15 | adds  10.9% [8.5,13.3] alone 32% | reach all 31.5 without 31.4 only 28.4 | A1 B1 C1 D1 PASS
+shoes bought    F=  22.9 pHolm=4.1e-14 eta2=0.0090 x1.65 hi=5 highest lo=0 none reported | tukey 0/15 | adds  15.7% [10.3,21.1] alone 58% | reach all 28.7 without 28.6 only 27.3 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  15.9 pHolm=3.2e-10 eta2=0.0200 x1.62 hi=5 highest lo=1 lowest | tukey 0/15 | adds  19.7% [10.8,28.7] alone 73% | reach all 26.7 without 24.9 only 26.5 | A1 B1 C1 D1 PASS
+shoes $ all     F=  18.7 pHolm=7.5e-12 eta2=0.0081 x2.57 hi=5 highest lo=1 lowest | tukey 0/15 | adds  16.9% [10.2,23.6] alone 71% | reach all 36.5 without 34.5 only 35.1 | A1 B1 C1 D1 PASS
+tobacco bought  F=  31.0 pHolm=5.3e-18 eta2=0.0071 x1.85 hi=2 lo=0 none reported | tukey 0/15 | adds   6.4% [4.0,8.9] alone 9% | reach all 38.7 without 38.1 only 21.0 | A1 B1 C1 D1 PASS
+## job
+total           F=  56.3 pHolm=2.8e-27 eta2=0.0264 x1.47 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   2.3% [1.7,2.9] alone 40% | reach all 37.3 without 37.4 only 29.1 | A1 B1 C1 D1 PASS
+food            F=  13.3 pHolm=1.1e-08 eta2=0.0088 x1.25 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   1.2% [0.7,1.7] alone 30% | reach all 31.8 without 31.8 only 25.6 | A1 B1 C1 D1 PASS
+housing         F=  22.7 pHolm=4.8e-14 eta2=0.0116 x1.37 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   1.7% [1.1,2.3] alone 37% | reach all 36.7 without 36.3 only 28.6 | A1 B1 C1 D1 PASS
+health          F=  25.7 pHolm=1.6e-15 eta2=0.0091 x1.58 hi=Retired lo=Not working | tukey 0/15 | adds   2.9% [1.5,4.3] alone 25% | reach all 31.5 without 31.7 only 22.3 | A1 B1 C1 D1 PASS
+tobacco bought  F=  14.2 pHolm=3.1e-09 eta2=0.0075 x1.78 hi=Not working lo=Retired | tukey 0/15 | adds   5.0% [2.6,7.4] alone 34% | reach all 38.7 without 38.1 only 30.2 | A1 B1 C1 D1 PASS
+## family
+total           F= 288.7 pHolm=8.9e-67 eta2=0.1124 x1.71 hi=Other couple lo=Single | tukey 0/28 | adds  11.1% [10.1,12.0] alone 46% | reach all 37.3 without 37.5 only 29.6 | A1 B1 C1 D1 PASS
+food            F= 317.0 pHolm=6.3e-69 eta2=0.1653 x2.05 hi=Other couple lo=Single | tukey 0/28 | adds  28.9% [26.9,31.0] alone 68% | reach all 31.8 without 31.1 only 29.2 | A1 B1 C1 D1 PASS
+housing         F= 138.4 pHolm=2.5e-50 eta2=0.0562 x1.64 hi=Oldest 6-17 lo=Single | tukey 0/28 | adds   9.2% [8.0,10.4] alone 39% | reach all 36.7 without 36.3 only 29.0 | A1 B1 C1 D1 PASS
+health          F= 126.1 pHolm=2.5e-48 eta2=0.0565 x2.12 hi=Other couple lo=Single | tukey 0/28 | adds  23.0% [19.7,26.3] alone 47% | reach all 31.5 without 29.6 only 27.4 | A1 B1 C1 D1 PASS
+shoes bought    F=  16.7 pHolm=2.7e-13 eta2=0.0077 x1.53 hi=Oldest 6-17 lo=Single | tukey 0/28 | adds  12.1% [7.1,17.1] alone 42% | reach all 28.7 without 27.8 only 26.2 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  10.5 pHolm=1.4e-08 eta2=0.0138 x1.68 hi=Oldest 18+ lo=Oldest under 6 | tukey 0/28 | adds  11.3% [3.9,18.7] alone 36% | reach all 26.7 without 27.1 only 22.9 | A1 B1 C1 D1 PASS
+shoes $ all     F=   8.8 pHolm=3.7e-07 eta2=0.0041 x1.80 hi=One parent lo=Oldest under 6 | tukey 0/28 | adds   7.2% [1.7,12.6] alone 36% | reach all 36.5 without 36.7 only 30.2 | A1 B1 C1 D1 PASS
+tobacco bought  F=  27.2 pHolm=8.2e-20 eta2=0.0148 x2.10 hi=Other lo=Oldest 6-17 | tukey 0/28 | adds  12.2% [8.6,15.8] alone 19% | reach all 38.7 without 37.3 only 30.5 | A1 B1 C1 D1 PASS
+## education
+total           F= 107.0 pHolm=3.0e-39 eta2=0.0410 x1.54 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   3.7% [3.1,4.3] alone 29% | reach all 37.3 without 37.4 only 29.0 | A1 B1 C1 D1 PASS
+food            F=  43.5 pHolm=5.2e-23 eta2=0.0130 x1.27 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   1.8% [1.2,2.3] alone 17% | reach all 31.8 without 31.9 only 25.5 | A1 B1 C1 D1 PASS
+housing         F=  70.7 pHolm=2.8e-31 eta2=0.0294 x1.57 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   4.7% [3.9,5.6] alone 32% | reach all 36.7 without 36.3 only 29.0 | A1 B1 C1 D1 PASS
+health          F=  13.8 pHolm=5.7e-09 eta2=0.0077 x1.51 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   2.8% [1.5,4.0] alone 13% | reach all 31.5 without 31.5 only 25.5 | A1 B1 C1 D1 PASS
+tobacco bought  F=  69.3 pHolm=6.0e-31 eta2=0.0174 x2.49 hi=2 High school lo=6 Advanced | tukey 0/15 | adds  20.2% [15.9,24.5] alone 43% | reach all 38.7 without 37.3 only 26.3 | A1 B1 C1 D1 PASS
+## area
+housing         F=  63.6 pHolm=2.2e-22 eta2=0.0296 x1.45 hi=Largest cities lo=Rural | tukey 0/6 | adds   4.8% [3.9,5.6] alone 15% | reach all 36.7 without 36.2 only 24.7 | A1 B1 C1 D1 PASS
+tobacco bought  F=  18.7 pHolm=2.0e-08 eta2=0.0070 x1.78 hi=Rural lo=Largest cities | tukey 0/6 | adds   6.3% [3.7,8.9] alone 11% | reach all 38.7 without 38.0 only 24.5 | A1 B1 C1 D1 PASS
+## region
+tobacco bought  F=   8.6 pHolm=7.7e-04 eta2=0.0033 x1.37 hi=Midwest lo=West | tukey 0/6 | adds   3.1% [1.3,4.9] alone 6% | reach all 38.7 without 38.4 only 20.5 | A1 B1 C1 D1 PASS
+
+SPENDING, version: noinc0 (Tukey skipped)
+## age
+total           F=  17.5 pHolm=1.3e-09 eta2=0.0091 x1.24 hi=65+ lo=18-24 | tukey 0/10 | adds   0.7% [0.4,0.9] alone 15% | reach all 38.2 without 38.1 only 23.9 | A1 B1 C1 D1 PASS
+housing         F=  18.8 pHolm=2.9e-10 eta2=0.0110 x1.34 hi=35-49 lo=18-24 | tukey 0/10 | adds   1.5% [0.9,2.0] alone 19% | reach all 37.2 without 37.1 only 24.6 | A1 B1 C1 D1 PASS
+health          F= 153.4 pHolm=1.0e-42 eta2=0.0430 x2.98 hi=65+ lo=18-24 | tukey 0/10 | adds  15.8% [13.3,18.3] alone 23% | reach all 32.2 without 31.1 only 22.9 | A1 B1 C1 D1 PASS
+shoes bought    F=  13.8 pHolm=1.1e-07 eta2=0.0023 x1.29 hi=18-24 lo=65+ | tukey 0/10 | adds   3.5% [0.6,6.4] alone 38% | reach all 27.7 without 27.9 only 23.3 | A1 B1 C1 D1 PASS
+tobacco bought  F=  27.3 pHolm=3.6e-14 eta2=0.0082 x1.87 hi=35-49 lo=65+ | tukey 0/10 | adds   7.7% [4.9,10.6] alone 16% | reach all 38.2 without 37.7 only 21.7 | A1 B1 C1 D1 PASS
+## gender
+## income
+total           F= 764.4 pHolm=1.8e-78 eta2=0.1884 x2.57 hi=5 highest lo=1 lowest | tukey 0/10 | adds  17.9% [16.7,19.1] alone 84% | reach all 38.2 without 35.1 only 38.1 | A1 B1 C1 D1 PASS
+food            F= 229.1 pHolm=3.6e-51 eta2=0.0611 x1.67 hi=5 highest lo=1 lowest | tukey 0/10 | adds   8.9% [7.8,10.0] alone 66% | reach all 32.3 without 31.0 only 31.7 | A1 B1 C1 D1 PASS
+housing         F= 335.1 pHolm=1.5e-59 eta2=0.0905 x2.17 hi=5 highest lo=1 lowest | tukey 0/10 | adds  14.1% [12.7,15.5] alone 77% | reach all 37.2 without 34.9 only 36.6 | A1 B1 C1 D1 PASS
+health          F=  79.0 pHolm=5.7e-30 eta2=0.0335 x2.30 hi=5 highest lo=1 lowest | tukey 0/10 | adds  12.0% [9.6,14.4] alone 35% | reach all 32.2 without 32.0 only 28.2 | A1 B1 C1 D1 PASS
+shoes bought    F=  19.9 pHolm=8.5e-11 eta2=0.0049 x1.45 hi=5 highest lo=1 lowest | tukey 0/10 | adds   8.7% [4.5,12.9] alone 60% | reach all 27.7 without 27.6 only 26.5 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  24.7 pHolm=4.9e-13 eta2=0.0197 x1.64 hi=5 highest lo=1 lowest | tukey 0/10 | adds  18.2% [10.7,25.7] alone 73% | reach all 27.6 without 25.7 only 26.5 | A1 B1 C1 D1 PASS
+shoes $ all     F=  36.3 pHolm=9.3e-18 eta2=0.0096 x2.44 hi=5 highest lo=1 lowest | tukey 0/10 | adds  16.3% [10.7,22.0] alone 75% | reach all 37.0 without 34.7 only 35.9 | A1 B1 C1 D1 PASS
+## job
+total           F=  56.0 pHolm=3.6e-27 eta2=0.0217 x1.45 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   1.7% [1.3,2.1] alone 41% | reach all 38.2 without 38.1 only 28.9 | A1 B1 C1 D1 PASS
+food            F=  11.5 pHolm=1.7e-07 eta2=0.0064 x1.22 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   0.8% [0.4,1.2] alone 32% | reach all 32.3 without 32.3 only 25.6 | A1 B1 C1 D1 PASS
+housing         F=  21.1 pHolm=3.7e-13 eta2=0.0084 x1.33 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   1.2% [0.7,1.6] alone 39% | reach all 37.2 without 37.0 only 28.7 | A1 B1 C1 D1 PASS
+health          F=  29.4 pHolm=2.9e-17 eta2=0.0097 x1.64 hi=Retired lo=Not working | tukey 0/15 | adds   3.1% [1.9,4.4] alone 27% | reach all 32.2 without 32.4 only 22.2 | A1 B1 C1 D1 PASS
+tobacco bought  F=  19.3 pHolm=3.5e-12 eta2=0.0082 x1.80 hi=Not working lo=Retired | tukey 0/15 | adds   5.7% [3.2,8.2] alone 43% | reach all 38.2 without 37.4 only 31.7 | A1 B1 C1 D1 PASS
+## family
+total           F= 259.7 pHolm=2.4e-64 eta2=0.0961 x1.62 hi=Other couple lo=Single | tukey 0/28 | adds   8.1% [7.3,8.9] alone 43% | reach all 38.2 without 38.4 only 29.5 | A1 B1 C1 D1 PASS
+food            F= 237.2 pHolm=2.8e-62 eta2=0.1526 x1.97 hi=Other couple lo=Single | tukey 0/28 | adds  24.9% [23.0,26.7] alone 65% | reach all 32.3 without 31.8 only 29.1 | A1 B1 C1 D1 PASS
+housing         F= 116.4 pHolm=1.3e-46 eta2=0.0471 x1.55 hi=Oldest under 6 lo=Single | tukey 0/28 | adds   7.0% [6.1,7.9] alone 37% | reach all 37.2 without 37.1 only 29.1 | A1 B1 C1 D1 PASS
+health          F= 107.7 pHolm=5.7e-45 eta2=0.0512 x2.16 hi=Other couple lo=Single | tukey 0/28 | adds  18.6% [15.9,21.4] alone 44% | reach all 32.2 without 30.4 only 27.9 | A1 B1 C1 D1 PASS
+shoes bought    F=  15.8 pHolm=1.1e-12 eta2=0.0069 x1.45 hi=Oldest 6-17 lo=Single | tukey 0/28 | adds  11.2% [6.3,16.1] alone 46% | reach all 27.7 without 26.9 only 25.3 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  12.9 pHolm=1.6e-10 eta2=0.0138 x1.65 hi=One parent lo=Oldest under 6 | tukey 0/28 | adds  11.0% [4.5,17.5] alone 34% | reach all 27.6 without 27.8 only 23.9 | A1 B1 C1 D1 PASS
+shoes $ all     F=  10.8 pHolm=7.6e-09 eta2=0.0043 x1.77 hi=One parent lo=Oldest under 6 | tukey 0/28 | adds   6.7% [2.4,11.1] alone 37% | reach all 37.0 without 36.9 only 30.2 | A1 B1 C1 D1 PASS
+tobacco bought  F=  25.5 pHolm=7.5e-19 eta2=0.0152 x1.98 hi=Other lo=Oldest 6-17 | tukey 0/28 | adds  13.1% [9.4,16.7] alone 21% | reach all 38.2 without 36.7 only 30.6 | A1 B1 C1 D1 PASS
+## education
+total           F= 103.9 pHolm=1.2e-38 eta2=0.0383 x1.50 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   3.0% [2.5,3.5] alone 29% | reach all 38.2 without 38.2 only 29.2 | A1 B1 C1 D1 PASS
+food            F=  37.9 pHolm=7.1e-21 eta2=0.0124 x1.26 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   1.7% [1.2,2.2] alone 18% | reach all 32.3 without 32.3 only 25.6 | A1 B1 C1 D1 PASS
+housing         F=  54.7 pHolm=9.0e-27 eta2=0.0263 x1.52 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   3.8% [3.0,4.5] alone 32% | reach all 37.2 without 37.0 only 29.3 | A1 B1 C1 D1 PASS
+health          F=  16.2 pHolm=2.0e-10 eta2=0.0086 x1.53 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   2.9% [1.8,4.1] alone 15% | reach all 32.2 without 31.9 only 26.0 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=   5.7 pHolm=2.0e-03 eta2=0.0059 x1.22 hi=6 Advanced lo=4 Associate | tukey 0/15 | adds   4.7% [0.6,8.9] alone 26% | reach all 27.6 without 27.3 only 23.3 | A1 B1 C1 D1 PASS
+tobacco bought  F=  55.9 pHolm=3.8e-27 eta2=0.0165 x2.31 hi=2 High school lo=6 Advanced | tukey 0/15 | adds  19.0% [14.6,23.3] alone 45% | reach all 38.2 without 36.8 only 26.9 | A1 B1 C1 D1 PASS
+## area
+housing         F=  48.8 pHolm=1.5e-18 eta2=0.0282 x1.42 hi=Largest cities lo=Rural | tukey 0/6 | adds   4.1% [3.3,4.8] alone 14% | reach all 37.2 without 36.8 only 24.2 | A1 B1 C1 D1 PASS
+tobacco bought  F=  19.8 pHolm=7.6e-09 eta2=0.0074 x1.80 hi=Rural lo=Largest cities | tukey 0/6 | adds   7.0% [4.3,9.6] alone 11% | reach all 38.2 without 37.5 only 24.7 | A1 B1 C1 D1 PASS
+## region
+tobacco bought  F=  11.1 pHolm=5.3e-05 eta2=0.0042 x1.41 hi=Midwest lo=West | tukey 0/6 | adds   4.0% [1.9,6.1] alone 7% | reach all 38.2 without 37.1 only 21.4 | A1 B1 C1 D1 PASS
+
+SPENDING, version: weight (Tukey skipped)
+## age
+total           F=  21.2 pHolm=1.9e-11 eta2=0.0127 x1.28 hi=50-64 lo=18-24 | tukey 0/10 | adds   1.1% [0.7,1.4] alone 17% | reach all 37.5 without 37.4 only 23.8 | A1 B1 C1 D1 PASS
+housing         F=  22.5 pHolm=4.7e-12 eta2=0.0132 x1.39 hi=35-49 lo=18-24 | tukey 0/10 | adds   2.0% [1.4,2.7] alone 19% | reach all 36.5 without 36.5 only 24.1 | A1 B1 C1 D1 PASS
+health          F= 143.9 pHolm=2.0e-41 eta2=0.0403 x2.95 hi=65+ lo=18-24 | tukey 0/10 | adds  15.6% [13.2,18.1] alone 24% | reach all 31.8 without 30.8 only 22.8 | A1 B1 C1 D1 PASS
+shoes bought    F=  13.8 pHolm=9.3e-08 eta2=0.0026 x1.35 hi=18-24 lo=65+ | tukey 0/10 | adds   4.0% [1.3,6.7] alone 32% | reach all 28.5 without 28.6 only 23.3 | A1 B1 C1 D1 PASS
+tobacco bought  F=  34.2 pHolm=5.7e-17 eta2=0.0086 x1.92 hi=35-49 lo=65+ | tukey 0/10 | adds   7.8% [5.0,10.5] alone 14% | reach all 38.9 without 38.0 only 22.7 | A1 B1 C1 D1 PASS
+## gender
+## income
+total           F= 473.1 pHolm=9.5e-72 eta2=0.1555 x2.39 hi=5 highest lo=1 lowest | tukey 0/15 | adds  15.9% [14.8,17.0] alone 77% | reach all 37.5 without 34.9 only 37.1 | A1 B1 C1 D1 PASS
+food            F= 124.1 pHolm=3.2e-42 eta2=0.0553 x1.62 hi=5 highest lo=1 lowest | tukey 0/15 | adds   8.4% [7.4,9.4] alone 59% | reach all 31.8 without 30.8 only 30.5 | A1 B1 C1 D1 PASS
+housing         F= 211.1 pHolm=1.7e-53 eta2=0.0732 x2.03 hi=5 highest lo=1 lowest | tukey 0/15 | adds  12.1% [10.9,13.4] alone 69% | reach all 36.5 without 34.7 only 35.1 | A1 B1 C1 D1 PASS
+health          F=  56.4 pHolm=2.6e-27 eta2=0.0308 x2.28 hi=5 highest lo=1 lowest | tukey 0/15 | adds  11.7% [9.5,14.0] alone 33% | reach all 31.8 without 31.6 only 28.6 | A1 B1 C1 D1 PASS
+shoes bought    F=  22.7 pHolm=4.7e-14 eta2=0.0093 x1.64 hi=5 highest lo=0 none reported | tukey 0/15 | adds  16.0% [11.1,20.9] alone 58% | reach all 28.5 without 28.1 only 27.0 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  14.3 pHolm=2.9e-09 eta2=0.0193 x1.60 hi=5 highest lo=1 lowest | tukey 0/15 | adds  19.0% [11.7,26.3] alone 69% | reach all 27.1 without 25.0 only 26.0 | A1 B1 C1 D1 PASS
+shoes $ all     F=  21.5 pHolm=2.2e-13 eta2=0.0080 x2.49 hi=5 highest lo=1 lowest | tukey 0/15 | adds  15.8% [9.8,21.9] alone 70% | reach all 36.2 without 34.0 only 35.1 | A1 B1 C1 D1 PASS
+tobacco bought  F=  23.6 pHolm=1.7e-14 eta2=0.0064 x1.85 hi=2 lo=0 none reported | tukey 0/15 | adds   5.9% [3.6,8.2] alone 8% | reach all 38.9 without 38.3 only 20.9 | A1 B1 C1 D1 PASS
+## job
+total           F=  60.5 pHolm=1.6e-28 eta2=0.0277 x1.50 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   2.4% [1.9,3.0] alone 41% | reach all 37.5 without 37.4 only 29.1 | A1 B1 C1 D1 PASS
+food            F=  15.1 pHolm=9.0e-10 eta2=0.0082 x1.24 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   1.1% [0.7,1.5] alone 30% | reach all 31.8 without 31.7 only 25.9 | A1 B1 C1 D1 PASS
+housing         F=  23.0 pHolm=3.7e-14 eta2=0.0115 x1.37 hi=Managers, professionals lo=Not working | tukey 0/15 | adds   1.7% [1.2,2.3] alone 38% | reach all 36.5 without 36.3 only 28.6 | A1 B1 C1 D1 PASS
+health          F=  23.6 pHolm=1.9e-14 eta2=0.0093 x1.57 hi=Retired lo=Not working | tukey 0/15 | adds   3.2% [2.0,4.4] alone 26% | reach all 31.8 without 31.9 only 22.3 | A1 B1 C1 D1 PASS
+tobacco bought  F=  14.8 pHolm=1.5e-09 eta2=0.0070 x1.83 hi=Not working lo=Retired | tukey 0/15 | adds   5.0% [2.8,7.2] alone 34% | reach all 38.9 without 38.1 only 30.7 | A1 B1 C1 D1 PASS
+## family
+total           F= 314.9 pHolm=9.0e-69 eta2=0.1143 x1.78 hi=Other couple lo=Single | tukey 0/28 | adds  11.1% [10.3,12.0] alone 45% | reach all 37.5 without 37.5 only 29.3 | A1 B1 C1 D1 PASS
+food            F= 308.9 pHolm=2.5e-68 eta2=0.1654 x2.08 hi=Other couple lo=Single | tukey 0/28 | adds  28.7% [26.8,30.6] alone 68% | reach all 31.8 without 31.0 only 29.1 | A1 B1 C1 D1 PASS
+housing         F= 139.9 pHolm=1.5e-50 eta2=0.0576 x1.65 hi=Oldest under 6 lo=Single | tukey 0/28 | adds   9.5% [8.4,10.5] alone 39% | reach all 36.5 without 36.3 only 29.0 | A1 B1 C1 D1 PASS
+health          F= 113.4 pHolm=4.8e-46 eta2=0.0549 x2.24 hi=Other couple lo=Single | tukey 0/28 | adds  21.5% [18.6,24.4] alone 45% | reach all 31.8 without 29.7 only 27.3 | A1 B1 C1 D1 PASS
+shoes bought    F=  17.8 pHolm=4.7e-14 eta2=0.0082 x1.51 hi=Oldest 6-17 lo=Single | tukey 0/28 | adds  13.4% [8.7,18.0] alone 44% | reach all 28.5 without 27.6 only 25.5 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=  12.1 pHolm=8.0e-10 eta2=0.0158 x1.64 hi=Oldest 18+ lo=Oldest under 6 | tukey 0/28 | adds  15.2% [8.5,21.9] alone 38% | reach all 27.1 without 27.3 only 23.6 | A1 B1 C1 D1 PASS
+shoes $ all     F=  13.1 pHolm=1.2e-10 eta2=0.0049 x1.85 hi=One parent lo=Oldest under 6 | tukey 0/28 | adds  10.5% [5.1,15.9] alone 41% | reach all 36.2 without 35.7 only 31.1 | A1 B1 C1 D1 PASS
+tobacco bought  F=  24.8 pHolm=1.9e-18 eta2=0.0137 x2.02 hi=Other lo=Oldest 6-17 | tukey 0/28 | adds  12.1% [8.8,15.4] alone 19% | reach all 38.9 without 37.3 only 30.3 | A1 B1 C1 D1 PASS
+## education
+total           F= 104.0 pHolm=1.2e-38 eta2=0.0418 x1.53 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   3.7% [3.2,4.3] alone 28% | reach all 37.5 without 37.3 only 29.1 | A1 B1 C1 D1 PASS
+food            F=  37.8 pHolm=7.6e-21 eta2=0.0134 x1.25 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   1.9% [1.4,2.4] alone 17% | reach all 31.8 without 31.7 only 25.5 | A1 B1 C1 D1 PASS
+housing         F=  68.4 pHolm=1.1e-30 eta2=0.0297 x1.57 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   4.7% [3.9,5.4] alone 31% | reach all 36.5 without 36.1 only 29.1 | A1 B1 C1 D1 PASS
+health          F=  12.7 pHolm=2.7e-08 eta2=0.0084 x1.50 hi=6 Advanced lo=1 No diploma | tukey 0/15 | adds   2.9% [1.8,4.1] alone 14% | reach all 31.8 without 31.8 only 25.2 | A1 B1 C1 D1 PASS
+shoes $ buyers  F=   7.3 pHolm=1.5e-04 eta2=0.0065 x1.25 hi=6 Advanced lo=4 Associate | tukey 0/15 | adds   4.2% [0.0,8.4] alone 23% | reach all 27.1 without 27.1 only 23.4 | A1 B1 C1 D1 PASS
+tobacco bought  F=  61.2 pHolm=1.0e-28 eta2=0.0172 x2.43 hi=2 High school lo=6 Advanced | tukey 0/15 | adds  20.3% [16.2,24.5] alone 44% | reach all 38.9 without 37.2 only 26.9 | A1 B1 C1 D1 PASS
+## area
+housing         F=  94.3 pHolm=8.8e-29 eta2=0.0298 x1.48 hi=Largest cities lo=Rural | tukey 0/6 | adds   4.8% [4.0,5.5] alone 15% | reach all 36.5 without 36.1 only 24.2 | A1 B1 C1 D1 PASS
+tobacco bought  F=  19.6 pHolm=9.3e-09 eta2=0.0072 x1.86 hi=Rural lo=Largest cities | tukey 0/6 | adds   7.2% [4.6,9.7] alone 12% | reach all 38.9 without 38.1 only 25.2 | A1 B1 C1 D1 PASS
+## region
+
+MARKETING RESPONSE
+
+=== Bank phone campaign, signed up: n=45211, mean 0.117, spread 1.00; top fifth (unseen) holds 37% of responses with 20% of the reach
+ageb       pHolm=6.0e-64 halves=2.4e-31,1.8e-33 x3.38 hi=65+ 0.349 lo=35-49 0.103 tukey 9/10 adds 18.8% [14.2,23.4] PASS
+job        pHolm=3.3e-34 halves=5.0e-26,4.2e-08 x2.35 hi=student 0.204 lo=entrepreneur 0.0869 tukey 29/66 adds 10.2% [6.6,13.8] PASS
+family     pHolm=4.7e-17 halves=4.2e-10,7.3e-08 x1.31 hi=single 0.138 lo=married 0.105 tukey 3/3 adds 4.6% [2.5,6.8] PASS
+education  pHolm=1.1e-18 halves=4.4e-10,3.0e-09 x1.59 hi=tertiary 0.142 lo=primary 0.0896 tukey 5/6 adds 5.3% [2.9,7.6] PASS
+money      pHolm=1.1e-66 halves=6.9e-31,1.3e-37 x2.05 hi=5 0.154 lo=1 0.0749 tukey 10/10 adds 19.7% [15.3,24.1] PASS
+
+=== Same, month and contact type held equal: n=45211, mean 0.117, spread 1.00; top fifth (unseen) holds 50% of responses with 20% of the reach
+ageb       pHolm=1.1e-22 halves=1.7e-09,1.4e-14 x2.11 hi=65+ 0.228 lo=35-49 0.108 tukey 6/10 adds 15.4% [8.4,22.4] PASS
+job        pHolm=1.6e-10 halves=3.9e-10,1.1e-01 x1.65 hi=student 0.16 lo=entrepreneur 0.0967 tukey 20/66 adds 6.3% [0.9,11.6]
+family     pHolm=1.1e-13 halves=2.8e-09,4.4e-06 x1.26 hi=single 0.134 lo=married 0.106 tukey 2/3 adds 9.0% [4.3,13.7] PASS
+education  pHolm=3.7e-09 halves=1.0e-05,8.7e-04 x1.37 hi=tertiary 0.132 lo=primary 0.0962 tukey 4/6 adds 5.4% [1.5,9.3] PASS
+money      pHolm=3.0e-38 halves=1.3e-18,4.1e-21 x1.73 hi=5 0.145 lo=1 0.0836 tukey 8/10 adds 26.5% [18.4,34.6] PASS
+
+=== Randomized e-mail test, visited: n=64000, mean 0.1468, spread 1.00; top fifth (unseen) holds 29% of responses with 20% of the reach
+segment    pHolm=6.6e-112 halves=8.9e-60,1.6e-53 x1.72 hi=Mens E-Mail 0.182 lo=No E-Mail 0.106 tukey 3/3 adds 45.3% [37.6,53.1] PASS
+area       pHolm=1.2e-31 halves=2.6e-19,1.0e-13 x1.35 hi=Rural 0.188 lo=Urban 0.139 tukey 2/3 adds 12.3% [8.0,16.6] PASS
+channel    pHolm=4.2e-27 halves=6.4e-17,3.0e-11 x1.25 hi=Web 0.164 lo=Phone 0.132 tukey 2/3 adds 10.3% [6.4,14.1] PASS
+spentb     pHolm=7.4e-69 halves=3.8e-34,3.7e-33 x1.79 hi=7) $1,000 + 0.22 lo=1) $0 - $100 0.122 tukey 15/21 adds 28.4% [21.9,34.9] PASS
+
+=== Randomized e-mail test, bought: n=64000, mean 0.009031, spread 1.00; top fifth (unseen) holds 35% of responses with 20% of the reach
+segment    pHolm=3.7e-12 halves=3.2e-07,1.4e-06 x2.18 hi=Mens E-Mail 0.0125 lo=No E-Mail 0.00574 tukey 3/3 adds 53.4% [20.1,86.8] PASS
+area       pHolm=9.0e-02 halves=2.7e-01,1.5e-01 x1.34 hi=Rural 0.0112 lo=Surburban 0.00832 tukey 1/3 adds 4.6% [-6.9,16.1]
+channel    pHolm=1.3e-01 halves=2.1e-01,8.1e-02 x1.20 hi=Web 0.00978 lo=Phone 0.00817 tukey 0/3 adds -3.5% [-13.4,6.3]
+spentb     pHolm=4.4e-07 halves=2.0e-03,2.8e-04 x3.00 hi=7) $1,000 + 0.021 lo=2) $100 - $200 0.007 tukey 8/21 adds 32.9% [2.1,63.6] PASS
+visit
+              mean           size
+mail             0        1     0      1
+area
+Rural      0.15355  0.20501  3139   6424
+Surburban  0.09901  0.16051  9625  19151
+Urban      0.09682  0.16011  8542  17119
+does the e-mail work differently by area? p= 0.43421622699911977
+spend per person {('Rural', 0): 0.767, ('Rural', 1): 1.403, ('Surburban', 0): 0.669, ('Surburban', 1): 1.158, ('Urban', 0): 0.592, ('Urban', 1): 1.295}
+conversion
+              mean           size
+mail             0        1     0      1
+area
+Rural      0.00828  0.01261  3139   6424
+Surburban  0.00499  0.00997  9625  19151
+Urban      0.00562  0.01075  8542  17119
+does the e-mail work differently by area? p= 0.9459625269141541
+spend per person {('Rural', 0): 0.767, ('Rural', 1): 1.403, ('Surburban', 0): 0.669, ('Surburban', 1): 1.158, ('Urban', 0): 0.592, ('Urban', 1): 1.295}
+{'Impressions': 213434828.0, 'Clicks': 38165.0, 'Spent': 58705.229958205004, 'Total_Conversion': 3264.0, 'Approved_Conversion': 1079.0} {'F': {'Impressions': 114862847, 'Clicks': 23878, 'Approved_Conversion': 495}, 'M': {'Impressions': 98571981, 'Clicks': 14287, 'Approved_Conversion': 584}}
+
+=== Facebook ads, Clicks per Impressions: n=1143, mean 0.0001788, spread 0.53; top fifth (unseen) holds 19% of responses with 13% of the reach
+age        pHolm=2.7e-247 halves=3.3e-123,3.9e-114 x1.54 hi=45-49 0.000214 lo=30-34 0.000139 tukey 6/6 adds 51.7% [42.6,60.7] PASS
+gender     pHolm=1.6e-235 halves=2.2e-105,2.7e-112 x1.43 hi=F 0.000208 lo=M 0.000145 tukey 1/1 adds 47.3% [38.9,55.6] PASS
+interest   pHolm=6.1e-156 halves=1.1e-75,2.7e-64 x1.93 hi=002 0.000223 lo=113 0.000115 tukey 371/780 adds 21.1% [15.9,26.2] PASS
+
+=== Facebook ads, Total_Conversion per Impressions: n=1143, mean 1.529e-05, spread 2.89; top fifth (unseen) holds 8% of responses with 1% of the reach
+age        pHolm=5.4e-18 halves=3.7e-08,6.5e-11 x2.12 hi=30-34 2.14e-05 lo=45-49 1.01e-05 tukey 5/6 adds 61.2% [35.5,86.9] PASS
+gender     pHolm=1.7e-04 halves=2.6e-02,1.4e-02 x1.28 hi=M 1.75e-05 lo=F 1.36e-05 tukey 1/1 adds 8.7% [0.0,17.4] PASS
+interest   pHolm=4.8e-06 halves=7.3e-02,1.1e-02 x4.58 hi=104 4.5e-05 lo=016 9.81e-06 tukey 11/780 adds 23.6% [-2.2,49.4]
+
+=== Facebook ads, Approved_Conversion per Impressions: n=1143, mean 5.055e-06, spread 3.11; top fifth (unseen) holds 9% of responses with 1% of the reach
+age        pHolm=1.6e-07 halves=5.7e-04,2.3e-04 x2.42 hi=30-34 7.4e-06 lo=45-49 3.05e-06 tukey 3/6 whole model no better than the average on unseen rows
+gender     pHolm=2.3e-03 halves=5.5e-02,2.2e-02 x1.47 hi=M 6.15e-06 lo=F 4.18e-06 tukey 1/1 whole model no better than the average on unseen rows
+interest   pHolm=2.2e-01 halves=9.7e-01,7.0e-01 x5.63 hi=031 1.6e-05 lo=022 2.84e-06 tukey 0/780 whole model no better than the average on unseen rows
+
+=== Grocery chain, used a campaign coupon: n=756, mean 0.3902, spread 1.00; top fifth (unseen) holds 24% of responses with 20% of the reach
+ageb       pHolm=2.3e-01 halves=1.2e-01,2.3e-01 x2.02 hi=45-54 0.436 lo=19-24 0.216 tukey 0/15 adds 8.9% [-168.3,186.1]
+income     pHolm=3.3e-02 halves=5.9e-03,3.6e-01 x1.59 hi=3 50-74 0.469 lo=1 <25 0.294 tukey 1/10 adds 76.9% [-134.5,288.2]
+family     pHolm=4.6e-01 halves=4.8e-01,2.7e-01 x1.20 hi=2 Adults Kids 0.442 lo=1 Adult No Kids 0.369 tukey 0/6 adds -26.0% [-126.5,74.4]
+
+=== Grocery chain, yearly sales: n=801, mean 3277, spread 0.39; top fifth (unseen) holds 26% of responses with 20% of the reach
+ageb       pHolm=4.5e-03 halves=3.9e-01,3.3e-05 x1.40 hi=35-44 3.67e+03 lo=65+ 2.61e+03 tukey 2/15 adds 17.1% [-6.7,40.9]
+income     pHolm=3.2e-09 halves=9.6e-08,2.6e-04 x1.64 hi=5 125+ 4.62e+03 lo=1 <25 2.83e+03 tukey 4/10 adds 65.5% [15.9,115.2] PASS
+family     pHolm=1.6e-01 halves=1.0e-02,7.3e-01 x1.14 hi=2 Adults Kids 3.48e+03 lo=1 Adult No Kids 3.05e+03 tukey 0/6 adds -5.9% [-20.1,8.3]
+
+CLUSTERS AND PEOPLE LIVING ALONE
+households 16095
+2 agreement between halves 0.88 separation 0.17 separation in data with no clusters 0.16 smallest 0.45
+3 agreement between halves 0.71 separation 0.19 separation in data with no clusters 0.13 smallest 0.144
+4 agreement between halves 0.68 separation 0.2 separation in data with no clusters 0.13 smallest 0.134
+5 agreement between halves 0.77 separation 0.21 separation in data with no clusters 0.12 smallest 0.124
+6 agreement between halves 0.92 separation 0.22 separation in data with no clusters 0.12 smallest 0.12
+7 agreement between halves 0.72 separation 0.18 separation in data with no clusters 0.12 smallest 0.089
+using 6
+      0    total    fs    hs    me  shoe   tob  footwear
+q
+0  0.24  2830.53  0.16  0.57  0.05  0.15  0.07      2.28
+1  0.16  3462.06  0.19  0.39  0.06  1.00  0.16     61.39
+2  0.21  7029.72  0.12  0.29  0.06  0.46  0.15     16.82
+3  0.13  2846.69  0.17  0.31  0.24  0.25  0.11      5.44
+4  0.12  2479.26  0.20  0.38  0.07  0.26  1.00      5.69
+5  0.14  1770.15  0.34  0.35  0.04  0.10  0.07      1.34
+age        MANOVA (others equal) F=57.8 p=2.5e-275 | clusters: Cramer V=0.18, others equal chi2=512 on 20 p=8.2e-96
+gender     MANOVA (others equal) F=26.9 p=4.0e-32 | clusters: Cramer V=0.12, others equal chi2=55 on 5 p=1.2e-10
+income     MANOVA (others equal) F=118.2 p=0.0e+00 | clusters: Cramer V=0.23, others equal chi2=1372 on 25 p=3.6e-274
+job        MANOVA (others equal) F=29.9 p=5.3e-168 | clusters: Cramer V=0.19, others equal chi2=175 on 25 p=2.2e-24
+family     MANOVA (others equal) F=93.0 p=0.0e+00 | clusters: Cramer V=0.16, others equal chi2=563 on 35 p=2.0e-96
+education  MANOVA (others equal) F=35.8 p=6.1e-205 | clusters: Cramer V=0.15, others equal chi2=517 on 25 p=1.9e-93
+area       MANOVA (others equal) F=45.6 p=2.4e-161 | clusters: Cramer V=0.11, others equal chi2=266 on 15 p=7.2e-48
+region     MANOVA (others equal) F=27.6 p=1.4e-93 | clusters: Cramer V=0.09, others equal chi2=217 on 15 p=7.5e-38
+
+WOMEN and MEN LIVING ALONE, others equal
+{'Woman': 3305, 'Man': 2956}
+total $       women/men x0.97 [0.93,1.01] p=9.4e-02
+food $        women/men x0.88 [0.85,0.91] p=1.1e-14
+housing $     women/men x1.07 [1.03,1.12] p=2.9e-04
+health $      women/men x1.15 [1.05,1.25] p=1.7e-03
+shoes $       women/men x1.26 [1.06,1.49] p=1.0e-02
+shoes bought  women/men x1.33 [1.22,1.46] p=3.7e-10
+tobacco $     women/men x0.60 [0.52,0.71] p=2.1e-10
+
+GENDER RULE, MULTIPLIED GAPS, GROUPS FOUND AND RECHECKED
+shoes bought    p=4.1e-10 halves 1.0e-04 6.4e-07 ratio 1.33 helps unseen True -> PASS
+shoes $         p=9.7e-03 halves 5.9e-01 2.9e-03 ratio 1.26 helps unseen False -> no
+food $          p=1.0e-14 halves 5.7e-07 6.1e-09 ratio 1.13 helps unseen True -> no
+tobacco bought  p=1.5e-17 halves 4.6e-11 6.3e-08 ratio 1.62 helps unseen True -> PASS
+
+MULTIPLYING SEPARATE GAPS vs THE JOINT MODEL (typical = 1.00)
+total  Top fifth income, advanced degree, manager, couple      n= 257 actual x2.22  joint x2.28  separate gaps multiplied x5.47
+total  Lowest fifth income, no diploma, not working, single    n= 154 actual x0.24  joint x0.33  separate gaps multiplied x0.10
+total  Top fifth income, bachelor, manager, child 6-17         n= 212 actual x2.19  joint x2.25  separate gaps multiplied x5.47
+food   Top fifth income, advanced degree, manager, couple      n= 257 actual x1.64  joint x1.68  separate gaps multiplied x3.13
+food   Lowest fifth income, no diploma, not working, single    n= 154 actual x0.37  joint x0.44  separate gaps multiplied x0.21
+food   Top fifth income, bachelor, manager, child 6-17         n= 212 actual x1.93  joint x1.90  separate gaps multiplied x3.61
+shoes  Top fifth income, advanced degree, manager, couple      n= 257 actual x1.86  joint x1.89  separate gaps multiplied x3.94
+shoes  Lowest fifth income, no diploma, not working, single    n= 154 actual x0.18  joint x0.37  separate gaps multiplied x0.15
+shoes  Top fifth income, bachelor, manager, child 6-17         n= 212 actual x1.98  joint x2.40  separate gaps multiplied x5.74
+
+GROUPS FOUND IN ONE HALF, CHECKED IN THE OTHER
+shoes [(2.32, 2.02, '5%'), (1.71, 1.72, '13%'), (1.16, 1.03, '29%'), (0.8, 1.03, '12%'), (0.68, 0.78, '20%'), (0.47, 0.44, '21%')] (found, checked, share of households)
+|--- income=5 highest <= 0.5
+|   |--- age=65+ <= 0.5
+|   |   |--- family=Single <= 0.5
+|   |   |   |--- family=Other <= 0.5
+|   |   |   |   |--- value: [17.4]
+|   |   |   |--- family=Other >  0.5
+|   |   |   |   |--- value: [12.0]
+|   |   |--- family=Single >  0.5
+|   |   |   |--- value: [10.1]
+|   |--- age=65+ >  0.5
+|   |   |--- value: [7.1]
+|--- income=5 highest >  0.5
+|   |--- education=6 Advanced <= 0.5
+|   |   |--- value: [25.6]
+|   |--- education=6 Advanced >  0.5
+|   |   |--- value: [34.6]
+
+food [(1.61, 1.59, '18%'), (1.24, 1.19, '8%'), (1.19, 1.18, '14%'), (0.92, 0.93, '30%'), (0.66, 0.63, '21%'), (0.45, 0.46, '10%')] (found, checked, share of households)
+|--- income=5 highest <= 0.5
+|   |--- family=Single <= 0.5
+|   |   |--- income=4 <= 0.5
+|   |   |   |--- income=0 none reported <= 0.5
+|   |   |   |   |--- value: [586.9]
+|   |   |   |--- income=0 none reported >  0.5
+|   |   |   |   |--- value: [788.0]
+|   |   |--- income=4 >  0.5
+|   |   |   |--- value: [756.7]
+|   |--- family=Single >  0.5
+|   |   |--- income=1 lowest <= 0.5
+|   |   |   |--- value: [418.9]
+|   |   |--- income=1 lowest >  0.5
+|   |   |   |--- value: [284.2]
+|--- income=5 highest >  0.5
+|   |--- value: [1025.8]
+
+
+SHUFFLED HOUSEHOLDS
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 83, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 85, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 78, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 76, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 77, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 83, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 82, full-rule passes 0, runs with any pass 0
+shuffled runs 40, trait x outcome tests 1600, p<.05 without correction 112, full-rule passes 0, runs with any pass 0
+
+CROSS-CHECK IN R
+
+ total joint F: age 62.57 gender 5.48 income 719.16 job 111.09 family 359.8 education 170.41 area 48.64 region 26.44
+  gender     ANOVA F=457.0 p=3.0e-100 eta2=0.023 | Welch p=1.6e-100 | Kruskal-Wallis p=6.7e-115 | Tukey 1 of 1 pairs
+  income     ANOVA F=2800.6 p=0.0e+00 eta2=0.417 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 15 of 15 pairs
+  job        ANOVA F=1100.1 p=0.0e+00 eta2=0.220 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 14 of 15 pairs
+  family     ANOVA F=899.5 p=0.0e+00 eta2=0.244 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 26 of 28 pairs
+  education  ANOVA F=706.6 p=0.0e+00 eta2=0.153 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 15 of 15 pairs
+  area       ANOVA F=190.8 p=5.6e-122 eta2=0.028 | Welch p=1.0e-121 | Kruskal-Wallis p=3.6e-135 | Tukey 6 of 6 pairs
+  region     ANOVA F=95.7 p=1.7e-61 eta2=0.014 | Welch p=1.1e-60 | Kruskal-Wallis p=4.6e-72 | Tukey 5 of 6 pairs
+
+ food joint F: age 28.27 gender 67.89 income 227.47 job 32.31 family 550.27 education 52.78 area 55.81 region 37.24
+  gender     ANOVA F=489.2 p=4.4e-107 eta2=0.025 | Welch p=9.4e-107 | Kruskal-Wallis p=1.2e-116 | Tukey 1 of 1 pairs
+  income     ANOVA F=1259.4 p=0.0e+00 eta2=0.244 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 15 of 15 pairs
+  job        ANOVA F=552.4 p=0.0e+00 eta2=0.124 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 13 of 15 pairs
+  family     ANOVA F=1068.0 p=0.0e+00 eta2=0.278 | Welch p=0.0e+00 | Kruskal-Wallis p=0.0e+00 | Tukey 25 of 28 pairs
+  education  ANOVA F=293.0 p=2.3e-303 eta2=0.070 | Welch p=3.1e-295 | Kruskal-Wallis p=5.6e-298 | Tukey 14 of 15 pairs
+  area       ANOVA F=156.3 p=4.3e-100 eta2=0.024 | Welch p=2.6e-98 | Kruskal-Wallis p=2.5e-103 | Tukey 6 of 6 pairs
+  region     ANOVA F=67.2 p=3.0e-43 eta2=0.010 | Welch p=7.8e-41 | Kruskal-Wallis p=2.5e-48 | Tukey 6 of 6 pairs
+
+ shoes $ buyers joint F: age 4.59 gender 6.52 income 24.82 job 2.61 family 14.5 education 8.22 area 3.11 region 3.01
+  gender     ANOVA F=29.1 p=7.3e-08 eta2=0.005 | Welch p=7.9e-08 | Kruskal-Wallis p=3.4e-07 | Tukey 1 of 1 pairs
+  income     ANOVA F=61.9 p=2.9e-63 eta2=0.046 | Welch p=1.7e-60 | Kruskal-Wallis p=2.3e-60 | Tukey 12 of 15 pairs
+  job        ANOVA F=33.8 p=3.2e-34 eta2=0.026 | Welch p=5.9e-33 | Kruskal-Wallis p=5.0e-35 | Tukey 11 of 15 pairs
+  family     ANOVA F=21.2 p=1.9e-28 eta2=0.023 | Welch p=5.6e-29 | Kruskal-Wallis p=3.3e-30 | Tukey 14 of 28 pairs
+  education  ANOVA F=24.5 p=1.7e-24 eta2=0.019 | Welch p=5.2e-24 | Kruskal-Wallis p=1.3e-23 | Tukey 10 of 15 pairs
+  area       ANOVA F=8.6 p=1.1e-05 eta2=0.004 | Welch p=2.5e-05 | Kruskal-Wallis p=1.7e-04 | Tukey 4 of 6 pairs
+  region     ANOVA F=4.9 p=2.1e-03 eta2=0.002 | Welch p=2.2e-03 | Kruskal-Wallis p=1.1e-03 | Tukey 1 of 6 pairs
+
+ shoes bought joint F: age 12.5 gender 21.01 income 36.64 job 4.83 family 23.11 education 5.52 area 3.62 region 10.41
+  gender     ANOVA F=3.4 p=6.6e-02 eta2=0.000 | Welch p=6.6e-02 | Kruskal-Wallis p=6.6e-02 | Tukey 0 of 1 pairs
+  income     ANOVA F=148.7 p=1.7e-155 eta2=0.037 | Welch p=2.6e-151 | Kruskal-Wallis p=1.3e-152 | Tukey 14 of 15 pairs
+  job        ANOVA F=104.4 p=4.0e-109 eta2=0.026 | Welch p=1.5e-114 | Kruskal-Wallis p=1.1e-107 | Tukey 11 of 15 pairs
+  family     ANOVA F=73.1 p=6.4e-105 eta2=0.025 | Welch p=2.2e-100 | Kruskal-Wallis p=1.5e-103 | Tukey 17 of 28 pairs
+  education  ANOVA F=40.0 p=4.8e-41 eta2=0.010 | Welch p=2.4e-39 | Kruskal-Wallis p=7.8e-41 | Tukey 11 of 15 pairs
+  area       ANOVA F=23.2 p=5.2e-15 eta2=0.004 | Welch p=1.9e-15 | Kruskal-Wallis p=5.5e-15 | Tukey 5 of 6 pairs
+  region     ANOVA F=26.5 p=4.2e-17 eta2=0.004 | Welch p=7.8e-17 | Kruskal-Wallis p=4.5e-17 | Tukey 5 of 6 pairs
+
+TEN YEARS LATER
+average miss against 2025: the 2015 pattern, and 'everyone the same'
+                     miss   flat  better
+trait     kind
+age       total     0.034  0.180    True
+          food      0.082  0.190    True
+          housing   0.073  0.140    True
+          health    0.053  0.259    True
+          footwear  0.324  0.348    True
+income    total     0.116  0.428    True
+          food      0.165  0.362    True
+          housing   0.118  0.324    True
+          health    0.094  0.271    True
+          footwear  0.187  0.542    True
+education total     0.109  0.299    True
+          food      0.070  0.199    True
+          housing   0.099  0.270    True
+          health    0.090  0.245    True
+          footwear  0.245  0.352    True
+family    total     0.048  0.332    True
+          food      0.097  0.366    True
+          housing   0.090  0.248    True
+          health    0.096  0.344    True
+          footwear  0.254  0.429    True
+job       total     0.064  0.218    True
+          food      0.079  0.143    True
+          housing   0.076  0.175    True
+          health    0.080  0.227    True
+          footwear  0.237  0.195   False
+area      total     0.121  0.001   False
+          food      0.088  0.006   False
+          housing   0.127  0.056   False
+          health    0.064  0.071    True
+          footwear  0.262  0.065   False
+all 165 groups: 0.115 against 0.261
+same side of average: 163
+    trait     kind                      group  then  now   se  miss  flat
+      age footwear                      25-34  1.10 0.70 0.12  0.40  0.30
+      age footwear                      35-44  1.29 0.95 0.12  0.34  0.05
+      age footwear                      45-54  1.29 1.84 0.26  0.55  0.84
+      age footwear                      55-64  0.91 1.16 0.16  0.25  0.16
+      age footwear                        65+  0.54 0.62 0.09  0.08  0.38
+   income footwear                          1  0.73 0.31 0.06  0.41  0.69
+   income footwear                          2  0.58 0.58 0.09  0.00  0.42
+   income footwear                          3  0.80 0.75 0.17  0.05  0.25
+   income footwear                          4  1.11 1.26 0.18  0.14  0.26
+   income footwear                          5  1.78 2.10 0.28  0.33  1.10
+education footwear              2 High school  0.77 0.48 0.07  0.29  0.52
+education footwear             3 Some college  0.93 0.63 0.11  0.31  0.37
+education footwear                4 Associate  0.83 0.68 0.09  0.15  0.32
+education footwear                 5 Bachelor  1.25 1.38 0.15  0.13  0.38
+education footwear                 6 Advanced  1.52 1.17 0.14  0.35  0.17
+   family footwear                     Couple  0.96 0.97 0.11  0.01  0.03
+   family footwear             Oldest under 6  1.03 1.08 0.26  0.05  0.08
+   family footwear                Oldest 6-17  1.64 1.60 0.18  0.05  0.60
+   family footwear                 Oldest 18+  1.49 2.27 0.38  0.78  1.27
+   family footwear                 One parent  1.29 0.77 0.19  0.52  0.23
+   family footwear           Single and other  0.75 0.63 0.09  0.12  0.37
+      job footwear              Self-employed  1.43 1.35 0.21  0.08  0.35
+      job footwear Managers and professionals  1.41 1.16 0.12  0.25  0.16
+      job footwear           Office and sales  0.89 1.07 0.22  0.18  0.07
+      job footwear                    Service  0.98 0.73 0.08  0.26  0.27
+      job footwear                    Retired  0.48 0.74 0.12  0.26  0.26
+      job footwear                      Other  0.66 1.06 0.24  0.39  0.06
+     area footwear                      Urban  1.03 0.97 0.07  0.06  0.03
+     area footwear                      Rural  0.64 1.10 0.18  0.47  0.10
