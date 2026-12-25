@@ -1,5 +1,26 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE BUILD (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
+
+- **Done:** the owner approved plan 3; tasks 1 to 10 of 15 are built and pushed: shell,
+  preferences, guided setup, review, running, runs list, starters and compare. Last task's
+  check: 110 passed, 0 failed.
+- **Paused before task 11 (Summary):** on 2026-12-25 the owner asked for a more futuristic look
+  with more animated graphs and tables, not crowded, and only statistically meaningful content.
+  A throwaway prototype with three directions on one real run is ready for the owner to compare:
+  Crowd (people regroup into each chart), Replay (the days play), What if (levers move 50
+  possible outcomes). It is not in the repository.
+- **Not done:** the owner's choice; then the design document (section 11 and the results pages),
+  the mockup and plan 3 are updated and approved before any product code changes. Tasks 11 to 15,
+  the final review and the pull request follow.
+- **Facts the new charts need:** the report keeps only 300 people with totals. Crowd at 1,000
+  dots and Replay need daily counts and buyers for each person, built from the event log; the
+  engine stays unchanged. "50 possible launches" would add an assumption: rates drawn between
+  the low and high guesses.
+- **Open checks:** the full suite, locked hashes and wheel build have not run since before plan 3
+  (planned for tasks 14 and 15). The test for progress announcements should be shown once more to
+  fail when the page announces too often; the first try ran while the computer was out of memory.
+
 ## Context-Reset Packet — 2026-12-24 STUDIO INTERFACE PLAN (plan 3, branch feat/studio-03-interface, from main @ 3832a82)
 
 - **Plan 3 is written and waits for the owner's review:**
