@@ -311,6 +311,9 @@ Catalogue section 4 covers them.
 
 ## 6. Results
 
+> **Since 2026-12-25** the [new look](2026-12-25-new-look-design.md) decides what Summary, Feed, Marketing, Evidence,
+> Compare and the runs list show. The table below stays true for what each tab answers.
+
 Eleven tabs become five.
 
 | Tab | Answers | Contains |
@@ -335,6 +338,9 @@ setting and its result share a name, as with recall, the screen explains why
 they differ.
 
 ## 7. Feed
+
+> **Since 2026-12-25** the [new look](2026-12-25-new-look-design.md) decides the Feed page of plan 3: a replay by day and
+> three visits, without post wording. This section describes the feed of plan 4.
 
 - **Representative by default.** Posts are sampled in proportion to what
   simulated people actually saw. "Show moderated posts" is a filter.
@@ -522,6 +528,8 @@ show that a forecast for a new product is right, and the product will say so.
 on every screen in both themes. No ADA certification is claimed: that needs
 testing by people who use assistive technology, which has not been done.
 
+> **Since 2026-12-25** the [new look](2026-12-25-new-look-design.md) decides motion on the result pages and all colors.
+
 **Motion** follows Emil Kowalski's published design-engineering skill:
 
 | Rule | Applied here |
@@ -534,7 +542,7 @@ testing by people who use assistive technology, which has not been done.
 | Respect reduced motion | Fades only |
 
 **Visual direction:** calm and precise, with depth from light and spacing rather
-than glow. One accent colour, tabular figures for money, dark and light themes.
+than glow. Tabular figures for money, dark and light themes.
 Mockups come first for approval, before interface code.
 
 ## 12. Documentation deliverables

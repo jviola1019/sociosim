@@ -1,9 +1,9 @@
 # SocioSim Studio: the new look
 
-Date: 2026-12-25. Status: **waiting for the owner's approval.** On approval it replaces
-sections 6, 7 and "Motion" and "Visual direction" of
-[the studio design](2026-12-23-studio-redesign-design.md), and tasks 11 to 13 of
-[plan 3](../plans/2026-12-24-studio-03-interface.md) are rewritten to match.
+Date: 2026-12-25. Status: **approved by the owner on 2026-12-25,** with the reading of the
+guesses in section 4. It takes the place of the result pages, motion and visual direction in
+sections 6, 7 and 11 of [the studio design](2026-12-23-studio-redesign-design.md). Tasks 11 to
+18 of [plan 3](../plans/2026-12-24-studio-03-interface.md) build it.
 
 Mockup: [mockups/2026-12-25-look](mockups/2026-12-25-look/README.md), on real runs.
 
@@ -55,7 +55,7 @@ test is [evidence/2026-12-25-launches](evidence/2026-12-25-launches/run.py), its
 |---|---|---|
 | Never outside the guesses (what the question said) | 0, 5, 19 of 50 | 0.46%, 1.06% |
 | Each guess missed 1 time in 10 | 3, 10, 22 of 50 | 0.38%, 1.14% |
-| **Between the guesses half of the time (proposed)** | **10, 17, 25 of 50** | **0.20%, 1.64%** |
+| **Between the guesses half of the time (approved)** | **10, 17, 25 of 50** | **0.20%, 1.64%** |
 | The 15 real campaigns' own click rates | 11, 17, 24 of 50 | 0.16%, 2.51% |
 
 Why half of the time:
@@ -110,7 +110,8 @@ Every heading is a sentence worked out from the run. Every picture has the same 
 - **Heading:** "Three in four people who saw the ad had seen it by day 8".
 - **Main picture: replay.** Play, pause and a day slider move everything together: people reached
   against everyone who could be, first views against repeats, a table by age, and views, spend
-  and expected sales so far. Seven seconds for four weeks.
+  and expected sales so far. Seven seconds for four weeks. The run does not record the chance
+  behind each view, so expected sales are spread evenly over the views, and the page says so.
 - **Three visits** from the run. Choosing one moves the slider to its day. Harmful posts stay
   covered. The page says that wording is not simulated.
 - A run longer than four weeks says that four were simulated and the rest is scaled up.
@@ -139,7 +140,7 @@ Every heading is a sentence worked out from the run. Every picture has the same 
 ### Runs, setup, progress, Preferences
 
 - **Runs** gets one bar per run on a shared money scale: where 8 in 10 launches land, the expected
-  result, and how many of 50 lose money. Runs saved before this show a dash.
+  result, and how many of 50 lose money. Runs saved before this say "Not worked out".
 - **Setup, review, progress and Preferences** keep their layout and take the new colors. Setup says
   beside the guesses how they are read.
 
@@ -153,6 +154,7 @@ Every heading is a sentence worked out from the run. Every picture has the same 
 | `--line`, `--edge` | `#ccd4ee`, `#68729e` | `#2b3266`, `#727dba` | Dividers; borders of controls |
 | `--ink`, `--soft` | `#11163a`, `#4d567f` | `#eef1ff`, `#abb4dc` | Text, and "now" in charts |
 | `--accent`, `--on-accent` | `#2a4fc4`, `#ffffff` | `#9bb8ff`, `#0d1030` | Main button, links, focus |
+| `--s0` | `#7680aa` | `#7a86bf` | Saw no ads |
 | `--s1` to `--s4` | `#93adf0` `#5479e0` `#2a4fc4` `#10256e` | `#3a55b4` `#5f82ec` `#9bb8ff` `#e0e9ff` | Fewer to more ads |
 | `--gain`, `--loss` | `#3a62d6`, `#c42a3c` | `#5f82ec`, `#f0566a` | Launches that make or lose money |
 | `--ck` | `#d9600a` | `#f0a04b` | Clicks, and "our assumption" |
@@ -191,10 +193,10 @@ The engine and `RunConfig` do not change. The browser formats and lays out; it w
 |---|---|
 | `socio_sim/scenario/launches.py` (new) | 5,000 fixed, evenly spread launches: click rate, purchase rate, luck in the number of sales. No random numbers, so the same plan always gives the same 50. Several campaigns share a launch's luck |
 | `GET /api/runs/{id}/what-if` | Takes `price` and `cost` as well. Returns the 50 launches with their rates and sales, where 8 in 10 land, the share that loses, and what each lever does a fifth lower and higher |
-| `Report.crowd` | Everyone simulated (up to 3,000) instead of 300, with ads seen, clicks and purchases for each campaign |
-| `CampaignReport.days` (new) | For each day: views, first views, and by age how many had seen it and views so far |
+| `Report.people`, `CampaignReport.exposure` (new) | Everyone simulated (up to 3,000) instead of 300, with ads seen, clicks and purchases for each campaign. Replaces `Report.crowd` |
+| The same, by day | Views, first views and spending, and by age how many had seen it and views so far |
 | `Headline` | Where 8 in 10 launches land and how many of 50 lose money, for Runs |
-| Compare | Both plans' launches in the same order |
+| `GET /api/runs/{id}/against/{other}` (new) | Both plans' launches in the same order, and in how many the other plan leaves more |
 
 `Report.version` stays 1: no release has written one. The page asks at most once per drawn
 frame, and only the latest answer counts.

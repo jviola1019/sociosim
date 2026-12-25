@@ -2,25 +2,23 @@
 
 ## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE BUILD (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
 
-- **Done:** the owner approved plan 3; tasks 1 to 10 of 15 are built and pushed: shell,
+- **Done:** the owner approved plan 3; tasks 1 to 10 of 20 are built and pushed: shell,
   preferences, guided setup, review, running, runs list, starters and compare. Last task's
   check: 110 passed, 0 failed.
-- **Paused before task 11 (Summary):** on 2026-12-25 the owner asked for a more futuristic look
+- **Paused before task 11:** on 2026-12-25 the owner asked for a more futuristic look
   with more animated graphs and tables, not crowded, and only statistically meaningful content.
   The owner compared three prototypes and chose: one big picture per page (Summary: What if,
   Marketing: Crowd, Feed: Replay), deep indigo, motion when asked plus one opening, and 50
   possible launches labeled as guesses.
-- **Waiting for the owner's approval:** `docs/superpowers/specs/2026-12-25-new-look-design.md`,
-  with a mockup of all six pages (`docs/superpowers/specs/mockups/2026-12-25-look/`).
-- **Correction the owner must confirm:** the question said none of the 50 launches loses money.
-  With the reading that fits our own source, real rates land between the low and high guesses
-  half of the time, and 10 of 50 lose money (`docs/superpowers/specs/evidence/2026-12-25-launches/`).
-- **Not done:** on approval, update sections 6, 7 and 11 of the studio design and tasks 11 to 13
-  of plan 3, add tasks for the colors, the report fields and the launches, and have the plan
-  approved. No product code for the new look before that. Then tasks 11 to 15, the final review
-  and the pull request.
+- **Approved by the owner on 2026-12-25:** `docs/superpowers/specs/2026-12-25-new-look-design.md`
+  with a mockup of all six pages (`docs/superpowers/specs/mockups/2026-12-25-look/`), and the
+  reading of the guesses: a real rate lands between low and high half of the time, so 10 of 50
+  trail shoe launches lose money (`docs/superpowers/specs/evidence/2026-12-25-launches/`).
+- **Waiting for the owner's review:** plan 3, rewritten from task 11 on. It now has 20 tasks:
+  11 colors, 12 launches, 13 report, 14 Summary, 15 Runs and Compare, 16 Feed, 17 Marketing,
+  18 Evidence and export, 19 switch over, 20 documents. No product code before that review.
 - **Open checks:** the full suite, locked hashes and wheel build have not run since before plan 3
-  (planned for tasks 14 and 15). The test for progress announcements should be shown once more to
+  (planned for tasks 19 and 20). The test for progress announcements should be shown once more to
   fail when the page announces too often; the first try ran while the computer was out of memory.
 
 ## Context-Reset Packet — 2026-12-24 STUDIO INTERFACE PLAN (plan 3, branch feat/studio-03-interface, from main @ 3832a82)

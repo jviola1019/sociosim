@@ -7,6 +7,9 @@ will ship.
 **To open it,** open `index.html` in a browser. It needs no server and no internet.
 What you type stays in that browser. **Preferences** has a button to reset it.
 
+**Since 2026-12-25** the results, the runs list, Compare and all colors follow the
+[new look](../2026-12-25-look/README.md). Setup and Preferences keep the layout and wording here.
+
 ## What to look at
 
 | Page | What it shows | Built in plan |
