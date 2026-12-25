@@ -86,6 +86,30 @@ jobs:
       - name: No dead controls
         run: pytest -q tests/test_controls_live.py
 
+  # The built page is committed, so nobody needs Node to use SocioSim.
+  interface:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Types
+        run: npx tsc
+      - name: Tests
+        run: node --test "src/**/*.test.ts"
+      - name: The committed page is this source, built
+        run: |
+          npx vite build
+          git add --intent-to-add ../socio_sim/web/static/app
+          git diff --exit-code --stat -- ../socio_sim/web/static/app
+      - name: Known weaknesses in packages
+        run: npm audit
+
   # Ports, Ctrl+C, file names, uploads and file locks work differently on Windows.
   windows:
     runs-on: windows-latest

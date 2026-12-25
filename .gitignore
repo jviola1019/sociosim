@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+node_modules/
 out/
 .pytest_cache/
 .ipynb_checkpoints/

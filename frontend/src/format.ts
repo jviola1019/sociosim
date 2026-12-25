@@ -1,0 +1,83 @@
+// Every number, amount and date on the page, written the way the reader's browser
+// is set. The words around them stay English.
+import { DECIMALS, type Preferences } from "./api.gen.ts";
+
+export const LOCALE = new Intl.NumberFormat().resolvedOptions().locale;
+const WORDS = LOCALE.startsWith("en") ? LOCALE : "en";
+
+const formats = new Map<string, Intl.NumberFormat>();
+
+function show(n: number, options: Intl.NumberFormatOptions): string {
+  const key = JSON.stringify(options);
+  let format = formats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(LOCALE, { signDisplay: "negative", numberingSystem: "latn", ...options });
+    formats.set(key, format);
+  }
+  return format.format(n).replace("-", "−");
+}
+
+const exactly = (digits: number) => ({ minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** Amounts are whole cents, yen or fils. Never ask the browser how many go into
+ * one: it says 1 for forints, and the server 100. */
+export const decimals = (currency: string): number => DECIMALS[currency] ?? 2;
+
+export const money = (minor: number, currency: string, digits = decimals(currency)): string =>
+  show(minor / 10 ** decimals(currency), { style: "currency", currency, ...exactly(digits) });
+
+export const count = (n: number, digits = 0): string => show(n, exactly(digits));
+
+export const percent = (share: number, digits = 0): string => show(share, { style: "percent", ...exactly(digits) });
+
+export function range(a: number, b: number, write: (n: number) => string): string {
+  const from = write(a), to = write(b);
+  return from === to ? from : `${from} to ${to}`;
+}
+
+/** The amount in the reader's other currency, or null without a rate for it. */
+export function second(minor: number, currency: string, p: Preferences, digits?: number): string | null {
+  const rate = p.rates[`${currency}/${p.also_show}`];
+  if (!p.also_show || !rate) return null;
+  const amount = (minor / 10 ** decimals(currency)) * Number(rate.value);
+  return `about ${money(amount * 10 ** decimals(p.also_show), p.also_show, digits)}`;
+}
+
+/** "US dollars" */
+export function currencyName(code: string): string {
+  const parts = new Intl.NumberFormat(WORDS, { style: "currency", currency: code, currencyDisplay: "name" }).formatToParts(2);
+  const name = parts.find((p) => p.type === "currency")?.value ?? code;
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** An hour of a run, counted from its start. */
+export const clock = (hour: number): string =>
+  `day ${Math.floor(hour / 24) + 1}, ${String(hour % 24).padStart(2, "0")}:00`;
+
+export const day = (date: string): string =>
+  new Intl.DateTimeFormat(WORDS, { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
+
+/** For the server, and for a field someone types in: no groups, no "5.7e-5". */
+export const plain = (n: number, locale = "en-US"): string =>
+  n.toLocaleString(locale, { useGrouping: false, maximumFractionDigits: 12, numberingSystem: "latn" });
+
+const grouped = (digits: string, mark: string) =>
+  new RegExp(`^[1-9]\\d{0,2}(\\${mark}\\d{2,3})*\\${mark}\\d{3}$`).test(digits);
+
+/** A number as people write it: "1,200.50", "1.200,50", "$1,200", "1 200". Null
+ * if it cannot be read, or could be read in two ways that this does not settle. */
+export function readNumber(text: string, locale: string): number | null {
+  const bare = text.replace("−", "-").replace(/[\p{Sc}\s'’%]/gu, "").replace(/^(-?)[A-Z]{2,3}|[A-Z]{3}$/g, "$1");
+  const [, sign = "", digits = ""] = /^([+-]?)(\d[\d.,]*|[.,]\d+)$/.exec(bare) ?? [];
+  if (!digits) return null;
+  const at = Math.max(digits.lastIndexOf("."), digits.lastIndexOf(","));
+  if (at < 0) return Number(sign + digits);
+  const mark = digits.charAt(at), other = mark === "." ? "," : ".";
+  const localDecimal = (1.5).toLocaleString(locale, { numberingSystem: "latn" }).charAt(1);
+  const threeAfterOne = !digits.includes(other) && grouped(digits, mark);
+  if (digits.indexOf(mark) < at || (threeAfterOne && mark !== localDecimal))
+    return grouped(digits, mark) ? Number(sign + digits.replaceAll(mark, "")) : null;
+  const whole = digits.slice(0, at);
+  if (whole.includes(other) && !grouped(whole, other)) return null;
+  return Number(`${sign}${whole.replaceAll(other, "") || 0}.${digits.slice(at + 1) || 0}`);
+}

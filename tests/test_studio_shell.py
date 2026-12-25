@@ -1,0 +1,226 @@
+"""What surrounds every page, and Preferences, in a real browser."""
+
+import sqlite3
+
+import pytest
+
+from socio_sim.api.models import Rate
+from socio_sim.api.routes import preferences as routes
+from tests.studio import FILE, Studio, accessible
+
+expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
+
+
+def panel(page):
+    page.get_by_role("button", name="Preferences").click()
+    drawer = page.get_by_role("dialog", name="Preferences")
+    expect(drawer).to_be_visible()
+    return drawer
+
+
+def saved(page):
+    """Wait until what was changed is on the server."""
+    with page.expect_response(lambda r: r.request.method == "PUT"):
+        pass
+
+
+def test_shell_has_no_console_errors_and_no_outside_requests(studio, no_network):
+    page = studio.open()
+    expect(page).to_have_title("Runs | SocioSim Studio")
+    expect(page.get_by_role("link", name="Runs", exact=True)).to_have_attribute("aria-current", "page")
+    assert page.evaluate("document.fonts.ready.then(() => document.fonts.check('16px \"Schibsted Grotesk\"'))")
+    panel(page)
+    assert no_network == []                     # and the fixture looks at the browser's side
+
+
+def test_preferences_apply_at_once_and_survive_a_reload(studio):
+    page = studio.open()
+    drawer = panel(page)
+    before = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    drawer.get_by_label("Dark").check()
+    drawer.get_by_label("Less motion").check()
+    drawer.get_by_label("Also show amounts in").select_option("EUR")
+    drawer.get_by_label("Rate").fill("0.935")
+
+    def applied():
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") != before
+        assert page.evaluate("document.documentElement.dataset.motion") == "reduced"
+        expect(page.get_by_text("$5,000.00 is about €4,675.00.")).to_be_attached()
+    applied()
+    page.reload()                               # at once: nothing waits for a timer
+    page.locator("h1").wait_for()
+    applied()
+    kept = studio.live.ok("GET", "/api/preferences")["preferences"]
+    assert (kept["theme"], kept["rates"]) == ("dark", {
+        "USD/EUR": {"value": "0.935", "as_of": None, "source": "typed"}})
+    drawer = panel(page)
+    expect(drawer.get_by_label("Rate")).to_have_value("0.935")
+    drawer.get_by_label("Match device").first.check()
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == before
+
+
+def test_a_rate_is_read_the_way_people_write_it_and_never_cleared(studio):
+    page = studio.open(locale="de-DE")
+    drawer = panel(page)
+    drawer.get_by_label("Also show amounts in").select_option("EUR")
+    rate = drawer.get_by_label("Rate")
+    rate.fill("0,935")
+    saved(page)
+    assert studio.live.ok("GET", "/api/preferences")["preferences"]["rates"]["USD/EUR"]["value"] == "0.935"
+    rate.fill("0,9x")
+    expect(drawer.get_by_text("Enter a rate")).to_have_count(0)         # not while typing
+    for odd in ("0,9x", "0", "-1"):
+        rate.fill(odd)
+        rate.blur()
+        expect(drawer.get_by_text("Enter a rate above 0, such as 0.93.")).to_be_visible()
+        expect(rate).to_have_value(odd)
+        assert rate.get_attribute("aria-invalid") == "true"
+    rate.fill("0,9")
+    expect(rate).not_to_have_attribute("aria-invalid", "true")
+
+
+def test_rate_button_offline_says_why_and_lets_you_type_one(studio, no_network):
+    studio.expect_error("503")
+    page = studio.open()
+    drawer = panel(page)
+    drawer.get_by_label("Also show amounts in").select_option("GBP")
+    expect(drawer.get_by_text("No rate yet.")).to_be_visible()
+    assert no_network == []                     # choosing a currency asks nobody
+    drawer.get_by_role("button", name="Get today's rate").click()
+    expect(drawer.get_by_role("alert").filter(has_text="Check your connection, or type a rate.")).to_be_visible()
+    assert no_network == ["www.ecb.europa.eu"]
+    drawer.get_by_label("Rate").fill("0.78")
+    expect(drawer.get_by_text("$5,000.00 is about £3,900.00.")).to_be_visible()
+    expect(drawer.get_by_text("Typed in by you.")).to_be_visible()
+
+
+def test_todays_rate_shows_its_date_and_source(studio, monkeypatch):
+    monkeypatch.setattr(routes, "fetch_rate", lambda base, quote: Rate(value="0.776064", as_of="2026-12-24", source="ECB"))
+    drawer = panel(studio.open())
+    drawer.get_by_label("Also show amounts in").select_option("GBP")
+    drawer.get_by_role("button", name="Get today's rate").click()
+    expect(drawer.get_by_role("status").filter(
+        has_text="European Central Bank, December 24, 2026. For information only.")).to_be_visible()
+    expect(drawer.get_by_label("Rate")).to_have_value("0.776064")
+
+
+def test_escape_closes_preferences_and_returns_focus(studio):
+    page = studio.open()
+    button = page.get_by_role("button", name="Preferences")
+    button.focus()
+    page.keyboard.press("Enter")
+    drawer = page.get_by_role("dialog", name="Preferences")
+    expect(drawer).to_be_visible()
+    for _ in range(25):                         # the page behind cannot be reached
+        page.keyboard.press("Tab")
+        assert page.evaluate("document.activeElement === document.body || !!document.activeElement.closest('dialog')")
+    page.keyboard.press("Escape")
+    expect(drawer).to_be_hidden()
+    expect(button).to_be_focused()
+    button.click()
+    page.mouse.click(20, 400)                   # beside the panel
+    expect(drawer).to_be_hidden()
+
+
+def test_keyboard_goes_straight_to_the_page(studio):
+    page = studio.open()
+    page.keyboard.press("Tab")
+    expect(page.get_by_role("link", name="Skip to the page")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator("main")).to_be_focused()
+    expect(page.get_by_role("heading", name="Runs")).to_be_visible()        # the address did not change
+
+
+def test_an_address_that_leads_nowhere_says_so(studio):
+    page = studio.open("/plans/x/money")
+    expect(page.get_by_role("heading", name="Nothing here")).to_be_visible()
+    page.get_by_role("link", name="Go to your runs").click()
+    expect(page.get_by_role("heading", name="Runs")).to_be_focused()
+
+
+def test_shared_server_asks_for_the_token_in_the_page(chromium, start):
+    from tests.studio import Screen
+    studio = Screen(chromium, start(token="let me in", expose_token=False))
+    studio.expect_error("403")
+    page = studio.open()
+    field = page.get_by_label("Access token")
+    field.fill("a guess")
+    page.get_by_role("button", name="Open SocioSim").click()
+    expect(page.get_by_text("That token was not accepted.")).to_be_visible()
+    field.fill(" let me in ")
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("heading", name="Runs")).to_be_visible()
+    panel(page).get_by_label("Dark").check()
+    saved(page)
+    page.reload()                               # not asked again in this window
+    expect(page.get_by_role("heading", name="Runs")).to_be_visible()
+    studio.close()
+
+
+def test_page_left_open_survives_a_restart(studio, start):
+    studio.expect_error("Failed to load resource")      # refused, then a new token
+    page = studio.open()
+    port = studio.live.server.port
+    studio.live.server.stop()
+    panel(page).get_by_label("Dark").check()
+    expect(page.get_by_text("Your preferences were not saved. SocioSim isn't answering.")).to_be_visible()
+    again = Studio(studio.live.store, token="another", port=port)
+    page.get_by_label("Light").check()
+    saved(page)
+    expect(page.get_by_text("Your preferences were not saved.")).to_be_hidden()
+    assert studio.live.store.preferences()["theme"] == "light"
+    studio.live.server = again.server
+
+
+def test_socio_sim_not_running_says_so_and_tries_again(studio):
+    studio.expect_error("Failed to load resource")
+    page = studio.open()
+    page.route("**/api/meta", lambda route: route.abort())
+    page.reload()
+    expect(page.get_by_role("alert")).to_contain_text("SocioSim isn't answering.")
+    page.unroute("**/api/meta")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.get_by_role("heading", name="Runs")).to_be_visible()
+
+
+def test_backup_and_delete_everything(studio, tmp_path):
+    studio.expect_error("422")
+    studio.live.plan(FILE)
+    (tmp_path / "studio.db.before-studio.bak").write_text("an older copy")
+    page = studio.open()
+    drawer = panel(page)
+    drawer.get_by_label("Dark").check()
+    expect(drawer.get_by_text(str(tmp_path.resolve()))).to_be_visible()
+    with page.expect_download() as download:
+        drawer.get_by_role("button", name="Back up plans and runs").click()
+    copy = tmp_path / "copy.db"
+    download.value.save_as(copy)
+    assert sqlite3.connect(copy).execute("SELECT name FROM plans").fetchall() == [("Small",)]
+    expect(drawer.get_by_text(f"Saved as {download.value.suggested_filename}, in your downloads.")).to_be_visible()
+
+    drawer.locator("summary").click()
+    words = drawer.get_by_label("Type “delete everything” to confirm")
+    words.fill("delete")
+    drawer.get_by_role("button", name="Delete everything").click()
+    expect(drawer.get_by_role("alert").filter(has_text='Type "delete everything" to confirm.')).to_be_visible()
+    assert studio.live.ok("GET", "/api/plans")["plans"]
+    words.fill("Delete everything")
+    words.press("Enter")
+    expect(drawer.get_by_role("status").filter(has_text="Everything is deleted.")).to_contain_text("before-studio.bak")
+    assert studio.live.ok("GET", "/api/plans")["plans"] == []
+    expect(drawer.get_by_label("Match device").first).to_be_checked()
+    assert page.evaluate("document.documentElement.dataset.theme") is None
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("width", [1440, 700, 390, 320])
+def test_shell_and_preferences_are_accessible(studio, theme, width):
+    page = studio.open(theme=theme, width=width)
+    accessible(page)
+    drawer = panel(page)
+    drawer.get_by_label("Also show amounts in").select_option("EUR")
+    drawer.get_by_label("Rate").fill("x")
+    drawer.locator("summary").click()
+    expect(drawer.get_by_text("Enter a rate above 0")).to_be_visible()
+    accessible(page)
+    assert drawer.evaluate("d => d.scrollWidth <= d.clientWidth")

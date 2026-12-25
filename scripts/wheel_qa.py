@@ -27,7 +27,10 @@ REQUIRED_DATA = (
 )
 # The console (its server and its page) and the scenario file format.
 REQUIRED_FILES = ("socio_sim/api/app.py", "socio_sim/web/static/index.html",
-                  "socio_sim/scenario/definition.py")
+                  "socio_sim/scenario/definition.py",
+                  *(f"socio_sim/web/static/app/{name}" for name in (
+                      "index.html", "app.js", "style.css", "icon.svg", "licenses.txt",
+                      "SchibstedGrotesk.woff2")))
 EXPECTED_ROLE_COUNTS = {"feed-cover-v4-": 48, "ad-creative-v4-": 32,
                         "editorial-v4-": 16}
 

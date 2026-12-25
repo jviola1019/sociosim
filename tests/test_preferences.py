@@ -1,6 +1,5 @@
 """Preferences, the daily exchange rate, a backup, and deleting everything."""
 
-import socket
 import sqlite3
 import threading
 from datetime import date
@@ -97,20 +96,6 @@ def test_an_answer_that_never_ends_is_given_up_on(ecb, monkeypatch):
 def test_currency_not_in_the_file_says_so(ecb):
     with pytest.raises(RateUnavailable, match=r"^The European Central Bank has no rate for KWD\. Type one instead\.$"):
         fetch_rate("USD", "KWD")
-
-
-@pytest.fixture
-def no_network(monkeypatch):
-    """Every address looked up outside this computer, which then fails."""
-    outside, real = [], socket.getaddrinfo
-
-    def look_up(host, *args, **kwargs):
-        if host in ("127.0.0.1", "localhost", "::1"):
-            return real(host, *args, **kwargs)
-        outside.append(host)
-        raise OSError("no network")
-    monkeypatch.setattr(socket, "getaddrinfo", look_up)
-    return outside
 
 
 def test_only_the_button_goes_online(live, no_network):

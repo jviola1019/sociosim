@@ -32,13 +32,14 @@ class LiveServer:
 def start_live_server(*, token: str | None = None, expose_token: bool = True,
                       store: RunStore | None = None,
                       max_body_bytes: int | None = None,
-                      rate_limiter: RateLimiter | None = None) -> LiveServer:
+                      rate_limiter: RateLimiter | None = None,
+                      port: int = 0) -> LiveServer:
     store = store or RunStore()
     server = make_server(ServerState(
         store=store, jobs=JobRunner(store), access_token=token,
         expose_token=expose_token, max_body_bytes=max_body_bytes or MAX_BODY_BYTES,
         rate_limiter=rate_limiter))
-    sock = socket.create_server(("127.0.0.1", 0))
+    sock = socket.create_server(("127.0.0.1", port))
     port = sock.getsockname()[1]
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()

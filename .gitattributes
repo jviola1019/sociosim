@@ -1,0 +1,3 @@
+# The page is built on Windows and on Linux, and both must read and write the same bytes.
+frontend/** text=auto eol=lf
+socio_sim/web/static/app/** -text
