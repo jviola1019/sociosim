@@ -31,6 +31,17 @@ export interface AdRules {
   daily_limit?: number;
 }
 
+export interface Against {
+  measure: "kept" | "sales";
+  same: boolean;
+  a: Launches;
+  b: Launches;
+  a_better: number;
+  b_better: number;
+  a_loss: number | null;
+  b_loss: number | null;
+}
+
 export interface AgeModeration {
   age: number;
   harmful: number;
@@ -162,6 +173,9 @@ export interface Headline {
   kept_minor: number | null;
   simulated_people: number;
   random_seed: number;
+  low_minor: number | null;
+  high_minor: number | null;
+  losing: number | null;
 }
 
 export interface Input {
@@ -188,12 +202,34 @@ export interface Job {
   error: string | null;
 }
 
+export interface Launch {
+  click_rate: number;
+  purchase_rate: number;
+  sales: number;
+  value: number | null;
+}
+
+export interface Launches {
+  measure: "kept" | "sales" | "cost_per_sale";
+  shown: Launch[];
+  low: number | null;
+  high: number | null;
+  failing: number | null;
+  text: string;
+}
+
 export interface Moderation {
   harmful: number;
   flagged: number;
   removed_at_once: number;
   removed_in_all: number;
   removed_by_mistake: number;
+}
+
+export interface Move {
+  lever: "click" | "buy" | "price" | "cost";
+  lower: number;
+  higher: number;
 }
 
 export interface NewPlan {
@@ -446,6 +482,12 @@ export interface VisitItem {
   likes: number | null;
   views: number | null;
   hours_ago: number | null;
+}
+
+export interface WhatIf {
+  verdict: Verdict;
+  launches: Launches | null;
+  moves: Move[];
 }
 
 export const DECIMALS: Record<string, number> = { USD: 2, EUR: 2, GBP: 2, AUD: 2, BRL: 2, CAD: 2, CHF: 2, CNY: 2, CZK: 2, DKK: 2, HKD: 2, HUF: 2, IDR: 2, ILS: 2, INR: 2, MXN: 2, MYR: 2, NOK: 2, NZD: 2, PHP: 2, PLN: 2, RON: 2, SEK: 2, SGD: 2, THB: 2, TRY: 2, ZAR: 2, JPY: 0, KRW: 0, ISK: 0, KWD: 3, BHD: 3, JOD: 3, OMR: 3, TND: 3 };

@@ -10,6 +10,8 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, Field
 
 from socio_sim.scenario.definition import Problem, Text
+from socio_sim.scenario.launches import Against as Against      # answers of their own, sent as they are
+from socio_sim.scenario.launches import WhatIf as WhatIf
 from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.report import Headline, Input, Report
 

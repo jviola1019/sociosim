@@ -12,12 +12,12 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 
-from socio_sim.api.models import Job, Rename, RunDetail, RunRow, Runs
+from socio_sim.api.models import Against, Job, Rename, RunDetail, RunRow, Runs, WhatIf
 from socio_sim.api.run_request import build_config, normalize_campaign_specs
 from socio_sim.api.state import ServerState, State
-from socio_sim.scenario.definition import Share
-from socio_sim.scenario.judge import Verdict, judge
-from socio_sim.scenario.report import Report
+from socio_sim.scenario import launches
+from socio_sim.scenario.definition import Minor, Price, Scenario, Share
+from socio_sim.scenario.report import Report, figures_of
 
 router = APIRouter(prefix="/api")
 
@@ -116,20 +116,34 @@ def restore_run(state: State, run_id: str) -> dict[str, bool]:
     return {"restored": True}
 
 
-@router.get("/runs/{run_id}/what-if")
-def what_if(state: State, run_id: str, campaign: Annotated[int, Query(ge=0)],
-            click: Share, buy: Share) -> Verdict:
-    """The verdict if these were the rates, worked out from the saved run."""
+def _finished(state: ServerState, run_id: str) -> tuple[Scenario, dict]:
     run = _found(state, run_id)
     if "report" not in run:
         raise HTTPException(
             404, "This run was saved before SocioSim kept plans, so it can only be read.")
     report = Report.model_validate(run["report"])
-    if campaign >= len(report.campaigns):
+    return report.scenario, figures_of(report)
+
+
+@router.get("/runs/{run_id}/what-if")
+def what_if(state: State, run_id: str, campaign: Annotated[int | None, Query(ge=0)] = None,
+            click: Share | None = None, buy: Share | None = None, price: Price | None = None,
+            cost: Minor | None = None) -> WhatIf:
+    """The verdict and 50 possible launches with other rates, price or product cost, worked
+    out from the saved run. Without `campaign`: the whole plan as it ran."""
+    scenario, figures = _finished(state, run_id)
+    if campaign is None and any(x is not None for x in (click, buy, price, cost)):
+        raise HTTPException(422, "Choose the campaign to change.")
+    if campaign is not None and campaign >= len(figures["campaigns"]):
         raise HTTPException(404, "unknown campaign")
-    figures = {"campaigns": [{"views": c.views, "spend_minor": c.spend_minor,
-                              "clicks": c.verdict.expected.clicks} for c in report.campaigns]}
-    return judge(report.scenario, figures, campaign, click_rate=click, purchase_rate=buy)
+    return launches.what_if(scenario, figures, campaign, click_rate=click, purchase_rate=buy,
+                            price_minor=price, unit_cost_minor=cost)
+
+
+@router.get("/runs/{run_id}/against/{other_id}")
+def against(state: State, run_id: str, other_id: str) -> Against | None:
+    """Two runs under the same 50 possible launches. None: no ads ran in one of them."""
+    return launches.against(_finished(state, run_id), _finished(state, other_id))
 
 
 @router.get("/runs/{run_id}/export")

@@ -26,6 +26,7 @@ from socio_sim.scenario.compile import (MAX_WEEKS, CompiledRun, longest_weeks,
                                         total_budget_minor)
 from socio_sim.scenario.definition import Control, Scenario
 from socio_sim.scenario.judge import Verdict, judge, judge_plan
+from socio_sim.scenario.launches import launches
 from socio_sim.scenario.results import RIVALS_NOTE, assumed_rates
 
 CROWD_SIZE = 300                # people drawn on the page
@@ -218,17 +219,30 @@ class Headline(BaseModel):
     kept_minor: int | None
     simulated_people: int
     random_seed: int
+    # Money left, over 50 possible launches. None: product cost not entered, no ads shown, or a
+    # run saved before SocioSim worked these out.
+    low_minor: int | None = None
+    high_minor: int | None = None
+    losing: int | None = None
+
+
+def figures_of(r: Report) -> dict:
+    """What the verdict and the launches need of a finished run."""
+    return {"campaigns": [{"views": c.views, "spend_minor": c.spend_minor,
+                           "clicks": c.verdict.expected.clicks} for c in r.campaigns]}
 
 
 def headline(r: Report) -> Headline:
-    e = r.plan.expected
+    e, possible = r.plan.expected, launches(r.scenario, figures_of(r), measure="kept")
     return Headline(
         currency=r.scenario.currency, verdict=r.plan.text, tone=r.plan.tone,
         views=sum(c.views for c in r.campaigns), saw=r.saw,
         spend_minor=sum(c.spend_minor for c in r.campaigns), sales=e.sales,
         sales_value_minor=e.sales_value_minor, return_on_spend=e.return_on_spend,
         kept_minor=e.kept_minor, simulated_people=r.simulated_people,
-        random_seed=r.scenario.run.random_seed)
+        random_seed=r.scenario.run.random_seed,
+        **({"low_minor": possible.low, "high_minor": possible.high, "losing": possible.failing}
+           if possible else {}))
 
 
 def build_report(s: Scenario, c: CompiledRun, a: Analysis, figures: dict) -> Report:
@@ -351,6 +365,11 @@ def inputs(s: Scenario) -> list[Input]:
     found.append(Input(
         path="", label="Differences between groups of buyers", value="None", unit="", source="assumption",
         note="Age and interest decide who sees an ad. They do not change how likely someone is to buy."))
+    found.append(Input(
+        path="", label="Real rate lands between low and high guess", value="Half of the time", unit="",
+        source="assumption",
+        note="A real rate lands between its low and high guess half of the time. This is our assumption. "
+             "The click rates of 15 large US Facebook campaigns spread about this much."))
     if s.rivals:
         found.append(Input(path="", label="Rivals", value="Buy like your longest campaign", unit="",
                            source="assumption", note=RIVALS_NOTE))

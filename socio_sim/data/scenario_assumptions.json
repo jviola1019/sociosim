@@ -455,6 +455,26 @@
       "rationale": "Clicks: the quarter points of the 15 campaigns behind the click rate, 0.38% and 1.14%, are half and one and a half times their middle, 0.76% (Gordon et al. 2019, Table 1; ev.external_aggregate.gordon_2019). Purchases: our own choice; no source."
     },
     {
+      "id": "assumption.scenario.guesses_hold",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "How often a real rate lands between the low and the high guess",
+      "path": "socio_sim.scenario.launches.GUESSES_HOLD",
+      "value": 0.5,
+      "units": "share of launches",
+      "scope": "50 possible launches; follows from how the guesses are read, cannot be changed",
+      "rationale": "Owner's decision of 2026-12-25. Our low and high click guesses are the quarter points of 15 US Facebook campaigns (Gordon et al. 2019, Table 1; ev.external_aggregate.gordon_2019), so half of them lie between. For purchase rates, and for guesses a user enters, it is an assumption without a source. If each guess were missed only 1 time in 10, fewer launches of the trail shoe example would lose money; docs/superpowers/specs/evidence/2026-12-25-launches compares eight readings."
+    },
+    {
+      "id": "assumption.scenario.seed_spread",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Two results closer than this read as about the same",
+      "path": "socio_sim.scenario.launches.SEED_SPREAD",
+      "value": 0.08,
+      "units": "share of the smaller one",
+      "scope": "Comparing two runs",
+      "rationale": "Eight runs of one plan with 300 people, each with its own random seed, gave back up to 8% more or less for each dollar. A smaller gap may be chance."
+    },
+    {
       "id": "assumption.scenario.connections",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Typical connections per person",

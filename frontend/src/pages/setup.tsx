@@ -524,6 +524,7 @@ function Advertising(props: StepProps) {
       <Control path="worth_it_if" help={shared("worth_it_if")} />
       {get(full, "worth_it_if") === "target" && <Control path="target_cost_minor" />}
       <More title="Clicks and purchases" hint="low, expected and high guesses">
+        <p className="small soft">Pick a low and a high that the real rate is as likely to land between as outside.</p>
         <Guesses key={`${at}.click`} path={`${at}.click_rate`} />
         <Guesses key={`${at}.buy`} path={`${at}.purchase_rate`} />
       </More>

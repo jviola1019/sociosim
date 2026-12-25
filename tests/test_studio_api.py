@@ -14,7 +14,7 @@ from socio_sim.api.routes.plans import STARTERS
 from socio_sim.api.security import RateLimiter
 from socio_sim.scenario import Scenario, iter_controls
 from socio_sim.scenario.definition import check_file
-from socio_sim.scenario.judge import Verdict
+from socio_sim.scenario.launches import Against, WhatIf
 from socio_sim.scenario.report import Report
 from socio_sim.storage import RunStore
 from tests.studio import BLANK, FILE, JSON
@@ -243,17 +243,77 @@ def test_a_body_that_is_no_plan_gets_a_plain_answer(live, body):
 def test_what_if_agrees_with_the_verdict_and_needs_no_run(live):
     run = live.run(FILE)
     verdict = run["report"]["campaigns"][0]["verdict"]
-    at = f"/api/runs/{run['id']}/what-if?campaign=0"
+    at = f"/api/runs/{run['id']}/what-if"
     click, buy = (verdict["expected"][k] for k in ("click_rate", "purchase_rate"))
-    same = Verdict.model_validate(live.ok("GET", f"{at}&click={click}&buy={buy}"))
-    assert same.text == verdict["text"]
-    assert same.expected.sales == pytest.approx(verdict["expected"]["sales"])
-    twice = live.ok("GET", f"{at}&click={click}&buy={2 * buy}")
-    assert twice["expected"]["sales"] == pytest.approx(2 * verdict["expected"]["sales"])
+    same = WhatIf.model_validate(live.ok("GET", f"{at}?campaign=0&click={click}&buy={buy}"))
+    assert same.verdict.text == verdict["text"]
+    assert same.verdict.expected.sales == pytest.approx(verdict["expected"]["sales"])
+    twice = live.ok("GET", f"{at}?campaign=0&click={click}&buy={2 * buy}")
+    assert twice["verdict"]["expected"]["sales"] == pytest.approx(2 * verdict["expected"]["sales"])
+    whole = WhatIf.model_validate(live.ok("GET", at))
+    assert whole.verdict.model_dump() == run["report"]["plan"] and whole.moves == []
+    assert len(whole.launches.shown) == 50
     assert len(live.ok("GET", "/api/runs")["saved"]) == 1
-    assert live("GET", f"{at}&click=2&buy=0")[0] == 422
-    assert live("GET", f"/api/runs/{run['id']}/what-if?campaign=1&click=0&buy=0")[0] == 404
-    assert live("GET", "/api/runs/none/what-if?campaign=0&click=0&buy=0")[0] == 404
+    assert live("GET", f"{at}?campaign=0&click=2")[0] == 422
+    assert live("GET", f"{at}?campaign=1")[0] == 404
+    assert live("GET", "/api/runs/none/what-if")[0] == 404
+
+
+def test_what_if_moves_price_and_cost_and_needs_a_campaign(live):
+    run = live.run(FILE)
+    at, plan = f"/api/runs/{run['id']}/what-if", run["report"]["plan"]["expected"]
+    dearer = live.ok("GET", f"{at}?campaign=0&price={2 * FILE['products'][0]['price_minor']}")["verdict"]["expected"]
+    assert dearer["sales_value_minor"] == pytest.approx(2 * plan["sales_value_minor"], abs=1)
+    free = live.ok("GET", f"{at}?campaign=0&cost=0")
+    assert free["verdict"]["expected"]["kept_minor"] > plan["kept_minor"]
+    assert "cost" not in [m["lever"] for m in free["moves"]]        # a fifth of nothing is nothing
+    for lever in ("click=0.1", "buy=0.1", "price=100", "cost=100"):
+        assert live("GET", f"{at}?{lever}") == (422, {"error": "Choose the campaign to change."})
+    for wrong in ("price=0", "cost=-1", "price=1.5"):
+        assert live("GET", f"{at}?campaign=0&{wrong}")[0] == 422
+
+
+def test_what_if_answers_quickly(live):
+    at = f"/api/runs/{live.run(FILE)['id']}/what-if?campaign=0"
+    live.ok("GET", at)                                              # the first one works out the luck
+    started = time.perf_counter()
+    for i in range(20):
+        live.ok("GET", f"{at}&click={i / 1000}")
+    assert time.perf_counter() - started < 1
+
+
+def test_two_runs_against_each_other(live):
+    large = copy.deepcopy(FILE)
+    large["campaigns"][0]["budget_minor"] *= 2
+    a, b = live.run(FILE)["id"], live.run(large)["id"]
+    found = Against.model_validate(live.ok("GET", f"/api/runs/{a}/against/{b}"))
+    assert not found.same and found.b_better > found.a_better
+    assert Against.model_validate(live.ok("GET", f"/api/runs/{a}/against/{a}")).same
+    for path in (f"{a}/against/none", f"none/against/{a}"):
+        assert live("GET", f"/api/runs/{path}") == (404, {"error": "unknown run"})
+
+
+def test_list_of_runs_says_how_many_launches_lose(live):
+    file = copy.deepcopy(FILE)
+    run = live.run(file)["id"]
+    shown = live.ok("GET", f"/api/runs/{run}/what-if")["launches"]
+    head = live.ok("GET", "/api/runs")["saved"][0]["headline"]
+    assert (head["low_minor"], head["high_minor"], head["losing"]) == (
+        shown["low"], shown["high"], shown["failing"])
+    del file["products"][0]["unit_cost_minor"]
+    live.run(file)
+    head = live.ok("GET", "/api/runs")["saved"][0]["headline"]
+    assert head["low_minor"] is head["high_minor"] is head["losing"] is None
+
+
+def test_a_list_row_saved_before_this_still_opens(live):
+    run = live.run(FILE)
+    head = {k: v for k, v in run["headline"].items() if k not in ("low_minor", "high_minor", "losing")}
+    live.store.save_run("before", name="Before", scenario=FILE, plan_hash="x", headline=head,
+                        report=run["report"], elapsed_s=1.0)
+    old = next(r for r in live.ok("GET", "/api/runs")["saved"] if r["id"] == "before")["headline"]
+    assert old["low_minor"] is old["high_minor"] is old["losing"] is None
+    assert old["views"] == head["views"]
 
 
 def test_rename_delete_and_undo_a_run(live):
@@ -306,7 +366,7 @@ def test_put_has_the_same_limits_as_post(start, live):
 
 @pytest.mark.parametrize("path", [
     "/api/controls", "/api/plans", "/api/plans/x", "/api/job/x", "/api/runs", "/api/runs/x",
-    "/api/runs/x/what-if?campaign=0&click=0&buy=0", "/api/anything-added-later"])
+    "/api/runs/x/what-if", "/api/runs/x/against/y", "/api/anything-added-later"])
 def test_reads_need_the_token_when_the_server_is_shared(start, path):
     shared = start(token="s3cret", expose_token=False)
     assert shared("GET", path) == (403, {"error": "missing or invalid access token"})

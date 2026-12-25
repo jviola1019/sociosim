@@ -404,3 +404,12 @@ def test_setup_is_accessible(studio, step, theme, width):
         on_next(page)
         expect(page.get_by_role("group", name="Fix 5 things to continue")).to_be_visible()
     accessible(page)
+
+
+def test_says_how_the_low_and_high_guesses_are_read(studio):
+    page, _ = setup(studio, FILE, "advertising")
+    expect(section(page, "Clicks and purchases")).to_contain_text(
+        "Pick a low and a high that the real rate is as likely to land between as outside.")
+    page.goto(page.url.replace("advertising", "review"))
+    expect(page.locator("main")).to_contain_text(
+        "A real rate lands between its low and high guess half of the time. This is our assumption.")
