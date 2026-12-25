@@ -2,11 +2,14 @@
 
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#fff,#11162a); --surface:light-dark(#fff,#1a2038); --well:light-dark(#f2f3f7,#1a2038);
-  --line:light-dark(#dcdfe8,#2e3657); --edge:light-dark(#767d97,#7a86b0);
-  --ink:light-dark(#14182b,#eef0f8); --soft:light-dark(#525970,#aab2cf);
-  --accent:light-dark(#1f45d8,#8ca6ff); --on-accent:light-dark(#fff,#0d1226); --tint:light-dark(#e9eefe,#232d55);
-  --bad:light-dark(#b3261e,#ff9d94);
+  --bg:light-dark(#f4f6fd,#0d1030); --surface:light-dark(#fff,#151a42); --well:light-dark(#e4e9fa,#1c2250);
+  --line:light-dark(#ccd4ee,#2b3266); --edge:light-dark(#68729e,#727dba);
+  --ink:light-dark(#11163a,#eef1ff); --soft:light-dark(#4d567f,#abb4dc);
+  --accent:light-dark(#2a4fc4,#9bb8ff); --on-accent:light-dark(#fff,#0d1030); --tint:light-dark(#dfe6fb,#202858);
+  --bad:light-dark(#b3203a,#ff8f9d);
+  /* Charts: no ads to many ads; launches that make or lose money; clicks, and what we assume. */
+  --s0:light-dark(#7680aa,#7a86bf); --s1:light-dark(#93adf0,#3a55b4); --s2:light-dark(#5479e0,#5f82ec); --s3:light-dark(#2a4fc4,#9bb8ff); --s4:light-dark(#10256e,#e0e9ff);
+  --gain:light-dark(#3a62d6,#5f82ec); --loss:light-dark(#c42a3c,#f0566a); --ck:light-dark(#d9600a,#f0a04b);
   --out:cubic-bezier(.23,1,.32,1); --inout:cubic-bezier(.77,0,.175,1); --drawer:cubic-bezier(.32,.72,0,1);
   --page:1200px;
 }

@@ -33,6 +33,30 @@ def test_shell_has_no_console_errors_and_no_outside_requests(studio, no_network)
     assert no_network == []                     # and the fixture looks at the browser's side
 
 
+COLORS = {      # section 6 of the new look design: light, dark
+    "--bg": ("#f4f6fd", "#0d1030"), "--surface": ("#ffffff", "#151a42"), "--well": ("#e4e9fa", "#1c2250"),
+    "--line": ("#ccd4ee", "#2b3266"), "--edge": ("#68729e", "#727dba"), "--ink": ("#11163a", "#eef1ff"),
+    "--soft": ("#4d567f", "#abb4dc"), "--accent": ("#2a4fc4", "#9bb8ff"), "--on-accent": ("#ffffff", "#0d1030"),
+    "--s0": ("#7680aa", "#7a86bf"), "--s1": ("#93adf0", "#3a55b4"), "--s2": ("#5479e0", "#5f82ec"),
+    "--s3": ("#2a4fc4", "#9bb8ff"), "--s4": ("#10256e", "#e0e9ff"), "--gain": ("#3a62d6", "#5f82ec"),
+    "--loss": ("#c42a3c", "#f0566a"), "--ck": ("#d9600a", "#f0a04b")}
+
+
+@pytest.mark.parametrize("which, theme", [(0, "light"), (1, "dark")])
+def test_colors_are_the_designs(studio, which, theme):
+    page = studio.open(theme=theme)
+    shown = page.evaluate("""names => names.map(name => {
+        const e = document.body.appendChild(document.createElement("i"));
+        e.style.color = `var(${name})`;
+        const rgb = getComputedStyle(e).color.match(/\\d+/g).map(Number);
+        e.remove();
+        return "#" + rgb.map(n => n.toString(16).padStart(2, "0")).join("");
+    })""", list(COLORS))
+    assert dict(zip(COLORS, shown)) == {name: pair[which] for name, pair in COLORS.items()}
+    red, green, blue = (int(COLORS["--bg"][which][i:i + 2], 16) for i in (1, 3, 5))
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == f"rgb({red}, {green}, {blue})"
+
+
 def test_preferences_apply_at_once_and_survive_a_reload(studio):
     page = studio.open()
     drawer = panel(page)
