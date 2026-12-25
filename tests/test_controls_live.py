@@ -21,6 +21,7 @@ from socio_sim.config import HARMFUL_CATEGORIES, _default_base_rates
 from socio_sim.engine import Simulation
 from socio_sim.scenario import Scenario, iter_controls
 from socio_sim.scenario.compile import compile_scenario
+from socio_sim.scenario.judge import judge_plan, lead_figure
 from socio_sim.scenario.results import real_size_results
 
 SEEDS = (1, 2, 3)
@@ -127,6 +128,17 @@ CASES = [
     ads("campaigns[].max_cpm_minor", 400, 1_600, "ad views", "up"),
     ads("campaigns[].click_rate", 0.01, 0.04, "return on spend", "up"),
     ads("campaigns[].purchase_rate", 0.05, 0.2, "return on spend", "up"),
+    # The verdict
+    ads("goal", "sales", "known", "lead figure", "changes"),
+    # About $30 left from each of 10 sales, against $250 of ads: enough, but not at the low guesses.
+    ads("worth_it_if", "pays", "target", "verdict", "changes",
+        given={"products[].unit_cost_minor": 2_000, "target_cost_minor": 100_000}),
+    ads("target_cost_minor", 100, 100_000, "verdict", "changes", given={"worth_it_if": "target"}),
+    ads("products[].unit_cost_minor", 1_000, 4_000, "left after ads", "down"),
+    ads("campaigns[].click_rate_low", 0.001, 0.005, "low sales", "up"),
+    ads("campaigns[].click_rate_high", 0.01, 0.05, "high sales", "up"),
+    ads("campaigns[].purchase_rate_low", 0.01, 0.04, "low sales", "up"),
+    ads("campaigns[].purchase_rate_high", 0.06, 0.2, "high sales", "up"),
     ads("campaigns[].only_ages", [], ["25-34"], "ad views", "down"),
     ads("campaigns[].only_interests", [], ["sports"], "ad views", "down"),
     # Rivals
@@ -146,6 +158,7 @@ def _outcome(scenario_file: str) -> dict:
     result = Simulation(c.config, campaigns=c.campaigns(c.config)).run(write=False)
     seen = summarize_run(result)
     real = real_size_results(result, s, c)
+    verdict = judge_plan(s, real)
     yours, measured = real["campaigns"][0], seen["ads"]["c0"]
     return {
         "harmful views": seen["harmful_exposure"]["rate"],
@@ -162,6 +175,11 @@ def _outcome(scenario_file: str) -> dict:
         "ad clicks": yours["clicks"],
         "spend": yours["spend_minor"],
         "return on spend": yours["return_on_spend"],
+        "lead figure": lead_figure(s, real),
+        "verdict": verdict.text,
+        "left after ads": verdict.expected.kept_minor,
+        "low sales": verdict.low.sales,
+        "high sales": verdict.high.sales,
         # What the simulation sells, not the entered number repeated.
         "normal sales": sum(e["data"]["campaign_id"] == "c0"
                             for e in result.log.by_kind("organic_conversion")),

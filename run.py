@@ -295,6 +295,7 @@ def run_scenario(path: Path, out_dir: str | None = None) -> int:
     from socio_sim.scenario.compile import (MAX_WEEKS, compile_scenario, longest_weeks,
                                             total_budget_minor)
     from socio_sim.scenario.definition import read_scenario
+    from socio_sim.scenario.judge import judge, judge_plan, lead_figure
     from socio_sim.scenario.money import to_major
     from socio_sim.scenario.results import real_size_results
     from socio_sim.scenario.run_size import expected_load
@@ -326,23 +327,39 @@ def run_scenario(path: Path, out_dir: str | None = None) -> int:
         out = new_run_folder(out.parent, out.name)
     a = run_and_analyze(replace(c.config, out_dir=str(out)), campaigns_fn=c.campaigns)
     results = real_size_results(a.result, s, c)
+    verdicts = [judge(s, results, i) for i in range(len(s.campaigns))]
+    plan, (lead, amount) = judge_plan(s, results), lead_figure(s, results)
+    for r, v in zip(results["campaigns"], verdicts):
+        r["verdict"] = v.model_dump()
+    results["plan"] = plan.model_dump()
     (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     (out / "report.md").write_text(a.report_md, encoding="utf-8")
 
     print("\nSynthetic results at the size of your business. They follow from the numbers "
           "you entered\nand the defaults for the rest; they are not a forecast.")
-    for i, (entered, r) in enumerate(zip(s.campaigns, results["campaigns"]), 1):
+    print(f"\n{plan.text}.\n{lead}: {amount:,}")
+    for i, (entered, r, v) in enumerate(zip(s.campaigns, results["campaigns"], verdicts), 1):
         print(f"\nCampaign {i}: {r['product']}, {length(entered.weeks)}")
         ratio, budget = r["return_on_spend"], total_budget_minor(entered)
         click_rate = f" ({r['clicks'] / r['views']:.2%} of views)" if r["views"] else ""
+
+        def between(pick) -> str:
+            return f"; {pick(v.low)} at your low guesses, {pick(v.high)} at your high ones"
+
+        kept = ("needs what one sale costs you" if v.expected.kept_minor is None else
+                money(v.expected.kept_minor) + between(lambda o: money(o.kept_minor)))
         for label, value in (
                 ("Spent", f"{money(r['spend_minor'])} of {money(budget)}"),
                 ("Views", f"{r['views']:,}"),
                 ("Clicks", f"{r['clicks']:,.0f}{click_rate}"),
-                ("Ad sales", f"{r['ad_sales']:,.0f}, on top of normal sales"),
+                ("Ad sales", f"{r['ad_sales']:,.0f}, on top of normal sales"
+                 + between(lambda o: f"{o.sales:,.0f}")),
                 ("Sales value", money(r["sales_value_minor"])),
-                ("Return on spend", "none" if ratio is None else f"{ratio:.2f} times the spend")):
+                ("Return on spend", "none" if ratio is None else f"{ratio:.2f} times the spend"),
+                ("Left after ads", kept)):
             print(f"  {label:16s} {value}")
+        if len(verdicts) > 1:
+            print(f"  {v.text}.")
         if r["why_no_views"]:
             print(f"  {'Why no views':16s} {r['why_no_views']}")
         elif r["spend_minor"] < 0.95 * budget:

@@ -19,11 +19,14 @@ from socio_sim.agents.personas import AGE_GROUPS
 from socio_sim.config import (DEFAULT_CLASSIFIER_PRECISION, DEFAULT_CLASSIFIER_RECALL,
                               HARMFUL_CATEGORIES, RunConfig, _default_base_rates)
 from socio_sim.content.generate import TOPICS
-from socio_sim.scenario.click_rates import PRODUCT_CATEGORIES
+from socio_sim.scenario.click_rates import (PRODUCT_CATEGORIES, typical_click_rate,
+                                            usual_click_rates)
 from socio_sim.scenario.money import CURRENCIES
 
 #: A scenario assumption, recorded in scenario_assumptions.json.
 MARKET_CPM_USD_MINOR = 800
+#: Low and high guess, as a multiple of a rate entered without them. The same.
+GUESS_SPREAD = {"click_rate": (0.5, 1.5), "purchase_rate": (0.6, 1.4)}
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,8 @@ class Product(_Part):
     name: Annotated[Text, Control("Name", 1)]
     category: Annotated[Literal[PRODUCT_CATEGORIES], Control("Product category", 1)] = "other"
     price_minor: Annotated[Price, Control("Price", 1, unit="money")]
+    # None: not known, so no verdict on whether the ads pay.
+    unit_cost_minor: Annotated[Minor | None, Control("Cost of one sale", 1, unit="money")] = None
     weekly_sales: Annotated[int, Field(ge=0), Control(
         "Normal weekly sales", 1, unit="sales a week, without ads")] = 0
 
@@ -139,15 +144,39 @@ class AdCampaign(_Part):
     # None: the going price, whatever it is.
     max_cpm_minor: Annotated[Price | None, Control(
         "Highest price you'd pay per thousand views", 3, advanced=True, unit="money")] = None
-    # None: the typical rate of the product's category.
+    # None in any of these six: `rate_guesses` fills it in.
     click_rate: Annotated[Share | None, Control(
         "Click rate", 3, advanced=True, unit="%")] = None
-    purchase_rate: Annotated[Share, Control(
-        "Purchase rate", 3, advanced=True, unit="% of clicks")] = Campaign.base_cvr
+    click_rate_low: Annotated[Share | None, Control(
+        "Click rate, low guess", 3, advanced=True, unit="%")] = None
+    click_rate_high: Annotated[Share | None, Control(
+        "Click rate, high guess", 3, advanced=True, unit="%")] = None
+    purchase_rate: Annotated[Share | None, Control(
+        "Purchase rate", 3, advanced=True, unit="% of clicks")] = None
+    purchase_rate_low: Annotated[Share | None, Control(
+        "Purchase rate, low guess", 3, advanced=True, unit="% of clicks")] = None
+    purchase_rate_high: Annotated[Share | None, Control(
+        "Purchase rate, high guess", 3, advanced=True, unit="% of clicks")] = None
     # Empty: everyone in the audience.
     only_ages: Annotated[Ages, Control("Show only to these ages", 3, advanced=True)] = []
     only_interests: Annotated[Interests, Control(
         "Show only to people whose main interest is", 3, advanced=True)] = []
+
+
+def rate_guesses(c: AdCampaign, category: str) -> dict[str, tuple[float, float, float]]:
+    """Low, expected and high click and purchase rate, with ours where none is entered."""
+    def three(name: str, ours: float, usual: tuple[float, float] | None) -> tuple:
+        entered = getattr(c, name)
+        middle = ours if entered is None else entered
+        if entered is not None or usual is None:
+            # Rounded, or 1.4 times 5% would be 6.999999999999999%.
+            usual = tuple(min(round(middle * k, 8), 1.0) for k in GUESS_SPREAD[name])
+        low, high = getattr(c, f"{name}_low"), getattr(c, f"{name}_high")
+        return usual[0] if low is None else low, middle, usual[1] if high is None else high
+
+    return {"click_rate": three("click_rate", typical_click_rate(category),
+                                usual_click_rates(category)),
+            "purchase_rate": three("purchase_rate", Campaign.base_cvr, None)}
 
 
 class Rival(_Part):
@@ -170,6 +199,12 @@ class Scenario(_Part):
     schema_version: Literal[1] = 1
     name: Annotated[Text, Control("Scenario name", 5)]
     currency: Annotated[Literal[tuple(CURRENCIES)], Control("Currency", 1)]
+    goal: Annotated[Literal["sales", "sign_ups", "known"], Control(
+        "What do you want from the ads?", 1)] = "sales"
+    worth_it_if: Annotated[Literal["pays", "target"], Control(
+        "The ads are worth it if", 3)] = "pays"
+    target_cost_minor: Annotated[Price | None, Control(
+        "Most you'd pay to win one sale", 3, unit="money", when="there is a target")] = None
     products: Annotated[list[Product], Field(min_length=1, max_length=20)]
     audience: Audience
     platform: Platform = Field(default_factory=Platform)
@@ -187,6 +222,15 @@ class Scenario(_Part):
                 raise ValueError(f"Campaign {i} needs a product from the list")
             if c.market_cpm_minor is None and self.currency != "USD":
                 raise ValueError(f"Market price per thousand views is needed for {self.currency}")
+            rates = rate_guesses(c, self.products[c.product].category)
+            for name, what in (("click_rate", "click"), ("purchase_rate", "purchase")):
+                if list(rates[name]) != sorted(rates[name]):
+                    raise ValueError(f"Put the three {what} rates in order, lowest first.")
+            if rates["click_rate"][1] == 0 < rates["click_rate"][2]:
+                # A run at 0 has no clicks to scale up from.
+                raise ValueError("Enter an expected click rate above 0, or 0 for all three.")
+        if self.worth_it_if == "target" and self.target_cost_minor is None:
+            raise ValueError("Enter the most you'd pay to win one sale.")
         return self
 
 

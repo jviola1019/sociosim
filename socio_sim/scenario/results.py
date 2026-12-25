@@ -8,13 +8,13 @@ from socio_sim.engine import RunResult
 from socio_sim.scenario.click_rates import study_rates, typical_click_rate
 from socio_sim.scenario.compile import (MAX_WEEKS, CompiledRun, longest_weeks,
                                         market_cpm_minor, total_budget_minor)
-from socio_sim.scenario.definition import AdCampaign, Scenario
+from socio_sim.scenario.definition import GUESS_SPREAD, AdCampaign, Scenario, rate_guesses
 from socio_sim.scenario.money import CURRENCIES, to_major
 
 
 def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
     """Clicks and sales are chances added up, so they can be fractions."""
-    campaigns = []
+    campaigns, reached = [], set()
     for entered, ran in zip(s.campaigns, result.campaigns):     # yours come before rivals
         m = measure_campaign(result.log, ran, result.ads, result.config.n_agents)
         scale = c.people_scale * entered.weeks / min(entered.weeks, MAX_WEEKS)
@@ -23,9 +23,14 @@ def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
         ad_sales = m["expected_ad_sales"] * scale
         sales_value = round(ad_sales * product.price_minor)
         views = round(m["impressions"] * scale)
+        saw = {e["actor_id"] for e in result.log.by_kind("ad_auction")
+               if e["data"]["campaign_id"] == ran.id and "price" in e["data"]}
+        reached |= saw
         campaigns.append({
             "product": product.name,
             "views": views,
+            # In the weeks that were simulated: more weeks reach the same people again.
+            "people_reached": round(len(saw) * c.people_scale),
             "clicks": m["expected_clicks"] * scale,
             "ad_sales": ad_sales,
             "spend_minor": spend,
@@ -34,6 +39,7 @@ def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
             "why_no_views": None if views else _why_no_views(result, entered, ran)})
     weeks = longest_weeks(s)
     return {"currency": s.currency, "assumed": assumed_numbers(s), "campaigns": campaigns,
+            "people_reached": round(len(reached) * c.people_scale),
             "products": [{"name": p.name, "normal_sales": p.weekly_sales * weeks}
                          for p in s.products]}
 
@@ -48,17 +54,32 @@ def assumed_numbers(s: Scenario) -> list[str]:
                 f"Ads cost {s.currency} {to_major(market_cpm_minor(c), s.currency)} per thousand views. "
                 "This is our assumption, not a measured price. Marketing firms report averages "
                 "from about $1 to $18. If you have an ad account, use its price.")
+        category = s.products[c.product].category
+        guesses = rate_guesses(c, category)
         if c.click_rate is None:
-            category = s.products[c.product].category
             rates = study_rates(category)
             by = {"online_shop": " by online shops", "retail": " by retailers", "other": ""}[category]
             lines.append(
                 f"{typical_click_rate(category):.2%} of views get a click. This is the middle of "
                 f"{len(rates)} large US Facebook ad campaigns{by} from 2015, which ranged from "
                 f"{rates[0]:.2%} to {rates[-1]:.2%}. {own}")
-        if "purchase_rate" not in c.model_fields_set:
-            lines.append(f"{c.purchase_rate:.0%} of clicks lead to a sale. "
-                         f"This is our assumption, not a measured rate. {own}")
+        no_low, no_high = c.click_rate_low is None, c.click_rate_high is None
+        low, rate, high = guesses["click_rate"]
+        if rate and (no_low or no_high):
+            how = ("where the middle half of those campaigns starts and ends" if c.click_rate is None
+                   else "half and one and a half times your rate. That is how far the middle half of "
+                        f"{len(study_rates('other'))} large US Facebook ad campaigns from 2015 spread")
+            lines.append(f"Low and high guesses for clicks are {low:.2%} and {high:.2%} of views, {how}.")
+        low, rate, high = guesses["purchase_rate"]
+        ours = c.purchase_rate_low is None or c.purchase_rate_high is None
+        if c.purchase_rate is None:
+            lines.append(f"{rate:.0%} of clicks lead to a sale"
+                         + (f", with {low:.0%} and {high:.0%} as low and high guesses" if ours else "")
+                         + f". This is our assumption, not a measured rate. {own}")
+        elif rate and ours:
+            a, b = GUESS_SPREAD["purchase_rate"]
+            lines.append(f"Low and high guesses for sales are {low:.0%} and {high:.0%} of clicks, "
+                         f"{a} and {b} times your rate. This is our assumption, not a measured range.")
     if s.rivals:
         lines.append(
             "Rivals pay the market price of your longest campaign, run for as long, advertise to your "

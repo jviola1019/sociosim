@@ -154,15 +154,18 @@ def test_numbers_nobody_entered_are_listed_once():
     s = scenario(cpm=None)
     s.products[0].category = "online_shop"
     s.products.append(s.products[0].model_copy(update={"category": "retail"}))
-    own = {"product": 1, "budget_minor": 1, "click_rate": 0.0, "purchase_rate": 0.05, "market_cpm_minor": 1}
+    own = {"product": 1, "budget_minor": 1, "click_rate": 0.0, "purchase_rate": 0.05, "market_cpm_minor": 1,
+           "purchase_rate_low": 0.04, "purchase_rate_high": 0.06}
     s.campaigns += [s.campaigns[0], type(s.campaigns[0])(**own)]
     assert assumed_numbers(s) == [
         "Ads cost USD 8.00 per thousand views. This is our assumption, not a measured price. "
         "Marketing firms report averages from about $1 to $18. If you have an ad account, use its price.",
         "1.05% of views get a click. This is the middle of 7 large US Facebook ad campaigns by online shops "
         "from 2015, which ranged from 0.63% to 9.09%. Use your own rate if you know it.",
-        "5% of clicks lead to a sale. This is our assumption, not a measured rate. "
-        "Use your own rate if you know it."]
+        "Low and high guesses for clicks are 0.77% and 1.25% of views, where the middle half of those "
+        "campaigns starts and ends.",
+        "5% of clicks lead to a sale, with 3% and 7% as low and high guesses. This is our assumption, "
+        "not a measured rate. Use your own rate if you know it."]
     s.campaigns = s.campaigns[-1:]
     assert assumed_numbers(s) == []
     s.rivals = scenario(rivals=[{"name": "R", "budget_minor": 1}]).rivals
@@ -209,7 +212,7 @@ def test_the_example_runs_from_the_command_line(tmp_path):
     assert out.returncode == 0, out.stderr
     assert "Ad sales" in out.stdout and "synthetic" in out.stdout.lower()
     assert "What we assumed" in out.stdout and "not a measured price" in out.stdout
-    assert len(json.loads((tmp_path / "results.json").read_text())["assumed"]) == 3
+    assert len(json.loads((tmp_path / "results.json").read_text())["assumed"]) == 4
 
 
 def test_what_the_command_prints_and_saves(tmp_path, capsys):

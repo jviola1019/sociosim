@@ -436,6 +436,25 @@
       "rationale": "Median click rate of 15 US Facebook campaigns from 2015 (Gordon et al. 2019, Table 1; ev.external_aggregate.gordon_2019): all 15, the 7 online shops, the 5 retailers. Rivals use the median of all 15. Using it for another business, platform or year is an assumption."
     },
     {
+      "id": "assumption.scenario.guess_spread",
+      "evidence_id": "ev.scenario_assumption.default_parameters",
+      "label": "Low and high guess around a rate you enter",
+      "path": "socio_sim.scenario.definition.GUESS_SPREAD",
+      "value": {
+        "click_rate": [
+          0.5,
+          1.5
+        ],
+        "purchase_rate": [
+          0.6,
+          1.4
+        ]
+      },
+      "units": "times the expected rate",
+      "scope": "Scenario defaults a user can change",
+      "rationale": "Clicks: the quarter points of the 15 campaigns behind the click rate, 0.38% and 1.14%, are half and one and a half times their middle, 0.76% (Gordon et al. 2019, Table 1; ev.external_aggregate.gordon_2019). Purchases: our own choice; no source."
+    },
+    {
       "id": "assumption.scenario.connections",
       "evidence_id": "ev.scenario_assumption.default_parameters",
       "label": "Typical connections per person",
