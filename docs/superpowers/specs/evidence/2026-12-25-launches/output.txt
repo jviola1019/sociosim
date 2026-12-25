@@ -1,0 +1,42 @@
+Click rates: the 15 campaigns, and what each reading of 0.38%, 0.76% and 1.14% gives
+                                                    5%     10%     25%     50%     75%     90%     95%
+  15 real campaigns                              0.09%   0.16%   0.38%   0.76%   1.14%   2.51%   5.06%
+  Inside the guesses half the time (chosen)      0.14%   0.20%   0.38%   0.76%   1.14%   1.64%   2.05%
+  equal steps instead of equal factors           0.00%   0.04%   0.38%   0.76%   1.14%   1.48%   1.69%
+  Each guess missed 1 time in 10                 0.31%   0.38%   0.53%   0.76%   0.94%   1.14%   1.28%
+  equal steps instead of equal factors           0.27%   0.38%   0.56%   0.76%   0.96%   1.14%   1.25%
+  Never outside the guesses, anywhere between    0.42%   0.46%   0.57%   0.76%   0.95%   1.06%   1.10%
+
+Price $129. Left at both low, expected and high guesses: $-488, $10,041, $26,586
+  Inside the guesses half the time (chosen)    loses 20.8% (10 of 50)   half $925 to $19,225   8 in 10 $-2,225 to $35,815   middle $7,525
+    without luck in the number of sales        loses 20.7% (10 of 50)   half $937 to $19,203   8 in 10 $-2,152 to $35,576   middle $7,483
+    both rates always good or bad together     loses 27.0% (13 of 50)   half $-500 to $26,575   8 in 10 $-3,500 to $56,500   middle $9,850
+    equal steps instead of equal factors       loses 28.6% (14 of 50)   half $-1,175 to $18,625   8 in 10 $-5,000 to $31,458   middle $7,188
+    the 15 real campaigns' own click rates     loses 22.9% (11 of 50)   half $531 to $21,419   8 in 10 $-2,675 to $48,100   middle $8,275
+  Each guess missed 1 time in 10               loses  5.6% ( 3 of 50)   half $4,150 to $14,350   8 in 10 $1,150 to $20,508   middle $8,650
+    equal steps instead of equal factors       loses  7.4% ( 4 of 50)   half $4,375 to $14,725   8 in 10 $775 to $20,650   middle $9,175
+  Never outside the guesses, anywhere between  loses  0.6% ( 0 of 50)   half $5,650 to $13,975   8 in 10 $3,025 to $18,475   middle $9,212
+
+Price $100. Left at both low, expected and high guesses: $-2,232, $4,225, $14,373
+  Inside the guesses half the time (chosen)    loses 34.8% (17 of 50)   half $-1,366 to $9,858   8 in 10 $-3,298 to $20,033   middle $2,682
+    without luck in the number of sales        loses 34.7% (17 of 50)   half $-1,359 to $9,844   8 in 10 $-3,253 to $19,887   middle $2,656
+    both rates always good or bad together     loses 36.6% (18 of 50)   half $-2,240 to $14,366   8 in 10 $-4,080 to $32,720   middle $4,108
+    equal steps instead of equal factors       loses 38.3% (19 of 50)   half $-2,654 to $9,490   8 in 10 $-5,000 to $17,361   middle $2,475
+    the 15 real campaigns' own click rates     loses 34.8% (17 of 50)   half $-1,608 to $11,204   8 in 10 $-3,574 to $27,568   middle $3,142
+  Each guess missed 1 time in 10               loses 19.5% (10 of 50)   half $612 to $6,868   8 in 10 $-1,228 to $10,645   middle $3,372
+    equal steps instead of equal factors       loses 19.0% (10 of 50)   half $750 to $7,098   8 in 10 $-1,458 to $10,732   middle $3,694
+  Never outside the guesses, anywhere between  loses 10.4% ( 5 of 50)   half $1,532 to $6,638   8 in 10 $-78 to $9,398   middle $3,717
+
+Price $84. Left at both low, expected and high guesses: $-3,195, $1,016, $7,634
+  Inside the guesses half the time (chosen)    loses 49.9% (25 of 50)   half $-2,630 to $4,690   8 in 10 $-3,890 to $11,326   middle $10
+    without luck in the number of sales        loses 50.1% (25 of 50)   half $-2,625 to $4,681   8 in 10 $-3,861 to $11,230   middle $-7
+    both rates always good or bad together     loses 45.9% (23 of 50)   half $-3,200 to $7,630   8 in 10 $-4,400 to $19,600   middle $940
+    equal steps instead of equal factors       loses 50.8% (25 of 50)   half $-3,470 to $4,450   8 in 10 $-5,000 to $9,583   middle $-125
+    the 15 real campaigns' own click rates     loses 47.7% (24 of 50)   half $-2,788 to $5,568   8 in 10 $-4,070 to $16,240   middle $310
+  Each guess missed 1 time in 10               loses 44.0% (22 of 50)   half $-1,340 to $2,740   8 in 10 $-2,540 to $5,203   middle $460
+    equal steps instead of equal factors       loses 40.9% (20 of 50)   half $-1,250 to $2,890   8 in 10 $-2,690 to $5,260   middle $670
+  Never outside the guesses, anywhere between  loses 38.0% (19 of 50)   half $-740 to $2,590   8 in 10 $-1,790 to $4,390   middle $685
+
+Checks: below low 0.2496 above high 0.2502 middle 0.00761
+Loses, 2 million random launches: [0.2079, 0.3476, 0.5001]
+Loses, the 5,000 fixed ones:      [0.2078, 0.3476, 0.4988]

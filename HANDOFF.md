@@ -7,16 +7,18 @@
   check: 110 passed, 0 failed.
 - **Paused before task 11 (Summary):** on 2026-12-25 the owner asked for a more futuristic look
   with more animated graphs and tables, not crowded, and only statistically meaningful content.
-  A throwaway prototype with three directions on one real run is ready for the owner to compare:
-  Crowd (people regroup into each chart), Replay (the days play), What if (levers move 50
-  possible outcomes). It is not in the repository.
-- **Not done:** the owner's choice; then the design document (section 11 and the results pages),
-  the mockup and plan 3 are updated and approved before any product code changes. Tasks 11 to 15,
-  the final review and the pull request follow.
-- **Facts the new charts need:** the report keeps only 300 people with totals. Crowd at 1,000
-  dots and Replay need daily counts and buyers for each person, built from the event log; the
-  engine stays unchanged. "50 possible launches" would add an assumption: rates drawn between
-  the low and high guesses.
+  The owner compared three prototypes and chose: one big picture per page (Summary: What if,
+  Marketing: Crowd, Feed: Replay), deep indigo, motion when asked plus one opening, and 50
+  possible launches labeled as guesses.
+- **Waiting for the owner's approval:** `docs/superpowers/specs/2026-12-25-new-look-design.md`,
+  with a mockup of all six pages (`docs/superpowers/specs/mockups/2026-12-25-look/`).
+- **Correction the owner must confirm:** the question said none of the 50 launches loses money.
+  With the reading that fits our own source, real rates land between the low and high guesses
+  half of the time, and 10 of 50 lose money (`docs/superpowers/specs/evidence/2026-12-25-launches/`).
+- **Not done:** on approval, update sections 6, 7 and 11 of the studio design and tasks 11 to 13
+  of plan 3, add tasks for the colors, the report fields and the launches, and have the plan
+  approved. No product code for the new look before that. Then tasks 11 to 15, the final review
+  and the pull request.
 - **Open checks:** the full suite, locked hashes and wheel build have not run since before plan 3
   (planned for tasks 14 and 15). The test for progress announcements should be shown once more to
   fail when the page announces too often; the first try ran while the computer was out of memory.

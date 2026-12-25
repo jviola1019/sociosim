@@ -4,6 +4,11 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Added (2026-12-25 new look, documents only)
+- Draft design and mockup for a new look of the studio's results: one moving picture per page,
+  50 possible launches, a day-by-day replay and a crowd that regroups. None of it ships yet.
+- A test of how low and high guesses should be read, against 15 real campaigns.
+
 ### Added (2026-12-24 studio mockup and segment design, documents only)
 - A clickable mockup of the whole studio for review:
   `docs/superpowers/specs/mockups/2026-12-24-studio/index.html`. None of its code ships.
