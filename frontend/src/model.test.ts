@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ControlInfo } from "./api.gen.ts";
-import { get, inCurrency, removeProduct, set, whatItBuys } from "./model.ts";
+import { get, inCurrency, minutesInWords, removeProduct, set, timeLeft, whatItBuys } from "./model.ts";
 
 test("reading and changing one place leaves the rest as it was", () => {
   const file = { products: [{ name: "Shoe" }, { name: "Sock" }], audience: { people: 100 } };
@@ -58,4 +58,14 @@ test("changing the currency", () => {
     { currency: "JPY", products: [{ price_minor: 130 }], campaigns: [{ budget_minor: "12,x" }] });
   assert.deepEqual(inCurrency(file, "KWD", controls, 0.3).products, [{ price_minor: 38_850 }]);
   assert.deepEqual(inCurrency({ ...file, currency: "EUR" }, "GBP", controls).campaigns, file.campaigns);
+});
+
+test("how long a run still takes", () => {
+  const left = (progress: number, elapsed_s: number, expected_s: number) => timeLeft({ progress, elapsed_s, expected_s });
+  assert.equal(left(0, 0, 160), "About 3 minutes left.");
+  assert.equal(left(0.5, 40, 80), "About 40 seconds left.");
+  assert.equal(left(0.5, 300, 80), "About 3 minutes left.");           // much slower than expected
+  assert.equal(left(0.9, 90, 100), "About 10 seconds left.");
+  assert.equal(left(0.98, 98, 100), "Almost done.");
+  assert.deepEqual([0.2, 0.9, 1.4, 13.3].map(minutesInWords), ["Under a minute", "About 1 minute", "About 1 minute", "About 13 minutes"]);
 });

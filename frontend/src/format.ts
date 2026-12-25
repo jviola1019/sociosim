@@ -30,6 +30,9 @@ export const count = (n: number, digits = 0): string => show(n, exactly(digits))
 
 export const percent = (share: number, digits = 0): string => show(share, { style: "percent", ...exactly(digits) });
 
+/** A share with the decimals it needs: 0.76%, 5% */
+export const rate = (share: number): string => show(share, { style: "percent", maximumFractionDigits: 4 });
+
 export function range(a: number, b: number, write: (n: number) => string): string {
   const from = write(a), to = write(b);
   return from === to ? from : `${from} to ${to}`;

@@ -37,6 +37,9 @@ export function useRoute(): Route {
 
 export const go = (path: string) => { location.hash = path; };
 
+/** The same, but the back button skips the page that was left. */
+export const goInstead = (path: string) => location.replace(`#${path}`);
+
 let first = true;
 globalThis.addEventListener?.("hashchange", () => { first = false; });
 

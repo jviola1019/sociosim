@@ -68,12 +68,12 @@ def test_every_control_is_on_some_step(studio):
     file = {**THREE, "worth_it_if": "target", "target_cost_minor": 500, "rivals": [{"name": "R", "budget_minor": 1}],
             "audience": {"people": 1000, "places": ["US", "EU"]}}
     shown = set()
-    for step in ("product", "audience", "advertising"):
+    for step in ("product", "audience", "advertising", "review"):
         page, _ = setup(studio, file, step)
         ids = page.locator("main form [id]").evaluate_all("all => all.map(e => e.id)")
         shown |= {re.sub(r"\.\d+", "[]", i) for i in ids}
     known = studio.live.ok("GET", "/api/controls")["controls"]
-    assert {c["path"] for c in known if c["step"] < 5} - shown == set()
+    assert {c["path"] for c in known} - shown == set()
 
 
 def test_the_seven_states_of_a_field(studio):

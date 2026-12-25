@@ -3,7 +3,9 @@ import { Component, type ReactNode, type SubmitEvent, useCallback, useEffect, us
 import { ApiError, connect, get, keepToken, send } from "./api.ts";
 import type { Controls, Preferences, Settings } from "./api.gen.ts";
 import { PreferencesPanel } from "./pages/preferences.tsx";
+import { Running, useGoing } from "./pages/running.tsx";
 import { Setup } from "./pages/setup.tsx";
+import { percent } from "./format.ts";
 import { go, useRoute } from "./router.ts";
 import { type Change, Field, Icon, Mark, type Message, Missing, StudioContext, Title, Toast } from "./ui.tsx";
 
@@ -72,6 +74,8 @@ function Shell({ settings, controls }: Opened) {
   const gone = useCallback(() => setMessage(null), []);
   const studio = useMemo(() => ({ controls, preferences, change, say, bar, tabs }), [controls, preferences, change, say, bar, tabs]);
 
+  const going = useGoing(route, say);
+
   return (
     <StudioContext value={studio}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
@@ -79,6 +83,7 @@ function Shell({ settings, controls }: Opened) {
         <a className="brand" href="#/" aria-label="SocioSim, all runs"><Mark /><b>SocioSim</b></a>
         <div className="bar" ref={setBar} />
         <nav className="push" aria-label="Main">
+          {going && <a href={`#/jobs/${going.id}`}>Running {percent(going.progress)}</a>}
           <a href="#/" aria-current={route.page === "runs" ? "page" : undefined}>Runs</a>
         </nav>
         <button className="icon prefs" type="button" aria-haspopup="dialog" onClick={() => setPanel(true)}>
@@ -90,7 +95,8 @@ function Shell({ settings, controls }: Opened) {
         <Caught key={`${emptied} ${route.page === "plan" ? route.id : location.hash}`}>
           {route.page === "runs" ? <Title name="Runs" />
             : route.page === "plan" ? <Setup id={route.id} step={route.step} />
-              : <Missing />}
+              : route.page === "job" ? <Running id={route.id} />
+                : <Missing />}
         </Caught>
       </main>
       <PreferencesPanel open={panel} onClose={() => setPanel(false)} preferences={preferences} change={change}

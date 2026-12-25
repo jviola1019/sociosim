@@ -45,13 +45,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;str
 
 /* Shell */
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:4px 16px;height:60px;padding-inline:max(16px,(100vw - var(--page))/2);background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:44px}
+.brand{flex:none;display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:44px}
 .brand svg{width:26px;height:26px;fill:var(--accent)}
-.bar{display:flex;align-items:baseline;gap:12px}
+.bar{display:flex;align-items:baseline;gap:12px;min-width:0}
 .bar .plan{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32ch}.bar>:not(.plan){flex:none}
 .bar [role=status]{color:var(--bad);font-weight:500}
 .top .push{margin-left:auto}
-.top nav a{color:var(--ink);text-decoration:none;font-weight:500;min-height:44px;display:grid;place-items:center;padding-inline:10px;border-radius:6px}
+.top nav{display:flex;flex:none}.top nav a{font-variant-numeric:tabular-nums;color:var(--ink);text-decoration:none;font-weight:500;min-height:44px;display:grid;place-items:center;padding-inline:10px;border-radius:6px}
 .top nav a[aria-current]{color:var(--accent)}
 .prefs{width:auto;grid-auto-flow:column;gap:8px;padding-inline:10px}
 .tabs{border-bottom:1px solid var(--line);padding-inline:max(16px,(100vw - var(--page))/2)}
@@ -69,7 +69,7 @@ main{max-width:calc(var(--page) + 32px);margin-inline:auto;padding:36px 16px 88p
 
 /* Setup */
 .setup{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:40px 72px;align-items:start}
-.setup form{margin-top:32px}
+.setup form:not(.aside){margin-top:32px}
 .aside{position:sticky;top:84px}.aside>*{max-width:420px}
 .aside h2{font-size:1rem;margin-bottom:12px}.aside figure{margin-bottom:16px}
 .fields{display:grid;gap:26px}
@@ -93,6 +93,30 @@ main{max-width:calc(var(--page) + 32px);margin-inline:auto;padding:36px 16px 88p
 .crowd{display:block;width:100%;height:auto;overflow:visible}
 .crowd circle{fill:transparent;stroke:var(--edge);stroke-width:1.3;transition:transform .45s var(--inout),fill .2s,stroke .2s}
 .crowd .in{fill:var(--accent);stroke:none}
+
+/* Review and running */
+.review section+section{margin-top:30px}
+.review h2{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px;font-size:1.0625rem}
+.review h2 a{padding:4px 0 4px 12px;font-size:1rem;font-weight:500;letter-spacing:0}
+.review dl>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding-block:9px;border-bottom:1px solid var(--line)}
+.review dt,.review li{color:var(--soft)}.review dt a{color:inherit}.review dd{overflow-wrap:anywhere}
+.review li{padding-block:9px;border-bottom:1px solid var(--line);max-width:68ch}
+.choices{display:grid;gap:10px}
+.choice{position:relative;display:block}
+.choice input{position:absolute;inset:0;z-index:1;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.choice>span{display:block;position:relative;padding:12px 16px;border:1px solid var(--edge);border-radius:6px;background:var(--surface);transition:transform .16s var(--out)}
+.choice input:active+span{transform:scale(.985)}
+.choice b{font-weight:600}.choice small{display:block;font-size:.875rem;color:var(--soft)}.choice i{font-style:normal;position:absolute;right:16px;top:12px}
+.choice input:checked+span{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.btn.wide{width:100%;min-height:52px;font-size:1.0625rem}
+.running{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:40px 72px;align-items:center}
+.running .row{justify-content:flex-end}.running .note{margin-top:28px}
+progress{appearance:none;display:block;width:100%;height:10px;margin:28px 0 14px;border:0;border-radius:5px;background:var(--well);overflow:hidden}
+progress::-webkit-progress-bar{background:var(--well)}progress::-webkit-progress-value{background:var(--accent);transition:inline-size 1s linear}progress::-moz-progress-bar{background:var(--accent)}
+.days{width:100%;max-width:400px}
+.days circle{fill:transparent;stroke:var(--edge);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.days .in{fill:var(--accent);stroke:var(--accent)}.days .now{stroke:var(--accent);stroke-width:4}.days .once{fill:var(--tint);stroke:var(--accent)}
 
 /* Fields */
 .field>label,legend{display:block;font-weight:600;padding:0;margin-bottom:6px}
@@ -147,15 +171,16 @@ details.more>:not(summary){padding:6px 0 28px}
 .toast .link{color:inherit;font-weight:650;min-width:44px}
 .instant *,.instant *::before,.instant *::after{transition-duration:0s!important}
 
-@media(max-width:1020px){.setup{grid-template-columns:minmax(0,1fr)}.aside{position:static}}
+@media(max-width:1020px){.setup,.running{grid-template-columns:minmax(0,1fr)}.aside{position:static}}
 @media(max-width:680px){
   main{padding-top:26px}
   .two,.three{grid-template-columns:minmax(0,1fr)}.three{gap:18px}
   .bar{gap:8px}.bar .state{display:none}
   .tabs ol{gap:14px}.tabs a:not([aria-current]) .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .review dl>div{grid-template-columns:minmax(0,1fr);gap:0}
   .actions>span:empty{display:none}.actions .btn{flex:1}
   .top{gap:2px}.brand{margin-right:6px}.brand b,.prefs span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-property:opacity!important}}
 :root[data-motion=reduced] *{transition-property:opacity!important}
-@media(forced-colors:active){.tabs a{border-color:Canvas}.tabs a[aria-current]{border-bottom-color:Highlight}.btn.main{outline:2px solid ButtonText}select{appearance:auto}.pick input:checked+span{outline:3px solid Highlight}}
+@media(forced-colors:active){.tabs a{border-color:Canvas}.tabs a[aria-current]{border-bottom-color:Highlight}.btn.main{outline:2px solid ButtonText}select{appearance:auto}.pick input:checked+span,.choice input:checked+span{outline:3px solid Highlight}progress{border:1px solid}}

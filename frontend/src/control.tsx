@@ -115,7 +115,7 @@ export function Control({ path, label, help, only = () => true, off = false }: {
       ))}
     </Group>
   );
-  if (info.kind === "switch") return <Switch path={path} label={named} help={about} error={error} on={value === true} />;
+  if (info.kind === "switch") return <Switch path={path} label={named} help={about} error={error} on={value === true && !off} off={off} />;
   return (
     <Field id={path} label={named} help={about} error={error}>
       {(input) => {
@@ -134,7 +134,7 @@ export function Control({ path, label, help, only = () => true, off = false }: {
   );
 }
 
-function Switch({ path, label, help, error, on }: { path: string; label: string; help: ReactNode; error: string; on: boolean }) {
+function Switch({ path, label, help, error, on, off }: { path: string; label: string; help: ReactNode; error: string; on: boolean; off: boolean }) {
   const { choose } = useEditing();
   return (
     <div className="field">
@@ -143,7 +143,7 @@ function Switch({ path, label, help, error, on }: { path: string; label: string;
           <label htmlFor={path}>{label}</label>
           {help && <span className="help" id={`${path}-help`}>{help}</span>}
         </span>
-        <input type="checkbox" role="switch" id={path} aria-describedby={help ? `${path}-help` : undefined} checked={on}
+        <input type="checkbox" role="switch" id={path} aria-describedby={help ? `${path}-help` : undefined} checked={on} disabled={off}
           onChange={(e) => choose(path, e.target.checked)} />
       </div>
       <Problem>{error}</Problem>

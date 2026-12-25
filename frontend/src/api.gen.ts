@@ -80,6 +80,8 @@ export interface Check {
   problems: Problem[];
   minutes: number;
   gigabytes: number;
+  size_minutes: number[];
+  can_repeat: boolean;
   assumed: Input[];
   updated_at: number;
 }
@@ -353,7 +355,6 @@ export interface RunSizeInfo {
   people: number;
   name: string;
   help: string;
-  minutes: number;
 }
 
 export interface Runs {

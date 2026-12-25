@@ -1,5 +1,5 @@
 // The guided setup of a plan, one step a page.
-import { type ReactNode, type SubmitEvent, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, type SubmitEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { ApiError, get as ask, send } from "../api.ts";
 import type { Check, Plan, Problem as Wrong } from "../api.gen.ts";
@@ -7,19 +7,19 @@ import { Control, type Editing, EditingContext, Guesses, useEditing } from "../c
 import { Crowd } from "../crowd.tsx";
 import { Draft } from "../draft.ts";
 import { count, currencyName, money } from "../format.ts";
-import { type PlanFile, controlPath, filledIn, get, inAudience, inCurrency, placesOf, removeProduct, set, whatItBuys } from "../model.ts";
+import { type PlanFile, controlPath, filledIn, get, inAudience, inCurrency, itemName, items, placesOf, removeProduct, set, whatItBuys } from "../model.ts";
 import { STEPS, go } from "../router.ts";
-import { Around, Field, Icon, Missing, More, Picks, Problem, Title, afterPress, currencyOptions, useStudio } from "../ui.tsx";
+import { Around, Field, Icon, Missing, More, Picks, Problem, Title, ToFix, afterPress, currencyOptions, useStudio } from "../ui.tsx";
 import { ExchangeRate } from "./preferences.tsx";
+import { Review } from "./review.tsx";
 
 type Step = (typeof STEPS)[number];
 const NAMES: Record<Step, string> = { product: "Product", audience: "Audience", advertising: "Advertising", review: "Review and run" };
-/** The step a control is on, as the server numbers them. The fourth is not built yet. */
+/** The step a control is on, as the server numbers them. Money, the fourth, comes later. */
 const NUMBER: Record<Step, number> = { product: 1, audience: 2, advertising: 3, review: 5 };
 const MOST = 20;                // products, campaigns or rivals in one plan
 
 const told = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
-const list = (file: PlanFile, name: string) => (Array.isArray(file[name]) ? file[name] : []) as PlanFile[];
 
 export function Setup({ id, step }: { id: string; step: Step }) {
   const [opened, setOpened] = useState<{ draft: Draft; time: number } | null>(null);
@@ -54,6 +54,7 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
   const [left, setLeft] = useState<ReadonlySet<string>>(() =>
     new Set(check.problems.map((p) => p.path).filter((path) => get(file, path) !== undefined)));
   const [shown, setShown] = useState<Shown>({ products: 0, campaigns: 0 });
+  const aim = useRef("");
 
   useEffect(() => {
     const save = () => void draft.save();
@@ -105,8 +106,17 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
     const plan = await send<Plan>("POST", "/api/plans", { file: { ...file, name } });
     go(`/plans/${plan.id}/${step}`);
   };
+  const show = (path: string) => {
+    const [kind = "", i] = path.split("."), number = known.get(controlPath(path))?.step;
+    const there = STEPS.find((s) => NUMBER[s] === number) ?? step;
+    const turn = () => { if (kind === "products" || kind === "campaigns") setShown((now) => ({ ...now, [kind]: Number(i) })); };
+    if (there === step) { flushSync(turn); return reveal(path); }
+    turn();
+    aim.current = path;
+    go(`/plans/${id}/${there}`);
+  };
   const page: StepProps = {
-    id, step, draft, shown, setShown,
+    id, step, draft, shown, setShown, show, aim,
     warn: (paths) => setLeft((all) => new Set([...all, ...paths])),
   };
   const name = typeof file.name === "string" && file.name ? file.name : "New plan";
@@ -124,7 +134,7 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
       {step === "product" ? <Product {...page} key={step} />
         : step === "audience" ? <Audience {...page} key={step} />
           : step === "advertising" ? <Advertising {...page} key={step} />
-            : <Title key={step} name={NAMES.review}>Check it, then run it</Title>}
+            : <Review {...page} key={step} />}
     </EditingContext>
   );
 }
@@ -166,35 +176,66 @@ function TwoVersions({ deleted, reload, copy }: { deleted: boolean; reload: () =
 
 type Shown = { products: number; campaigns: number };
 
-interface StepProps {
+export interface StepProps {
   id: string;
   step: Step;
   draft: Draft;
   shown: Shown;                 // which product and which campaign
   setShown: (how: (now: Shown) => Shown) => void;
   warn: (paths: string[]) => void;
+  show: (path: string) => void;         // go to a field, on whichever step it is
+  aim: { current: string };             // the field to start with on the next step
 }
 
-/** The name of a product or campaign, for a button or in front of a problem. */
-function itemName(file: PlanFile, kind: string, i: number): string {
-  if (kind === "campaigns") return `Campaign ${i + 1}`;
-  const name = list(file, kind)[i]?.name;
-  return typeof name === "string" && name ? name : `${kind === "rivals" ? "Rival" : "Product"} ${i + 1}`;
+/** Open what hides a field, and go there. */
+function reveal(path: string) {
+  const field = document.getElementById(path), section = field?.closest("details");
+  if (section) section.open = true;
+  (field?.matches("fieldset") ? field.querySelector("input") : field)?.focus();
 }
 
-function Frame({ id, step, draft, shown, setShown, warn, title, lede, aside, children }: StepProps & {
+export function goTo(box: HTMLElement | null) {
+  box?.focus({ preventScroll: true });
+  box?.scrollIntoView({ block: "center" });
+}
+
+/** Why it could not be saved, or nothing. */
+export async function saveNow(draft: Draft): Promise<string> {
+  if (await draft.save()) return "";
+  return draft.trouble === "offline" ? "SocioSim isn't answering. Check that it is still running, then try again."
+    : "Choose which version to keep, at the top of the page.";
+}
+
+export const things = (all: unknown[]) => (all.length === 1 ? "1 thing" : `${all.length} things`);
+
+/** For a list: with the product or campaign in front if there are several, and
+ * with the field in front if the message alone does not say which. */
+export const named = (problems: Wrong[], { file, info }: Pick<Editing, "file" | "info">): Wrong[] => problems.map((p) => {
+  const [kind = "", i] = p.path.split(".");
+  const front = [
+    items(file, kind).length > 1 && i && itemName(file, kind, Number(i)),
+    /^(Enter a percent|Choose)|leave it empty/.test(p.message) && info(p.path).label,
+  ].filter(Boolean).join(", ");
+  return front ? { ...p, message: `${front}: ${p.message}` } : p;
+});
+
+function Frame({ id, step, draft, shown, warn, show, aim, title, lede, aside, children }: StepProps & {
   title: string;
   lede: string;
   aside: ReactNode;
   children: ReactNode;
 }) {
-  const { file, info } = useEditing();
+  const editing = useEditing(), { info } = editing;
   const [listed, setListed] = useState<Wrong[]>([]);
   const [stuck, setStuck] = useState("");
-  const box = useRef<HTMLDivElement>(null), opened = useRef(new Set<string>()), heading = useId();
+  const box = useRef<HTMLDivElement>(null), opened = useRef(new Set<string>());
   const at = STEPS.indexOf(step), back = STEPS[at - 1], next = STEPS[at + 1];
   const mine = () => draft.check.problems.filter((p) => info(p.path).step === NUMBER[step]);
 
+  useEffect(() => {
+    if (aim.current) reveal(aim.current);
+    aim.current = "";
+  }, []);
   // A closed section must not hide what has to be fixed.
   useEffect(() => afterPress(() => {
     const wrong = draft.check.problems.map((p) => p.path);
@@ -210,37 +251,18 @@ function Frame({ id, step, draft, shown, setShown, warn, title, lede, aside, chi
 
   const forward = async (e: SubmitEvent) => {
     e.preventDefault();
-    if (!(await draft.save())) return setStuck(draft.trouble === "offline"
-      ? "SocioSim isn't answering. Check that it is still running, then try again."
-      : "Choose which version to keep, at the top of the page.");
-    setStuck("");
+    setStuck(await saveNow(draft));
+    if (!draft.saved) return;
     const wrong = mine();
     if (!wrong.length) return go(`/plans/${id}/${next}`);
     warn(wrong.map((p) => p.path));
     flushSync(() => setListed(wrong));
-    box.current?.focus({ preventScroll: true });
-    box.current?.scrollIntoView({ block: "center" });
-  };
-  const show = (path: string) => {
-    const [kind = "", i] = path.split(".");
-    if (kind === "products" || kind === "campaigns") flushSync(() => setShown((now) => ({ ...now, [kind]: Number(i) })));
-    const field = document.getElementById(path), section = field?.closest("details");
-    if (section) section.open = true;
-    (field?.matches("fieldset") ? field.querySelector("input") : field)?.focus();
-  };
-  const named = (p: Wrong) => {
-    const [kind = "", i] = p.path.split(".");
-    return list(file, kind).length > 1 && i ? `${itemName(file, kind, Number(i))}: ${p.message}` : p.message;
+    goTo(box.current);
   };
   return (
     <div className="setup">
       <div>
-        {listed.length > 0 && (
-          <div className="problems" role="group" aria-labelledby={heading} tabIndex={-1} ref={box}>
-            <h2 id={heading}>Fix {listed.length} {listed.length === 1 ? "thing" : "things"} to continue</h2>
-            <ul>{listed.map((p) => <li key={p.path}><button className="link" type="button" onClick={() => show(p.path)}>{named(p)}</button></li>)}</ul>
-          </div>
-        )}
+        <ToFix title={`Fix ${things(listed)} to continue`} problems={named(listed, editing)} show={show} ref={box} />
         <Title name={NAMES[step]}>{title}</Title>
         <p className="lede">{lede}</p>
         <form noValidate onSubmit={(e) => void forward(e)}>
@@ -262,11 +284,11 @@ const NEW = { products: "Add another product", campaigns: "Add another campaign"
 /** Which product or campaign is shown, if there are several. */
 function Which({ kind, shown, setShown }: StepProps & { kind: keyof Shown }) {
   const { file } = useEditing();
-  const items = list(file, kind);
-  if (items.length < 2) return null;
+  const all = items(file, kind);
+  if (all.length < 2) return null;
   return (
     <Picks legend={kind === "products" ? "Which product?" : "Which campaign?"} value={String(shown[kind])}
-      options={items.map((_, i) => [String(i), itemName(file, kind, i)] as const)}
+      options={all.map((_, i) => [String(i), itemName(file, kind, i)] as const)}
       onChange={(i) => setShown((now) => ({ ...now, [kind]: Number(i) }))} />
   );
 }
@@ -277,19 +299,19 @@ function AddOrRemove({ kind, draft, shown, setShown, fresh, first }: StepProps &
   first: string;                // the field to start with in a new one
 }) {
   const { file } = useEditing(), { say } = useStudio();
-  const items = list(file, kind), at = shown[kind], name = itemName(file, kind, at);
+  const all = items(file, kind), at = shown[kind], name = itemName(file, kind, at);
   const open = (i: number) => flushSync(() => setShown((now) => ({ ...now, [kind]: i })));
   const add = () => {
-    draft.set({ ...file, [kind]: [...items, fresh()] });
-    open(items.length);
-    document.getElementById(`${kind}.${items.length}.${first}`)?.focus();
+    draft.set({ ...file, [kind]: [...all, fresh()] });
+    open(all.length);
+    document.getElementById(`${kind}.${all.length}.${first}`)?.focus();
   };
   const remove = () => {
     const { products, campaigns } = file;
     draft.set(kind === "products"
       ? removeProduct(file as PlanFile & { products: unknown[]; campaigns: { product?: number }[] }, at)
-      : { ...file, campaigns: items.filter((_, i) => i !== at) }, 300);
-    setShown((now) => ({ products: 0, campaigns: 0, [kind]: Math.min(now[kind], items.length - 2) }));
+      : { ...file, campaigns: all.filter((_, i) => i !== at) }, 300);
+    setShown((now) => ({ products: 0, campaigns: 0, [kind]: Math.min(now[kind], all.length - 2) }));
     say(`${name} removed`, () => {
       draft.set({ ...draft.file, products, campaigns }, 300);
       setShown((now) => ({ ...now, [kind]: at }));
@@ -297,14 +319,14 @@ function AddOrRemove({ kind, draft, shown, setShown, fresh, first }: StepProps &
   };
   return (
     <div className="row">
-      {items.length < MOST && <button className="btn" type="button" onClick={add}><Icon name="plus" />{NEW[kind]}</button>}
-      {items.length > 1 && <button className="btn quiet" type="button" onClick={remove}>Remove {name}</button>}
+      {all.length < MOST && <button className="btn" type="button" onClick={add}><Icon name="plus" />{NEW[kind]}</button>}
+      {all.length > 1 && <button className="btn quiet" type="button" onClick={remove}>Remove {name}</button>}
     </div>
   );
 }
 
 /** Everything in force: entered, or our starting value. */
-function useFilledIn(): PlanFile {
+export function useFilledIn(): PlanFile {
   const { controls } = useStudio().controls, { file, ours } = useEditing();
   return useMemo(() => filledIn(file, controls, controls.flatMap((c) => placesOf(file, c.path))
     .map((path) => ({ path, value: ours(path) }))), [file, controls, ours]);
@@ -462,20 +484,20 @@ function Advertising(props: StepProps) {
   const { file, currency, info } = useEditing();
   const full = useFilledIn(), crowd = useCrowd();
   const at = `campaigns.${props.shown.campaigns}`;
-  const products = list(file, "products"), several = list(file, "campaigns").length > 1;
+  const products = items(file, "products"), several = items(file, "campaigns").length > 1;
   /** Help for what all campaigns share, if there are several. */
   const shared = (path: string) => (several ? `${info(path).help} The same for every campaign.`.trim() : undefined);
   const buys = whatItBuys(full, useMemo(() => crowd.map((c) => c.person), [crowd]));
   const unused = () => {
-    const has = new Set(list(file, "campaigns").map((c) => c.product ?? 0));
+    const has = new Set(items(file, "campaigns").map((c) => c.product ?? 0));
     const free = products.findIndex((_, i) => !has.has(i));
     return free > 0 ? { product: free } : {};
   };
   const lacks = (path: string) => typeof get(full, path) !== "number";
   const missing = [
-    list(file, "campaigns").some((_, i) => lacks(`campaigns.${i}.budget_minor`)) && "a budget",
+    items(file, "campaigns").some((_, i) => lacks(`campaigns.${i}.budget_minor`)) && "a budget",
     lacks("audience.people") && "how many people you could reach",
-    list(file, "campaigns").some((_, i) => lacks(`campaigns.${i}.market_cpm_minor`)) && "a market price",
+    items(file, "campaigns").some((_, i) => lacks(`campaigns.${i}.market_cpm_minor`)) && "a market price",
   ].filter((what) => what !== false);
   const aside = (
     <>
@@ -541,7 +563,7 @@ function WhichProduct({ path, names }: { path: string; names: string[] }) {
 
 function Rivals({ draft }: { draft: Draft }) {
   const { file } = useEditing(), { say } = useStudio();
-  const rivals = list(file, "rivals");
+  const rivals = items(file, "rivals");
   const put = (next: unknown[]) => draft.set({ ...draft.file, rivals: next }, 300);
   const add = () => {
     flushSync(() => put([...rivals, { name: `Rival ${rivals.length + 1}` }]));

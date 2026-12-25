@@ -50,7 +50,6 @@ class RunSizeInfo(BaseModel):
     people: int
     name: str
     help: str
-    minutes: float                  # for four weeks
 
 
 class Starter(BaseModel):
@@ -79,6 +78,8 @@ class Check(BaseModel):
     problems: list[Problem]
     minutes: float                  # a guide; a field with a problem counts as our starting value
     gigabytes: float
+    size_minutes: list[float]       # the same for each of the offered run sizes
+    can_repeat: bool                # large runs are not run twice
     assumed: list[Input]            # what we fill in where nothing is entered
     updated_at: float
 

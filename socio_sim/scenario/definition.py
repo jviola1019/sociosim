@@ -93,7 +93,7 @@ class Audience(_Part):
         help="This also sets which platform rules apply.",
         names=("United States", "European Union", "China"))] = ["US"]
     people: Annotated[int, Field(ge=100, le=1_000_000_000), Control(
-        "How many people?", 2, "Enter a number from 100 to 1,000,000,000.", unit="people",
+        "How many people?", 2, "Enter how many people, from 100 to 1,000,000,000.", unit="people",
         help="Everyone you could reach, before ages and interests narrow it.")]
     ages: Annotated[Ages, Field(min_length=1), Control(
         "Ages", 2, "Choose at least one age group.", names=AGE_NAMES)] = AGE_GROUPS.tolist()[1:]
@@ -240,6 +240,7 @@ class RunSize(_Part):
         help="The same seed gives the same run.")] = RunConfig.root_seed
     repeat_check: Annotated[bool, Control(
         "Prove this run can be repeated", 5, "Choose yes or no.", advanced=True,
+        when="there are at most 2,000 simulated people",
         help="Runs it twice and compares every event.")] = True
 
 

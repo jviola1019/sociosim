@@ -1,7 +1,7 @@
 // What the pages work out about a plan. A plan is kept exactly as typed, finished
 // or not, so any value in it can be missing or be text nobody could read.
-import type { ControlInfo } from "./api.gen.ts";
-import { decimals } from "./format.ts";
+import type { ControlInfo, Job } from "./api.gen.ts";
+import { count, decimals, money, plain, rate } from "./format.ts";
 
 export type PlanFile = Record<string, unknown>;
 
@@ -97,4 +97,141 @@ export function whatItBuys(file: PlanFile, crowd: Person[]):
   views = Math.min(views, all * aDay * longest);            // the daily limit counts every ad
   if (!Number.isFinite(views) || !Number.isFinite(spend)) return null;
   return { spend, views, perPerson: all ? views / all : 0, limited: views < wanted };
+}
+
+export const items = (file: PlanFile, name: string) => (Array.isArray(file[name]) ? file[name] : []) as PlanFile[];
+
+/** The name of a product, campaign or rival, for a button or in front of a problem. */
+export function itemName(file: PlanFile, kind: string, i: number): string {
+  if (kind === "campaigns") return `Campaign ${i + 1}`;
+  const name = items(file, kind)[i]?.name;
+  return typeof name === "string" && name ? name : `${kind === "rivals" ? "Rival" : "Product"} ${i + 1}`;
+}
+
+/* ---- A plan in words ---- */
+
+export interface Row { name: string; words: string; path?: string }
+export interface Section { title: string; step?: "product" | "audience" | "advertising"; rows: Row[] }
+
+const and = new Intl.ListFormat("en");
+const plural = (n: number, one: string) => `${count(n)} ${one}${n === 1 ? "" : "s"}`;
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** Without cents if there are none. */
+const amount = (minor: number, currency: string) => money(minor, currency, minor % 10 ** decimals(currency) ? undefined : 0);
+
+/** One value as a reader says it. What could not be read stays as typed. */
+function say(c: ControlInfo, value: unknown, currency: string): string {
+  const named = (v: unknown) => c.choices.find((x) => x.value === v)?.name ?? String(v);
+  if (value === undefined || value === null || value === "") return "Not entered";
+  if (c.kind === "one") return named(value);
+  if (c.kind === "many") return Array.isArray(value) && value.length ? and.format(value.map(named)) : "Any";
+  if (c.kind === "switch") return value ? "Yes" : "No";
+  if (c.kind === "each") return Object.entries(value).map(([k, v]) => `${named(k)} ${typeof v === "number" ? rate(v) : v}`).join(", ");
+  if (typeof value !== "number") return String(value);
+  if (c.kind === "money") return money(value, currency);
+  if (c.kind === "percent") return rate(value);
+  return c.unit ? `${count(value)} ${c.unit}` : plain(value);
+}
+
+/** Every choice in a plan. `full` is the plan with our starting values filled in. */
+export function inWords(file: PlanFile, controls: ControlInfo[], full = file): Section[] {
+  const known = new Map(controls.map((c) => [c.path, c])), currency = String(file.currency);
+  const told = new Set<string>();                 // what is said already
+  const at = (path: string) => { told.add(path); return get(full, path); };
+  const words = (path: string) => {
+    const c = known.get(controlPath(path));
+    return c ? say(c, at(path), currency) : "";
+  };
+  /** The value inside a sentence, or only "Not entered". */
+  const sentence = (path: string, rest: (value: string) => string) => (at(path) === undefined ? words(path) : rest(words(path)));
+  const budgetOf = (path: string) => { const v = at(path); return typeof v === "number" ? amount(v, currency) : words(path); };
+  const guesses = (path: string) => `${words(path)}, between ${words(`${path}_low`)} and ${words(`${path}_high`)}`;
+  const products = items(file, "products"), campaigns = items(file, "campaigns");
+
+  const product = products.flatMap((_, i): Row[] => {
+    const p = `products.${i}`, name = words(`${p}.name`);
+    const cost = at(`${p}.unit_cost_minor`) === undefined ? "cost not entered" : `costs you ${words(`${p}.unit_cost_minor`)}`;
+    const price = sentence(`${p}.price_minor`, (is) => `${is}, ${cost}`);
+    const weekly = at(`${p}.weekly_sales`), usual = weekly ? `${words(`${p}.weekly_sales`)} without ads` : "";
+    if (products.length > 1) return [{ name: itemName(file, "products", i), words: [price, usual].filter(Boolean).join(", ") }];
+    return [{ name: "Product", words: name }, { name: "Price and cost", words: price }, { name: "Normal sales", words: usual || "None yet" }];
+  });
+
+  const ages = at("audience.ages"), allAges = known.get("audience.ages")?.choices.map((c) => c.value) ?? [];
+  const from = Array.isArray(ages) ? allAges.length - ages.length : -1;       // the youngest `from` groups are left out
+  const everyoneFrom = Array.isArray(ages) && from <= 1 && allAges.slice(from).every((a) => ages.includes(a));
+  const where = at("audience.places");
+  const places = Array.isArray(where) ? where.map((v) => known.get("audience.places")?.choices.find((c) => c.value === v)?.name ?? String(v)) : [];
+  const audience: Row[] = [
+    { name: "People", words: sentence("audience.people", (n) => `${n.replace(/ people$/, "")} in ${and.format(places.map((p) => p.replace(/^(?=United|European)/, "the ")))}`) },
+    { name: "Ages", words: everyoneFrom ? (from ? "18 and over" : "13 and over") : words("audience.ages") },
+    { name: "Interests", words: capital(words("audience.interests").toLowerCase()) },
+  ];
+
+  const target = at("worth_it_if") === "target";
+  const worth: Row = { name: "Worth it if", words: target ? `Each sale costs less than ${words("target_cost_minor")} in ads` : "The ads pay for themselves" };
+  const rivals = items(file, "rivals").map((_, i): Row => {
+    const r = `rivals.${i}`, most = at(`${r}.max_cpm_minor`);
+    at(`${r}.name`);
+    return { name: itemName(file, "rivals", i), words: sentence(`${r}.budget_minor`, () => `${budgetOf(`${r}.budget_minor`)} budget. Pays ${most ? `at most ${words(`${r}.max_cpm_minor`)}` : "the going price"} for 1,000 views.`) };
+  });
+  const each = campaigns.map((_, i): Section => {
+    const c = `campaigns.${i}`, budget = at(`${c}.budget_minor`), weeks = at(`${c}.weeks`);
+    const long = typeof weeks === "number" ? plural(weeks, "week") : words(`${c}.weeks`);
+    const perDay = at(`${c}.budget_is`) === "per_day";
+    const total = typeof budget === "number" && typeof weeks === "number" ? `, ${amount(budget * weeks * 7, currency)} in all` : "";
+    const whoAges = at(`${c}.only_ages`), whoLikes = at(`${c}.only_interests`);
+    const only = [
+      Array.isArray(whoAges) && whoAges.length && `ages ${words(`${c}.only_ages`)}`,
+      Array.isArray(whoLikes) && whoLikes.length && `interested in ${words(`${c}.only_interests`).toLowerCase()}`,
+    ].filter(Boolean).join(", ");
+    const most = at(`${c}.max_cpm_minor`), which = Number(at(`${c}.product`) ?? 0);
+    return {
+      title: campaigns.length > 1 ? `${itemName(file, "campaigns", i)}, ${itemName(file, "products", which)}` : "Advertising",
+      step: "advertising",
+      rows: [
+        ...(campaigns.length === 1 && products.length > 1 ? [{ name: "Product", words: itemName(file, "products", which) }] : []),
+        { name: "Budget", words: sentence(`${c}.budget_minor`, () => `${budgetOf(`${c}.budget_minor`)} ${perDay ? `a day for ${long}${total}` : `over ${long}`}`) },
+        ...(only ? [{ name: "Shown only to", words: capital(only) }] : []),
+        ...(campaigns.length === 1 ? [worth] : []),
+        { name: "Market price", words: sentence(`${c}.market_cpm_minor`, (price) => `${price} for 1,000 views${most ? `. You pay at most ${words(`${c}.max_cpm_minor`)}.` : ""}`) },
+        { name: "Click rate", words: guesses(`${c}.click_rate`) },
+        { name: "Purchase rate", words: guesses(`${c}.purchase_rate`) },
+        ...(campaigns.length === 1 ? rivals : []),
+      ],
+    };
+  });
+
+  const eu = Array.isArray(where) && where.includes("EU");
+  const changed = controls.filter((c) => c.advanced && c.step < 5 && (eu || c.path !== "platform.eu_opt_out"))
+    .flatMap((c) => placesOf(file, c.path).map((path) => ({ c, path })))
+    .filter(({ c, path }) => !told.has(path) && get(file, path) !== undefined && JSON.stringify(get(file, path)) !== JSON.stringify(c.default))
+    .map(({ c, path }): Row => {
+      const [kind = "", i] = path.split(".");
+      const whose = items(file, kind).length > 1 ? `, ${itemName(file, kind, Number(i))}` : "";
+      return { name: c.label + whose, words: say(c, get(file, path), currency), path };
+    });
+  return [
+    { title: "Product", step: "product", rows: [{ name: "Goal", words: words("goal") }, ...product] },
+    { title: "Audience", step: "audience", rows: audience },
+    ...(campaigns.length > 1 ? [{ title: "Advertising", step: "advertising" as const, rows: [worth, ...rivals] }] : []),
+    ...each,
+    ...(changed.length ? [{ title: "Changed under advanced", rows: changed }] : []),
+  ];
+}
+
+/* ---- How long a run takes ---- */
+
+export const minutesInWords = (minutes: number): string => {
+  if (minutes < 0.5) return "Under a minute";
+  const n = Math.max(1, Math.round(minutes));
+  return `About ${count(n)} ${n === 1 ? "minute" : "minutes"}`;
+};
+
+/** At first from what we expect, later from how fast it goes. */
+export function timeLeft({ progress, elapsed_s, expected_s }: Pick<Job, "progress" | "elapsed_s" | "expected_s">): string {
+  const left = (elapsed_s + (1 - progress) * expected_s) * (1 - progress);
+  if (left < 5) return "Almost done.";
+  if (left < 55) return `About ${Math.ceil(left / 10 - 0.01) * 10} seconds left.`;
+  return `${minutesInWords(left / 60)} left.`;
 }

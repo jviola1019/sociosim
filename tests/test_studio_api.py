@@ -66,8 +66,8 @@ def test_controls_say_everything_a_form_needs(live):
         assert len(names) == len(set(names)) and all(names), c.path
 
     assert {c.code: c.decimals for c in answer.currencies}["JPY"] == 0 and len(answer.currencies) == 35
-    assert [(r.people, r.name, round(r.minutes)) for r in answer.run_sizes] == [
-        (300, "Quick look", 1), (1000, "Standard", 3), (3000, "Thorough", 4)]
+    assert [(r.people, r.name) for r in answer.run_sizes] == [
+        (300, "Quick look"), (1000, "Standard"), (3000, "Thorough")]
     assert len(answer.sample_people) == 300
     assert {p.age for p in answer.sample_people} == set(range(6))
     assert {p.interest for p in answer.sample_people} == set(range(8))
@@ -75,6 +75,20 @@ def test_controls_say_everything_a_form_needs(live):
 
 
 # -- plans
+
+def test_minutes_follow_weeks_size_and_repeat(live):
+    def check(weeks, **run):
+        return live.plan({**FILE, "campaigns": [{"budget_minor": 25_000, "weeks": weeks}], "run": run})["check"]
+    four, two = check(4), check(2)
+    assert [round(m) for m in four["size_minutes"]] == [1, 3, 4]        # 300, 1,000 and 3,000 people
+    assert two["size_minutes"] == pytest.approx([m / 2 for m in four["size_minutes"]])
+    assert four["minutes"] == four["size_minutes"][1] and four["can_repeat"]
+    once = check(4, repeat_check=False)
+    assert once["size_minutes"] == pytest.approx([four["size_minutes"][0] / 2, four["size_minutes"][1] / 2, four["size_minutes"][2]])
+    limit = re.search(r"([\d,]+) simulated people", {c["path"]: c for c in live.ok("GET", "/api/controls")["controls"]}["run.repeat_check"]["when"])[1]
+    most = int(limit.replace(",", ""))
+    assert [check(1, simulated_people=n)["can_repeat"] for n in (most, most + 1)] == [True, False]
+
 
 def test_plan_goes_from_blank_to_result_over_http(live):
     new = live.plan(BLANK)
@@ -112,7 +126,7 @@ def test_unfinished_plan_is_saved_with_one_problem_per_field(live):
     new = live.plan(file)
     assert problems(new["check"]) == {
         "products.0.price_minor": "Enter a price above 0.",
-        "audience.people": "Enter a number from 100 to 1,000,000,000.",      # text, although it reads as one
+        "audience.people": "Enter how many people, from 100 to 1,000,000,000.",      # text, although it reads as one
         "audience.ages": "Choose at least one age group.",
         "audience.connections": "Enter an even number from 2 to 50.",
         "platform.harmful_shares": "Enter a percent from 0 to 100."}

@@ -67,7 +67,7 @@ class Screen:
         self.browser, self.live = browser, live
         self.wrong, self.expected, self.contexts = [], [], []
 
-    def open(self, path="/", *, theme="light", width=1280, height=900, locale="en-US", still=True):
+    def open(self, path="/", *, theme="light", width=1280, height=900, locale="en-US", still=True, ready=True):
         context = self.browser.new_context(
             viewport={"width": width, "height": height}, color_scheme=theme, locale=locale,
             reduced_motion="reduce" if still else "no-preference")
@@ -79,7 +79,8 @@ class Screen:
         page.on("request", lambda r: None if r.url.startswith((self.live.server.base, "blob:", "data:"))
                 else self.wrong.append(f"left this computer: {r.url}"))
         page.goto(f"{self.live.server.base}{PAGE}#{path}")
-        page.locator("h1").wait_for()
+        if ready:
+            page.locator("h1").wait_for()
         return page
 
     def expect_error(self, text):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 
@@ -20,11 +21,11 @@ from socio_sim.api.models import (Check, Choice, ControlInfo, Controls, Currency
 from socio_sim.api.state import ServerState, State
 from socio_sim.config import RunConfig
 from socio_sim.scenario import Control, Scenario, iter_controls
-from socio_sim.scenario.compile import HOURS_PER_WEEK, MAX_WEEKS, compile_scenario
+from socio_sim.scenario.compile import compile_scenario
 from socio_sim.scenario.definition import Problem, check_file
 from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.report import CROWD_SIZE, inputs
-from socio_sim.scenario.run_size import expected_load
+from socio_sim.scenario.run_size import expected_load, is_repeated
 from socio_sim.storage import Conflict
 
 router = APIRouter(prefix="/api")
@@ -55,9 +56,7 @@ def controls() -> Controls:
         controls=[_info(path, known[path], field, required)
                   for path, field, required in _fields(schema, schema["$defs"]) if path in known],
         currencies=[Currency(code=c, decimals=d) for c, d in CURRENCIES.items()],
-        run_sizes=[RunSizeInfo(people=n, name=name, help=text, minutes=expected_load(
-            RunConfig(n_agents=n, n_ticks=MAX_WEEKS * HOURS_PER_WEEK))[0])
-            for n, name, text in _RUN_SIZES],
+        run_sizes=[RunSizeInfo(people=n, name=name, help=text) for n, name, text in _RUN_SIZES],
         starters=list(STARTERS),
         sample_people=[SamplePerson(age=ages.index(age), interest=interest) for age, interest in zip(
             people.age_group.tolist(), people.interests.argmax(axis=1).tolist())])
@@ -107,8 +106,12 @@ def _read(file: dict) -> tuple[list[Problem], Scenario]:
 
 def _check(read: tuple[list[Problem], Scenario], updated_at: float) -> Check:
     problems, plan = read
-    minutes, gigabytes = expected_load(compile_scenario(plan).config, plan.run.repeat_check)
+    config, repeat = compile_scenario(plan).config, plan.run.repeat_check
+    minutes, gigabytes = expected_load(config, repeat)
     return Check(problems=problems, minutes=minutes, gigabytes=gigabytes, updated_at=updated_at,
+                 size_minutes=[expected_load(replace(config, n_agents=n), repeat)[0]
+                               for n, _, _ in _RUN_SIZES],
+                 can_repeat=is_repeated(config),
                  assumed=[i for i in inputs(plan) if i.source != "entered"])
 
 

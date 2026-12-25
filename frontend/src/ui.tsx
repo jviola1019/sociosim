@@ -1,5 +1,5 @@
 // The pieces every page is made of.
-import { type ReactNode, createContext, useContext, useEffect, useId, useRef } from "react";
+import { type ReactNode, type Ref, createContext, useContext, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { Controls, Currency, Preferences } from "./api.gen.ts";
 import { currencyName } from "./format.ts";
@@ -75,6 +75,23 @@ export function Title({ name, children = name }: { name: string; children?: Reac
     heading.current?.focus({ preventScroll: true });
   }, []);
   return <h1 ref={heading} tabIndex={-1}>{children}</h1>;
+}
+
+/** What has to be fixed, each a way to its field. */
+export function ToFix({ title, problems, show, ref }: {
+  title: string;
+  problems: { path: string; message: string }[];
+  show: (path: string) => void;
+  ref?: Ref<HTMLDivElement>;
+}) {
+  const heading = useId();
+  if (!problems.length) return null;
+  return (
+    <div className="problems" role="group" aria-labelledby={heading} tabIndex={-1} ref={ref}>
+      <h2 id={heading}>{title}</h2>
+      <ul>{problems.map((p) => <li key={p.path}><button className="link" type="button" onClick={() => show(p.path)}>{p.message}</button></li>)}</ul>
+    </div>
+  );
 }
 
 export const Missing = () => (
