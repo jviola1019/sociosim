@@ -8,6 +8,7 @@ import time
 from tests.live_server import start_live_server
 
 JSON = {"Content-Type": "application/json"}
+HOME = "Plan an ad campaign before you pay for it"       # the heading of the Runs page
 BLANK = {"currency": "USD", "products": [{}], "audience": {}, "campaigns": [{}]}
 FILE = {"name": "Small", "currency": "USD",
         "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000}],

@@ -1,7 +1,8 @@
 // The pieces every page is made of.
-import { type ReactNode, type Ref, createContext, useContext, useEffect, useId, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, type Ref, type ToggleEvent, createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Controls, Currency, Preferences } from "./api.gen.ts";
+import { ApiError, told } from "./api.ts";
 import { currencyName } from "./format.ts";
 import { moved } from "./router.ts";
 
@@ -49,6 +50,12 @@ const PATHS = {
   gear: "M4 7h10M18 7h2M4 17h2M10 17h10M14 4.5v5M10 14.5v5",
   right: "M9 6l6 6-6 6",
   warn: "M12 4L2.5 20h19L12 4zM12 10v4.5M12 17.4v.1",
+  down: "M6 9l6 6 6-6",
+  more: "M5 12h.1M12 12h.1M19 12h.1",
+  edit: "M4 20l1-4L16 5l3 3L8 19z",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  file: "M6 3h8l4 4v14H6zM14 3v4h4",
+  trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
 };
 
 export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
@@ -101,6 +108,28 @@ export const Missing = () => (
     <p><a href="#/">Go to your runs</a></p>
   </>
 );
+
+/** What the server answers. Asked again by `again`, and whenever `when` changes. */
+export function useAnswer<T>(load: () => Promise<T>, when = ""): { answer?: T; problem?: unknown; again: () => Promise<void> } {
+  const [now, setNow] = useState<{ answer?: T; problem?: unknown }>({}), asked = useRef(0);
+  const again = async () => {
+    const mine = ++asked.current;
+    const next = await load().then((answer) => ({ answer, problem: undefined }), (problem: unknown) => ({ problem }));
+    if (mine === asked.current) setNow((last) => ({ ...last, ...next }));
+  };
+  useEffect(() => { void again(); return () => { asked.current++; }; }, [when]);
+  return { ...now, again };
+}
+
+/** A page whose contents did not come. */
+export const Trouble = ({ title, problem, again }: { title: string; problem: unknown; again: () => void }) =>
+  (problem instanceof ApiError && problem.status === 404 ? <Missing /> : (
+    <>
+      <Title name={title} />
+      <Problem>{told(problem)}</Problem>
+      <button className="btn" type="button" onClick={again}>Try again</button>
+    </>
+  ));
 
 export interface FieldInput {
   id: string;
@@ -206,6 +235,50 @@ export const currencyOptions = (currencies: Currency[]) =>
   currencies.map(({ code }) => ({ code, name: currencyName(code) }))
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(({ code, name }) => <option key={code} value={code}>{name} ({code})</option>);
+
+export interface Item { text: string; icon: keyof typeof PATHS; act: () => void; bad?: boolean }
+
+const WIDEST = 262;             // a menu, with room beside it
+
+/** A button with a short list of things to do. */
+export function Menu({ className, label, items, children }: { className: string; label?: string; items: Item[]; children: ReactNode }) {
+  const id = useId(), button = useRef<HTMLButtonElement>(null), list = useRef<HTMLDivElement>(null);
+  const close = () => list.current?.hidePopover();
+  const place = (e: ToggleEvent<HTMLElement>) => {
+    const at = button.current?.getBoundingClientRect(), { style } = e.currentTarget;
+    const { clientWidth, clientHeight } = document.documentElement;
+    if (e.newState !== "open" || !at) return;
+    e.currentTarget.querySelector("button")?.setAttribute("autofocus", "");       // the browser starts there
+    const left = at.left + WIDEST < clientWidth || at.right < WIDEST, below = at.bottom + items.length * 44 + 24 < clientHeight || at.top < clientHeight / 2;
+    style.left = left ? `${Math.max(12, Math.min(at.left, clientWidth - WIDEST))}px` : "auto";
+    style.right = left ? "auto" : `${Math.max(12, clientWidth - at.right)}px`;
+    style.top = below ? `${at.bottom + 6}px` : "auto";
+    style.bottom = below ? "auto" : `${clientHeight - at.top + 6}px`;
+    style.transformOrigin = `${left ? "left" : "right"} ${below ? "top" : "bottom"}`;
+  };
+  const opened = (e: ToggleEvent<HTMLElement>) => {
+    if (e.newState === "open") for (const moves of ["scroll", "resize"]) addEventListener(moves, close, { once: true });
+  };
+  const keys = (e: KeyboardEvent<HTMLElement>) => {
+    const all = [...e.currentTarget.querySelectorAll("button")], at = all.findIndex((b) => b === document.activeElement);
+    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: -1 }[e.key];
+    if (e.key === "Tab") close();
+    if (to === undefined) return;
+    e.preventDefault();
+    all.at(to % all.length)?.focus();
+  };
+  return (
+    <>
+      <button className={className} type="button" aria-haspopup="menu" aria-label={label} popoverTarget={id} ref={button}>{children}</button>
+      <div className="menu" role="menu" aria-label={label ?? "Plan"} popover="auto" id={id} ref={list} onBeforeToggle={place} onToggle={opened} onKeyDown={keys}>
+        {items.map((i) => (
+          <button className={i.bad ? "no" : undefined} type="button" role="menuitem" tabIndex={-1} key={i.text}
+            onClick={() => { close(); i.act(); }}><Icon name={i.icon} />{i.text}</button>
+        ))}
+      </div>
+    </>
+  );
+}
 
 export interface Message { text: string; undo?: () => void; n: number }
 

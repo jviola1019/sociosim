@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ControlInfo } from "./api.gen.ts";
-import { get, inCurrency, minutesInWords, removeProduct, set, timeLeft, whatItBuys } from "./model.ts";
+import { differences, get, inCurrency, minutesInWords, removeProduct, sameResult, set, timeLeft, whatItBuys } from "./model.ts";
 
 test("reading and changing one place leaves the rest as it was", () => {
   const file = { products: [{ name: "Shoe" }, { name: "Sock" }], audience: { people: 100 } };
@@ -68,4 +68,28 @@ test("how long a run still takes", () => {
   assert.equal(left(0.9, 90, 100), "About 10 seconds left.");
   assert.equal(left(0.98, 98, 100), "Almost done.");
   assert.deepEqual([0.2, 0.9, 1.4, 13.3].map(minutesInWords), ["Under a minute", "About 1 minute", "About 1 minute", "About 13 minutes"]);
+});
+
+test("differences reads like the setup", () => {
+  const controls = [
+    { path: "name", label: "Name", kind: "text" }, { path: "campaigns[].budget_minor", label: "Budget", kind: "money" },
+    { path: "campaigns[].weeks", label: "Runs for", kind: "number", unit: "weeks" },
+    { path: "audience.interests", label: "Main interests", kind: "many", choices: [{ value: "sports", name: "Sports" }], default: [] },
+    { path: "run.random_seed", label: "Random seed", kind: "number", unit: "" },
+  ].map((c) => ({ choices: [], default: null, ...c }) as unknown as ControlInfo);
+  const A = { name: "A", currency: "USD", campaigns: [{ budget_minor: 500_000, weeks: 4 }], run: { random_seed: 1 } };
+  const B = { name: "B", currency: "USD", campaigns: [{ budget_minor: 1_000_000, weeks: 4 }], run: { random_seed: 2 } };
+  assert.deepEqual(differences(A, B, controls), [{ label: "Budget", a: "$5,000", b: "$10,000" }]);
+  assert.deepEqual(differences(A, A, controls), []);
+  const two = { ...A, audience: { interests: ["sports"] }, campaigns: [A.campaigns[0], { budget_minor: 100, weeks: 1 }] };
+  assert.deepEqual(differences(two, { ...two, audience: {}, campaigns: [A.campaigns[0], { budget_minor: 100, weeks: 2 }] }, controls),
+    [{ label: "Runs for, Campaign 2", a: "1 week", b: "2 weeks" }, { label: "Main interests", a: "Sports", b: "Any" }]);
+  assert.deepEqual(differences(A, two, controls).map((d) => [d.label, d.a]), [["Campaign 2", "None"], ["Main interests", "Any"]]);
+});
+test("8% is the line", () => {
+  assert.ok(sameResult(5, 5.39));
+  assert.ok(!sameResult(5, 5.41));
+  assert.ok(!sameResult(5.41, 5));
+  assert.ok(sameResult(0, 0));
+  assert.ok(!sameResult(0, 1));
 });

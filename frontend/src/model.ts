@@ -1,7 +1,7 @@
 // What the pages work out about a plan. A plan is kept exactly as typed, finished
 // or not, so any value in it can be missing or be text nobody could read.
 import type { ControlInfo, Job } from "./api.gen.ts";
-import { count, decimals, money, plain, rate } from "./format.ts";
+import { count, currencyName, decimals, money, plain, rate } from "./format.ts";
 
 export type PlanFile = Record<string, unknown>;
 
@@ -117,20 +117,25 @@ const and = new Intl.ListFormat("en");
 const plural = (n: number, one: string) => `${count(n)} ${one}${n === 1 ? "" : "s"}`;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** Without cents if there are none. */
-const amount = (minor: number, currency: string) => money(minor, currency, minor % 10 ** decimals(currency) ? undefined : 0);
+export const amount = (minor: number, currency: string) => money(minor, currency, minor % 10 ** decimals(currency) ? undefined : 0);
 
 /** One value as a reader says it. What could not be read stays as typed. */
-function say(c: ControlInfo, value: unknown, currency: string): string {
+function say(c: ControlInfo, value: unknown, currency: string, inMoney = money): string {
   const named = (v: unknown) => c.choices.find((x) => x.value === v)?.name ?? String(v);
   if (value === undefined || value === null || value === "") return "Not entered";
+  if (c.path === "currency") return `${currencyName(String(value))} (${value})`;
+  if (c.path === "audience.ages" && Array.isArray(value)) {
+    const from = c.choices.length - value.length;           // the youngest `from` groups are left out
+    if (from <= 1 && c.choices.slice(from).every((x) => value.includes(x.value))) return from ? "18 and over" : "13 and over";
+  }
   if (c.kind === "one") return named(value);
   if (c.kind === "many") return Array.isArray(value) && value.length ? and.format(value.map(named)) : "Any";
   if (c.kind === "switch") return value ? "Yes" : "No";
   if (c.kind === "each") return Object.entries(value).map(([k, v]) => `${named(k)} ${typeof v === "number" ? rate(v) : v}`).join(", ");
   if (typeof value !== "number") return String(value);
-  if (c.kind === "money") return money(value, currency);
+  if (c.kind === "money") return inMoney(value, currency);
   if (c.kind === "percent") return rate(value);
-  return c.unit ? `${count(value)} ${c.unit}` : plain(value);
+  return c.unit ? `${count(value)} ${value === 1 ? c.unit.replace(/s$/, "") : c.unit}` : plain(value);
 }
 
 /** Every choice in a plan. `full` is the plan with our starting values filled in. */
@@ -157,14 +162,11 @@ export function inWords(file: PlanFile, controls: ControlInfo[], full = file): S
     return [{ name: "Product", words: name }, { name: "Price and cost", words: price }, { name: "Normal sales", words: usual || "None yet" }];
   });
 
-  const ages = at("audience.ages"), allAges = known.get("audience.ages")?.choices.map((c) => c.value) ?? [];
-  const from = Array.isArray(ages) ? allAges.length - ages.length : -1;       // the youngest `from` groups are left out
-  const everyoneFrom = Array.isArray(ages) && from <= 1 && allAges.slice(from).every((a) => ages.includes(a));
   const where = at("audience.places");
   const places = Array.isArray(where) ? where.map((v) => known.get("audience.places")?.choices.find((c) => c.value === v)?.name ?? String(v)) : [];
   const audience: Row[] = [
     { name: "People", words: sentence("audience.people", (n) => `${n.replace(/ people$/, "")} in ${and.format(places.map((p) => p.replace(/^(?=United|European)/, "the ")))}`) },
-    { name: "Ages", words: everyoneFrom ? (from ? "18 and over" : "13 and over") : words("audience.ages") },
+    { name: "Ages", words: words("audience.ages") },
     { name: "Interests", words: capital(words("audience.interests").toLowerCase()) },
   ];
 
@@ -219,6 +221,59 @@ export function inWords(file: PlanFile, controls: ControlInfo[], full = file): S
     ...(changed.length ? [{ title: "Changed under advanced", rows: changed }] : []),
   ];
 }
+
+/* ---- Two plans, or two runs of one ---- */
+
+export interface Difference { label: string; a: string; b: string }
+
+const LISTS = ["products", "campaigns", "rivals"];
+const LABELS: Record<string, string> = { "run.simulated_people": "Simulated people" };
+
+/** What the reader chose differently, each value as the setup shows it. */
+export function differences(a: PlanFile, b: PlanFile, controls: ControlInfo[]): Difference[] {
+  const both = new Set<string>(), found: Difference[] = [];
+  for (const kind of LISTS) {
+    const most = Math.max(items(a, kind).length, items(b, kind).length);
+    const least = Math.min(items(a, kind).length, items(b, kind).length);
+    for (let i = least; i < most; i++) {
+      const about = (file: PlanFile) => {
+        if (!items(file, kind)[i]) return "None";
+        const cost = get(file, `campaigns.${i}.budget_minor`), of = itemName(file, "products", Number(get(file, `campaigns.${i}.product`) ?? 0));
+        return kind === "campaigns" ? `${typeof cost === "number" ? amount(cost, String(file.currency)) : "No budget"} for ${of}` : itemName(file, kind, i);
+      };
+      found.push({ label: `${{ products: "Product", campaigns: "Campaign" }[kind] ?? "Rival"} ${i + 1}`, a: about(a), b: about(b) });
+    }
+    if (most > 1) both.add(kind);
+  }
+  for (const c of controls) {
+    if (["name", "run.random_seed", "run.repeat_check"].includes(c.path)) continue;       // these change no result, or only by chance
+    for (const path of placesOf(a, c.path).filter((p) => placesOf(b, c.path).includes(p))) {
+      const value = (file: PlanFile) => get(file, path) ?? c.default ?? undefined;
+      if (JSON.stringify(value(a)) === JSON.stringify(value(b))) continue;
+      const [kind = "", i] = path.split(".");
+      const words = (file: PlanFile) => (c.path === "campaigns[].product" ? itemName(file, "products", Number(value(file) ?? 0))
+        : say(c, value(file), String(file.currency), amount));
+      found.push({ label: (LABELS[c.path] ?? c.label) + (both.has(kind) ? `, ${itemName(b, kind, Number(i))}` : ""), a: words(a), b: words(b) });
+    }
+  }
+  return found;
+}
+
+/** Eight runs of one plan with 300 people, each with its own random seed, gave
+ * back up to 8% more or less for each dollar. A smaller gap may be chance. */
+export const SPREAD = 0.08;
+export const gapOf = (a: number, b: number): number => (a === b ? 0 : Math.max(a, b) / Math.min(a, b) - 1);
+export const sameResult = (a: number, b: number): boolean => gapOf(a, b) < SPREAD;
+
+/** All that a plan would spend. */
+export const plannedSpend = (file: PlanFile): number => items(file, "campaigns").reduce((sum, c) =>
+  sum + Number(c.budget_minor) * (c.budget_is === "per_day" ? Number(c.weeks) * 7 : 1), 0);
+
+/** Sales are worked out from rates, so there can be 3.4 of them. */
+export const salesOf = (n: number): string => count(n, n > 0 && n < 10 ? 1 : 0);
+
+export const copyOf = (file: PlanFile): PlanFile =>
+  ({ ...file, name: `${String(file.name || "New plan").slice(0, 95)} copy` });
 
 /* ---- How long a run takes ---- */
 

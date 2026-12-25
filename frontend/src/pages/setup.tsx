@@ -1,25 +1,24 @@
 // The guided setup of a plan, one step a page.
 import { type ReactNode, type SubmitEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { ApiError, get as ask, send } from "../api.ts";
+import { get as ask, send, told } from "../api.ts";
 import type { Check, Plan, Problem as Wrong } from "../api.gen.ts";
 import { Control, type Editing, EditingContext, Guesses, useEditing } from "../control.tsx";
 import { Crowd } from "../crowd.tsx";
 import { Draft } from "../draft.ts";
 import { count, currencyName, money } from "../format.ts";
-import { type PlanFile, controlPath, filledIn, get, inAudience, inCurrency, itemName, items, placesOf, removeProduct, set, whatItBuys } from "../model.ts";
+import { type PlanFile, controlPath, copyOf, filledIn, get, inAudience, inCurrency, itemName, items, placesOf, removeProduct, set, whatItBuys } from "../model.ts";
 import { STEPS, go } from "../router.ts";
-import { Around, Field, Icon, Missing, More, Picks, Problem, Title, ToFix, afterPress, currencyOptions, useStudio } from "../ui.tsx";
+import { Around, Field, Icon, Menu, More, Picks, Problem, Title, ToFix, Trouble, afterPress, currencyOptions, useStudio } from "../ui.tsx";
 import { ExchangeRate } from "./preferences.tsx";
 import { Review } from "./review.tsx";
+import { saveToFile } from "./runs.tsx";
 
 type Step = (typeof STEPS)[number];
 const NAMES: Record<Step, string> = { product: "Product", audience: "Audience", advertising: "Advertising", review: "Review and run" };
 /** The step a control is on, as the server numbers them. Money, the fourth, comes later. */
 const NUMBER: Record<Step, number> = { product: 1, audience: 2, advertising: 3, review: 5 };
 const MOST = 20;                // products, campaigns or rivals in one plan
-
-const told = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
 export function Setup({ id, step }: { id: string; step: Step }) {
   const [opened, setOpened] = useState<{ draft: Draft; time: number } | null>(null);
@@ -35,14 +34,7 @@ export function Setup({ id, step }: { id: string; step: Step }) {
     return () => { here = false; };
   }, [id, asked]);
 
-  if (problem instanceof ApiError && problem.status === 404) return <Missing />;
-  if (problem) return (
-    <>
-      <Title name="This plan didn't open" />
-      <Problem>{told(problem)}</Problem>
-      <button className="btn" type="button" onClick={() => { setProblem(null); setAsked(asked + 1); }}>Try again</button>
-    </>
-  );
+  if (problem) return <Trouble title="This plan didn't open" problem={problem} again={() => { setProblem(null); setAsked(asked + 1); }} />;
   return opened && <Editor key={opened.time} id={id} step={step} draft={opened.draft} reload={() => setAsked(asked + 1)} />;
 }
 
@@ -102,8 +94,7 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
   }, [file, check, left, known, draft, say]);
 
   const copy = async () => {
-    const name = `${String(file.name ?? "").slice(0, 95)} copy`.trim();
-    const plan = await send<Plan>("POST", "/api/plans", { file: { ...file, name } });
+    const plan = await send<Plan>("POST", "/api/plans", { file: copyOf(file) });
     go(`/plans/${plan.id}/${step}`);
   };
   const show = (path: string) => {
@@ -124,7 +115,11 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
     <EditingContext value={editing}>
       <Around
         bar={<>
-          <span className="plan">{name}</span>
+          <Menu className="plan" items={[
+            { text: "Rename", icon: "edit", act: () => show("name") },
+            { text: "Duplicate", icon: "copy", act: () => { copy().then(() => say("Duplicated. This is the copy."), (e) => say(told(e))); } },
+            { text: "Save to a file", icon: "file", act: () => saveToFile(file) },
+          ]}><span>{name}</span><Icon name="down" /></Menu>
           <span className="state soft small">{draft.trouble ? "" : draft.saved ? "Saved" : "Saving"}</span>
           <span className="small" role="status">{draft.trouble && (draft.trouble === "offline" ? "Not saved. Trying again" : "Not saved")}</span>
         </>}
@@ -194,6 +189,12 @@ function reveal(path: string) {
   (field?.matches("fieldset") ? field.querySelector("input") : field)?.focus();
 }
 
+/** Start at the field that led to this step. */
+export const useAim = (aim: { current: string }) => useEffect(() => {
+  if (aim.current) reveal(aim.current);
+  aim.current = "";
+}, []);
+
 export function goTo(box: HTMLElement | null) {
   box?.focus({ preventScroll: true });
   box?.scrollIntoView({ block: "center" });
@@ -232,10 +233,7 @@ function Frame({ id, step, draft, shown, warn, show, aim, title, lede, aside, ch
   const at = STEPS.indexOf(step), back = STEPS[at - 1], next = STEPS[at + 1];
   const mine = () => draft.check.problems.filter((p) => info(p.path).step === NUMBER[step]);
 
-  useEffect(() => {
-    if (aim.current) reveal(aim.current);
-    aim.current = "";
-  }, []);
+  useAim(aim);
   // A closed section must not hide what has to be fixed.
   useEffect(() => afterPress(() => {
     const wrong = draft.check.problems.map((p) => p.path);

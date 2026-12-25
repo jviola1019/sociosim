@@ -5,7 +5,7 @@ import re
 import pytest
 
 from tests.live_server import start_live_server
-from tests.studio import BLANK, FILE, accessible
+from tests.studio import BLANK, FILE, HOME, accessible
 from tests.test_studio_setup import heading, is_saved, section, setup
 
 expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
@@ -203,7 +203,7 @@ def test_running_run_is_reachable_from_other_pages(studio):
     heading(page, "Running Long one")
     assert page.get_by_role("banner").get_by_role("link", name="Running").count() == 0      # it is this page
     page.get_by_role("link", name="Runs", exact=True).click()
-    heading(page, "Runs")
+    heading(page, HOME)
     page.get_by_role("banner").get_by_role("link", name=re.compile(r"Running \d+%")).click()
     heading(page, "Running Long one")
     page.get_by_role("link", name="Runs", exact=True).click()
@@ -219,7 +219,7 @@ def test_a_run_that_ends_while_someone_is_elsewhere_is_announced(studio):
     heading(page, "Running Small")
     page.get_by_role("link", name="Runs", exact=True).click()
     expect(page.get_by_role("status").get_by_text("Small has finished. It is under Runs.")).to_be_visible(timeout=60_000)
-    heading(page, "Runs")
+    heading(page, HOME)
 
 
 def test_starting_a_second_run_points_to_the_first(studio):

@@ -1,6 +1,6 @@
 // A run that is going: how far it is, and the button that stops it.
 import { useEffect, useRef, useState } from "react";
-import { ApiError, get, send } from "../api.ts";
+import { ApiError, get, send, told } from "../api.ts";
 import type { Job, Runs } from "../api.gen.ts";
 import { timeLeft } from "../model.ts";
 import { type Route, goInstead } from "../router.ts";
@@ -74,7 +74,7 @@ export function Running({ id }: { id: string }) {
     setStopping(true);
     setProblem("");
     // Too late to stop once the result is being saved: the next answer says so.
-    await send("POST", `/api/job/${id}/stop`).catch((e) => { setProblem(e instanceof ApiError ? e.message : String(e)); setStopping(false); });
+    await send("POST", `/api/job/${id}/stop`).catch((e) => { setProblem(told(e)); setStopping(false); });
   };
   const week = Math.ceil(job.day / 7), weeks = Math.ceil(job.days / 7);
   const where = job.phase === "saving" ? "Saving the results."

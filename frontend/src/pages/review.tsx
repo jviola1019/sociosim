@@ -7,16 +7,17 @@ import { count } from "../format.ts";
 import { type Section, get, inWords, minutesInWords } from "../model.ts";
 import { go } from "../router.ts";
 import { Group, Icon, More, Problem, Title, ToFix, useStudio } from "../ui.tsx";
-import { type StepProps, goTo, named, saveNow, things, useFilledIn } from "./setup.tsx";
+import { type StepProps, goTo, named, saveNow, things, useAim, useFilledIn } from "./setup.tsx";
 
 const LONG = 10;                // minutes
 
-export function Review({ id, draft, warn, show }: StepProps) {
+export function Review({ id, draft, warn, show, aim }: StepProps) {
   const { controls } = useStudio().controls, editing = useEditing(), { file, info } = editing, full = useFilledIn();
   const [asked, setAsked] = useState(false);
   const [refused, setRefused] = useState<{ why: string; job?: Job | null } | null>(null);
   const box = useRef<HTMLDivElement>(null), starting = useRef(false);
   const { check } = draft;
+  useAim(aim);
   // What is typed on this page is named at its field, until Run is pressed.
   const wrong = check.problems.filter((p) => asked || info(p.path).step < 5);
   const notes = [...new Set(check.assumed.map((i) => i.note).filter(Boolean))];

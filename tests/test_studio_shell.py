@@ -135,7 +135,7 @@ def test_an_address_that_leads_nowhere_says_so(studio):
     page = studio.open("/plans/x/money")
     expect(page.get_by_role("heading", name="Nothing here")).to_be_visible()
     page.get_by_role("link", name="Go to your runs").click()
-    expect(page.get_by_role("heading", name="Runs")).to_be_focused()
+    expect(page.get_by_role("heading", level=1)).to_be_focused()
 
 
 def test_shared_server_asks_for_the_token_in_the_page(chromium, start):

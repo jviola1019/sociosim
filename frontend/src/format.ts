@@ -26,6 +26,9 @@ export const decimals = (currency: string): number => DECIMALS[currency] ?? 2;
 export const money = (minor: number, currency: string, digits = decimals(currency)): string =>
   show(minor / 10 ** decimals(currency), { style: "currency", currency, ...exactly(digits) });
 
+/** "$1" */
+export const oneOf = (currency: string): string => money(10 ** decimals(currency), currency, 0);
+
 export const count = (n: number, digits = 0): string => show(n, exactly(digits));
 
 export const percent = (share: number, digits = 0): string => show(share, { style: "percent", ...exactly(digits) });
@@ -46,9 +49,9 @@ export function second(minor: number, currency: string, p: Preferences, digits?:
   return `about ${money(amount * 10 ** decimals(p.also_show), p.also_show, digits)}`;
 }
 
-/** "US dollars" */
-export function currencyName(code: string): string {
-  const parts = new Intl.NumberFormat(WORDS, { style: "currency", currency: code, currencyDisplay: "name" }).formatToParts(2);
+/** "US dollars", or for one of them "US dollar" */
+export function currencyName(code: string, n = 2): string {
+  const parts = new Intl.NumberFormat(WORDS, { style: "currency", currency: code, currencyDisplay: "name" }).formatToParts(n);
   const name = parts.find((p) => p.type === "currency")?.value ?? code;
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
@@ -59,6 +62,10 @@ export const clock = (hour: number): string =>
 
 export const day = (date: string): string =>
   new Intl.DateTimeFormat(WORDS, { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
+
+/** When something was saved, in the reader's own time. */
+export const moment = (seconds: number, timeStyle: "short" | "medium" = "short"): string =>
+  new Intl.DateTimeFormat(WORDS, { dateStyle: "medium", timeStyle }).format(new Date(seconds * 1000));
 
 /** For the server, and for a field someone types in: no groups, no "5.7e-5". */
 export const plain = (n: number, locale = "en-US"): string =>

@@ -1,12 +1,11 @@
 import { type SubmitEvent, useState } from "react";
-import { ApiError, download, getFile, send } from "../api.ts";
+import { download, getFile, send, told } from "../api.ts";
 import type { Cleared, Currency, Preferences, Rate, Settings } from "../api.gen.ts";
 import { LOCALE, day, decimals, money, plain, readNumber, second } from "../format.ts";
 import { type Change, Drawer, Field, Icon, Picks, Problem, currencyOptions } from "../ui.tsx";
 
 type Code = Preferences["new_currency"];
 
-const told = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
 export function PreferencesPanel({ open, onClose, preferences: p, change, folder, currencies, unsaved, onCleared }: {
   open: boolean;

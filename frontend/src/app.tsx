@@ -1,9 +1,12 @@
 // Opening SocioSim, and what surrounds every page.
 import { Component, type ReactNode, type SubmitEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ApiError, connect, get, keepToken, send } from "./api.ts";
+import { ApiError, connect, get, keepToken, send, told } from "./api.ts";
 import type { Controls, Preferences, Settings } from "./api.gen.ts";
+import { Compare } from "./pages/compare.tsx";
 import { PreferencesPanel } from "./pages/preferences.tsx";
+import { Run } from "./pages/run.tsx";
 import { Running, useGoing } from "./pages/running.tsx";
+import { RunsPage } from "./pages/runs.tsx";
 import { Setup } from "./pages/setup.tsx";
 import { percent } from "./format.ts";
 import { go, useRoute } from "./router.ts";
@@ -24,7 +27,7 @@ export function App() {
       setStudio({ settings, controls });
     } catch (e) {
       if (e instanceof ApiError && e.message.includes("token")) setLocked("refused");
-      else setProblem(e instanceof ApiError ? e.message : String(e));
+      else setProblem(told(e));
     }
   }, []);
   useEffect(() => { void open(); }, [open]);
@@ -93,10 +96,12 @@ function Shell({ settings, controls }: Opened) {
       <div ref={setTabs} />
       <main id="main" ref={main} tabIndex={-1}>
         <Caught key={`${emptied} ${route.page === "plan" ? route.id : location.hash}`}>
-          {route.page === "runs" ? <Title name="Runs" />
+          {route.page === "runs" ? <RunsPage going={going?.id} />
             : route.page === "plan" ? <Setup id={route.id} step={route.step} />
               : route.page === "job" ? <Running id={route.id} />
-                : <Missing />}
+                : route.page === "run" ? <Run id={route.id} />
+                  : route.page === "compare" ? <Compare a={route.a} b={route.b} />
+                    : <Missing />}
         </Caught>
       </main>
       <PreferencesPanel open={panel} onClose={() => setPanel(false)} preferences={preferences} change={change}
@@ -121,7 +126,7 @@ function usePreferences(saved: Preferences): [Preferences, Change, string, () =>
       await send("PUT", "/api/preferences", latest.current);
       setProblem("");
     } catch (e) {
-      setProblem(`Your preferences were not saved. ${e instanceof ApiError ? e.message : e}`);
+      setProblem(`Your preferences were not saved. ${told(e)}`);
     }
   }, []);
   const show = (p: Preferences) => { latest.current = p; setNow(p); };

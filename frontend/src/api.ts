@@ -38,6 +38,8 @@ async function ask(method: string, path: string, body?: unknown, again = false):
   throw new ApiError(r.status, told ?? { error: `SocioSim answered with error ${r.status}.` });
 }
 
+export const told = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+
 export const get = async <T,>(path: string): Promise<T> => (await ask("GET", path)).json();
 
 export const send = async <T,>(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> =>
