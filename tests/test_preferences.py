@@ -2,21 +2,24 @@
 
 import socket
 import sqlite3
-import tempfile
+import threading
 from datetime import date
-from pathlib import Path
 
 import pytest
 
 from socio_sim.api import exchange
 from socio_sim.api.app import create_app
 from socio_sim.api.exchange import RateUnavailable, fetch_rate
+from socio_sim.api.jobs import JobRunner
 from socio_sim.api.models import Preferences
+from socio_sim.scenario import Scenario
 from socio_sim.storage import RunStore
 from tests.studio import FILE
 
 ECB = ("<Cube time='2026-12-24'><Cube currency='USD' rate='1.0695'/><Cube currency='GBP' rate='0.8300'/>"
        "<Cube currency='IDR' rate='17512.35'/></Cube>")
+
+SMALL = Scenario.model_validate(FILE)
 
 
 class Answer:
@@ -169,8 +172,7 @@ def test_backup_opens_as_a_database_with_every_run_and_plan(live, tmp_path):
     assert store.run(run["id"])["report"] == live.store.run(run["id"])["report"]
     assert [p["id"] for p in store.plans()] == [plan["id"]]
     assert sqlite3.connect(copy).execute("PRAGMA integrity_check").fetchone() == ("ok",)
-    # The copy the server made to send does not stay behind.
-    assert not list(Path(tempfile.gettempdir()).glob("sociosim-backup-*"))
+    assert b"Thrown away" not in body           # not even in the file's unused parts
     live.ok("POST", f"/api/plans/{gone['id']}/restore")         # Undo still works
 
 
@@ -190,3 +192,39 @@ def test_clear_needs_the_words_and_no_run_going(live, tmp_path):
     assert live.ok("GET", "/api/plans")["plans"] == live.ok("GET", "/api/runs")["saved"] == []
     assert live.ok("GET", "/api/preferences")["preferences"]["theme"] == "system"
     assert b"Small" not in (tmp_path / "studio.db").read_bytes()
+
+
+def test_a_backup_leaves_no_copy_on_the_computer(live, tmp_path, monkeypatch):
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path / "temp"))
+    (tmp_path / "temp").mkdir()
+    before = set(tmp_path.rglob("*"))
+    assert live.raw("GET", "/api/backup", headers={})[0] == 200
+    assert set(tmp_path.rglob("*")) == before
+
+
+def test_clear_waits_for_a_run_of_the_old_page_too(live):
+    job = live.ok("POST", "/api/run", {"profile": "test", "n_agents": 60, "n_ticks": 48})["job_id"]
+    assert live("POST", "/api/clear", {"confirm": "delete everything"}) == (
+        409, {"error": "A simulation is still running. Stop it first, or wait until it is done."})
+    assert live.finish({"id": job})["status"] == "done"
+    live.ok("POST", "/api/clear", {"confirm": "delete everything"})
+    assert live("GET", f"/api/job/{job}")[0] == 404             # its result was still in memory
+
+
+def test_no_run_starts_while_everything_is_being_deleted(tmp_path):
+    store = RunStore(tmp_path / "studio.db")
+    jobs, order, clear = JobRunner(store), [], store.clear
+    other = threading.Thread(target=lambda: order.append(jobs.start_plan(SMALL, None)))
+
+    def slow_clear():
+        other.start()
+        other.join(0.3)
+        order.append("cleared")
+        clear()
+    store.clear = slow_clear
+    jobs.clear()
+    other.join()
+    assert order[0] == "cleared"
+    jobs.stop(order[1])
+    while jobs.current():
+        pass

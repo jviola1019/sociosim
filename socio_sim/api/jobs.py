@@ -23,7 +23,7 @@ from socio_sim.storage import RunStore
 
 
 class Busy(Exception):
-    """A plan is already running. Two at once would share this computer's memory."""
+    """Something is already running. Two at once would share this computer's memory."""
 
     def __init__(self, job_id: str):
         super().__init__(job_id)
@@ -72,6 +72,16 @@ class JobRunner:
     def current(self) -> dict | None:
         """The plan being run."""
         return self.snapshot(self._current) if self._current else None
+
+    def clear(self) -> None:
+        """Delete everything. `Busy` while anything runs, which would be saved
+        afterwards; and nothing can start until it is done."""
+        with self._lock:
+            for job_id, job in self._jobs.items():
+                if job["status"] == "running":
+                    raise Busy(job_id)
+            self.store.clear()
+            self._jobs.clear()          # results of the old page
 
     def _run_plan(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> None:
         end = {"status": "done", "run_id": job_id, "progress": 1.0}

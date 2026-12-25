@@ -251,14 +251,22 @@ class RunStore:
 
     def purge(self, older_than_s: float = 60) -> None:
         """Remove for good what was deleted longer ago than this."""
-        before = time.time() - older_than_s
         with self._lock, self._connect() as cx:
-            for table in ("runs", "plans"):
-                cx.execute(f"DELETE FROM {table} WHERE deleted_at < ?",  # nosec B608
-                           (before,))
+            _remove_deleted(cx, time.time() - older_than_s)
+
+    def export(self) -> bytes:
+        """A file SocioSim can open, without a trace of what was deleted. Made in
+        memory, so no copy is left on this computer."""
+        with closing(sqlite3.connect(self.path, timeout=10)) as cx, \
+                closing(sqlite3.connect(":memory:")) as copy:
+            cx.backup(copy)
+            _remove_deleted(copy, time.time())
+            copy.commit()
+            copy.execute("VACUUM")
+            return copy.serialize()
 
     def backup(self, to: Path) -> Path:
-        """Copy everything to a file that SocioSim can open."""
+        """Copy the file as it is."""
         with closing(sqlite3.connect(self.path, timeout=10)) as cx, \
                 closing(sqlite3.connect(to)) as copy:
             cx.backup(copy)
@@ -362,6 +370,11 @@ class RunStore:
         with self._connect() as cx:
             return cx.execute("SELECT COUNT(*) AS c FROM runs WHERE scenario IS NULL "
                               "AND deleted_at IS NULL").fetchone()["c"]
+
+
+def _remove_deleted(cx: sqlite3.Connection, until: float) -> None:
+    for table in ("runs", "plans"):
+        cx.execute(f"DELETE FROM {table} WHERE deleted_at <= ?", (until,))  # nosec B608
 
 
 def _read(row: sqlite3.Row) -> dict:
