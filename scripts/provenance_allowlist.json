@@ -873,5 +873,30 @@
     "classification": "technical_constant",
     "value": "1",
     "justification": "version of the database layout, not a figure about the world"
+  },
+  "socio_sim/scenario/report.py::CROWD_SIZE": {
+    "classification": "technical_constant",
+    "value": "300",
+    "justification": "how many people the results page draws; counts always cover everyone"
+  },
+  "socio_sim/scenario/report.py::VISIT_ITEMS": {
+    "classification": "technical_constant",
+    "value": "9",
+    "justification": "how much of one visit the results page shows"
+  },
+  "socio_sim/scenario/report.py::FEWEST_POSTS": {
+    "classification": "technical_constant",
+    "value": "10",
+    "justification": "below this many posts a share is replaced by 'too few to say'; the same floor as moderation_confusion"
+  },
+  "socio_sim/scenario/report.py::EVENTS_OF_EACH_KIND": {
+    "classification": "technical_constant",
+    "value": "3",
+    "justification": "how many example events the results page shows"
+  },
+  "socio_sim/scenario/report.py::Report.version": {
+    "classification": "technical_constant",
+    "value": "1",
+    "justification": "version of the report's layout, not a figure about the world"
   }
 }

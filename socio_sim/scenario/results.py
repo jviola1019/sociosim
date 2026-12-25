@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from socio_sim.ads.campaigns import Campaign
 from socio_sim.ads.measure import measure_campaign
 from socio_sim.engine import RunResult
@@ -10,6 +12,11 @@ from socio_sim.scenario.compile import (MAX_WEEKS, CompiledRun, longest_weeks,
                                         market_cpm_minor, total_budget_minor)
 from socio_sim.scenario.definition import GUESS_SPREAD, AdCampaign, Scenario, rate_guesses
 from socio_sim.scenario.money import CURRENCIES, to_major
+
+RIVALS_NOTE = (
+    "Rivals pay the market price of your longest campaign, run for as long, advertise to your "
+    f"whole audience, and get a click on {typical_click_rate('other'):.2%} of views. "
+    "This is our assumption, not a measurement.")
 
 
 def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
@@ -46,46 +53,56 @@ def real_size_results(result: RunResult, s: Scenario, c: CompiledRun) -> dict:
 
 def assumed_numbers(s: Scenario) -> list[str]:
     """One plain line for every number the results rest on that nobody entered."""
+    lines = [note for c in s.campaigns for _, _, note in assumed_rates(s, c).values()]
+    return list(dict.fromkeys(lines + ([RIVALS_NOTE] if s.rivals else [])))
+
+
+def assumed_rates(s: Scenario, c: AdCampaign
+                  ) -> dict[str, tuple[float, Literal["study", "assumption"], str]]:
+    """What fills each price and rate this campaign leaves open: value, source, plain line."""
     own = "Use your own rate if you know it."
-    lines = []
-    for c in s.campaigns:
-        if c.market_cpm_minor is None:
-            lines.append(
-                f"Ads cost {s.currency} {to_major(market_cpm_minor(c), s.currency)} per thousand views. "
-                "This is our assumption, not a measured price. Marketing firms report averages "
-                "from about $1 to $18. If you have an ad account, use its price.")
-        category = s.products[c.product].category
-        guesses = rate_guesses(c, category)
-        if c.click_rate is None:
-            rates = study_rates(category)
-            by = {"online_shop": " by online shops", "retail": " by retailers", "other": ""}[category]
-            lines.append(
-                f"{typical_click_rate(category):.2%} of views get a click. This is the middle of "
-                f"{len(rates)} large US Facebook ad campaigns{by} from 2015, which ranged from "
-                f"{rates[0]:.2%} to {rates[-1]:.2%}. {own}")
-        no_low, no_high = c.click_rate_low is None, c.click_rate_high is None
-        low, rate, high = guesses["click_rate"]
-        if rate and (no_low or no_high):
-            how = ("where the middle half of those campaigns starts and ends" if c.click_rate is None
-                   else "half and one and a half times your rate. That is how far the middle half of "
-                        f"{len(study_rates('other'))} large US Facebook ad campaigns from 2015 spread")
-            lines.append(f"Low and high guesses for clicks are {low:.2%} and {high:.2%} of views, {how}.")
-        low, rate, high = guesses["purchase_rate"]
-        ours = c.purchase_rate_low is None or c.purchase_rate_high is None
-        if c.purchase_rate is None:
-            lines.append(f"{rate:.0%} of clicks lead to a sale"
-                         + (f", with {low:.0%} and {high:.0%} as low and high guesses" if ours else "")
-                         + f". This is our assumption, not a measured rate. {own}")
-        elif rate and ours:
-            a, b = GUESS_SPREAD["purchase_rate"]
-            lines.append(f"Low and high guesses for sales are {low:.0%} and {high:.0%} of clicks, "
-                         f"{a} and {b} times your rate. This is our assumption, not a measured range.")
-    if s.rivals:
-        lines.append(
-            "Rivals pay the market price of your longest campaign, run for as long, advertise to your "
-            f"whole audience, and get a click on {typical_click_rate('other'):.2%} of views. "
-            "This is our assumption, not a measurement.")
-    return list(dict.fromkeys(lines))
+    found = {}
+    if c.market_cpm_minor is None:
+        found["market_cpm_minor"] = market_cpm_minor(c), "assumption", (
+            f"Ads cost {s.currency} {to_major(market_cpm_minor(c), s.currency)} per thousand views. "
+            "This is our assumption, not a measured price. Marketing firms report averages "
+            "from about $1 to $18. If you have an ad account, use its price.")
+    category = s.products[c.product].category
+    guesses = rate_guesses(c, category)
+
+    def open_guesses(name: str) -> dict[str, float]:
+        low, _, high = guesses[name]
+        return {k: x for k, x in ((f"{name}_low", low), (f"{name}_high", high)) if getattr(c, k) is None}
+
+    low, rate, high = guesses["click_rate"]
+    if c.click_rate is None:
+        rates = study_rates(category)
+        by = {"online_shop": " by online shops", "retail": " by retailers", "other": ""}[category]
+        found["click_rate"] = rate, "study", (
+            f"{rate:.2%} of views get a click. This is the middle of "
+            f"{len(rates)} large US Facebook ad campaigns{by} from 2015, which ranged from "
+            f"{rates[0]:.2%} to {rates[-1]:.2%}. {own}")
+    if rate:
+        how = ("where the middle half of those campaigns starts and ends" if c.click_rate is None
+               else "half and one and a half times your rate. That is how far the middle half of "
+                    f"{len(study_rates('other'))} large US Facebook ad campaigns from 2015 spread")
+        for name, x in open_guesses("click_rate").items():
+            found[name] = x, "study", (
+                f"Low and high guesses for clicks are {low:.2%} and {high:.2%} of views, {how}.")
+    low, rate, high = guesses["purchase_rate"]
+    ours = open_guesses("purchase_rate")
+    if c.purchase_rate is None:
+        line = (f"{rate:.0%} of clicks lead to a sale"
+                + (f", with {low:.0%} and {high:.0%} as low and high guesses" if ours else "")
+                + f". This is our assumption, not a measured rate. {own}")
+        found["purchase_rate"] = rate, "assumption", line
+    elif rate:
+        a, b = GUESS_SPREAD["purchase_rate"]
+        line = (f"Low and high guesses for sales are {low:.0%} and {high:.0%} of clicks, "
+                f"{a} and {b} times your rate. This is our assumption, not a measured range.")
+    if rate:
+        found |= {name: (x, "assumption", line) for name, x in ours.items()}
+    return found
 
 
 def _why_no_views(result: RunResult, entered: AdCampaign, ran: Campaign) -> str:
