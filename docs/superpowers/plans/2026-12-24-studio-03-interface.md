@@ -970,6 +970,11 @@ def test_evidence_and_report_are_accessible(studio, page, theme, width): ...
 
 ### Task 19: Switch over and delete the old page
 
+> **Changed on 2026-12-25 by the owner:** the old page is not deleted in this plan. Its social feed has post cards
+> with text and pictures, and the new Feed page has neither yet. Plan 4 (pictures and feed) comes right after this
+> plan, before 3b, and deletes the old page once its own feed works. In this task the studio becomes the home page and
+> the old page moves to an address of its own. Everything below that only follows from deleting it moves to plan 4.
+
 **Files**
 - Delete `web/static/{app.js,index.html,style.css}`, `api/run_request.py`, `presets.py`, `tests/test_presets.py`, and `ads/markets.py` if `git grep` finds no other use.
 - Modify `api/routes/files.py` (`/` serves the studio), `api/routes/runs.py`, `api/routes/meta.py`, `api/results.py`, `api/jobs.py`, `api/security.py`, `api/metadata.py`, `storage/store.py`, `pyproject.toml`, `scripts/wheel_qa.py`, `scripts/numeric_provenance_scan.py`, `scripts/provenance_allowlist.json`, `.github/workflows/release.yml`.

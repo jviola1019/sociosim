@@ -123,6 +123,12 @@ def test_a_lever_moves_heading_figures_dots_and_table_together(studio):
     expect(lever(page, BUY)).to_have_attribute("aria-valuetext", "12.2%")
 
 
+def test_the_handle_sits_on_its_line(studio):
+    page = result(studio)
+    rail, slider = page.locator(".rail").first.bounding_box(), lever(page, CLICK).bounding_box()
+    assert rail == slider
+
+
 def test_price_and_cost_move_from_half_to_one_and_a_half(studio):
     page = result(studio)
     price, output = lever(page, "Price"), page.locator(".lev", has_text="Price").locator("output")

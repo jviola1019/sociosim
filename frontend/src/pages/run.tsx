@@ -4,6 +4,7 @@ import { download, get, send, told } from "../api.ts";
 import type { Plan, Report, RunDetail } from "../api.gen.ts";
 import { TABS } from "../router.ts";
 import { Around, Icon, Menu, Missing, Title, Trouble, useAnswer, useStudio } from "../ui.tsx";
+import { Feed } from "./feed.tsx";
 import { openPlan } from "./setup.tsx";
 import { Summary } from "./summary.tsx";
 
@@ -62,7 +63,7 @@ function Result({ run, report, tab }: { run: RunDetail; report: Report; tab: Tab
           <ol>{NAMES.map(([t, name]) => <li key={t}><a href={`#/runs/${run.id}/${t}`} aria-current={t === tab ? "page" : undefined}>{name}</a></li>)}</ol>
         </nav>
       )} />
-      {tab === "summary" ? <Summary {...page} /> : <Missing />}
+      {tab === "summary" ? <Summary {...page} /> : tab === "feed" ? <Feed {...page} /> : <Missing />}
     </>
   );
 }

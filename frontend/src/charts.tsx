@@ -52,6 +52,49 @@ export function usePlaying(each = 800): { at: number | null; play: () => void; s
   return { at, play: () => setAt(0), stop: () => setAt(null) };
 }
 
+const DAY = 260, FIRST = 700;       // milliseconds for a day of the replay, and before it opens by itself
+
+/** The day that is shown, moved by hand or by playing. It starts at the last one; a page's
+ * first visit then plays from the start. Whatever the reader does stops that. */
+export function useReplay(days: number, page: string, ran: boolean) {
+  const opening = useOpening(page) && ran, [at, setAt] = useState({ day: days, playing: opening, smooth: false });
+  useEffect(() => {
+    if (!at.playing) return;
+    const day = at.day === days ? 1 : at.day + 1;
+    const next = window.setTimeout(() => setAt({ day, playing: day < days, smooth: day > 1 }), day === 1 ? FIRST : DAY);
+    return () => window.clearTimeout(next);
+  }, [at, days]);
+  return {
+    ...at,
+    play: () => setAt({ day: at.day === days ? 1 : at.day, playing: true, smooth: false }),
+    stop: () => setAt({ ...at, playing: false }),
+    go: (day: number, smooth = false) => setAt({ day, playing: false, smooth }),
+  };
+}
+
+/** Play, pause and a slider over the days of a run. `name` is what it plays: "the four weeks". */
+export function Replay({ replay: { day, playing, play, stop, go }, days, name, children }: {
+  replay: ReturnType<typeof useReplay>;
+  days: number;
+  name: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="play" aria-label="Replay the run">
+      <button className="go" type="button" aria-label={playing ? "Pause" : `Play ${name}`} onClick={playing ? stop : play}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={playing ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5l11 7-11 7z"} /></svg>
+      </button>
+      <p className="when"><b>Day {day}</b><span>of {days}</span></p>
+      <div className="scrub">
+        <div className="cells" aria-hidden="true">{Array.from({ length: days }, (_, n) => <i key={n} className={n >= day ? "later" : n === day - 1 ? "now" : undefined} />)}</div>
+        <input type="range" min="1" max={days} step="1" value={day} aria-label="Day" aria-valuetext={`Day ${day}`}
+          style={{ "--days": days } as CSSProperties} onChange={(e) => go(Number(e.target.value))} />
+      </div>
+      {children}
+    </section>
+  );
+}
+
 const LEFT = 16, TOP = 30;        // pixels
 /** Dots that show first are the ones that fall first. */
 const WAIT = ORDER.map((_, k) => Math.round(260 * Math.sqrt(ORDER.indexOf(k) / ORDER.length)));

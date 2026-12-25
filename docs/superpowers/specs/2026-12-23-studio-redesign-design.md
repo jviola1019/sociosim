@@ -341,6 +341,7 @@ they differ.
 
 > **Since 2026-12-25** the [new look](2026-12-25-new-look-design.md) decides the Feed page of plan 3: a replay by day and
 > three visits, without post wording. This section describes the feed of plan 4.
+> The owner moved plan 4 ahead of 3b the same day, and the old page stays until this feed works.
 
 - **Representative by default.** Posts are sampled in proportion to what
   simulated people actually saw. "Show moderated posts" is a filter.

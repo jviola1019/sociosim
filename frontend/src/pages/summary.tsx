@@ -413,7 +413,7 @@ const WHY: Record<NonNullable<CampaignReport["why_no_views"]>, [why: string, fix
   "outbid by other ads": ["Other advertisers paid more every time.", "Change the most you pay", "max_cpm_minor"],
 };
 
-function NotRun({ report, campaign, edit }: { report: Report; campaign: number | null; edit: (field: string) => void }) {
+export function NotRun({ report, campaign, edit }: { report: Report; campaign: number | null; edit: (field: string) => void }) {
   const all = report.campaigns.flatMap((c, i) => (c.why_no_views && (campaign === null || i === campaign) ? [{ why: WHY[c.why_no_views], i }] : []));
   return (
     <div className="lede not-run">
