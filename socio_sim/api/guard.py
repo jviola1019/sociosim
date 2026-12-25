@@ -20,7 +20,8 @@ from socio_sim.api.state import ServerState
 from socio_sim.security import LOOPBACK_HOSTS
 
 _RAW_HEADERS = [(k.lower().encode(), v.encode()) for k, v in SECURITY_HEADERS.items()]
-_PRIVATE_READS = ("/api/creative", "/api/job", "/api/runs")
+#: Everything else under /api/ needs the token on a shared server.
+_OPEN_READS = ("/api/health", "/api/ready", "/api/meta")
 _DISCARD_SECONDS = 2
 
 
@@ -74,7 +75,7 @@ class Guard:
         if method in ("GET", "HEAD"):
             if not host_allowed(headers, s.allowed_hosts):
                 return 403, "host rejected"
-            if (not s.expose_token and path.startswith(_PRIVATE_READS)
+            if (not s.expose_token and path.startswith("/api/") and path not in _OPEN_READS
                     and not self._token_ok(headers)):
                 return 403, "missing or invalid access token"
             return None
@@ -83,7 +84,7 @@ class Guard:
             return 403, "cross-origin request rejected"     # CSRF / DNS-rebinding
         if not self._token_ok(headers):
             return 403, "missing or invalid access token"
-        if method != "POST":
+        if method not in ("POST", "PUT"):
             return None
         if s.rate_limiter is not None and not s.rate_limiter.allow():
             return 429, "rate limit exceeded; retry shortly"

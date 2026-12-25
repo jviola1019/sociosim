@@ -190,9 +190,8 @@ def test_views_need_no_excuse():
 
 
 def test_an_audience_nobody_matches_is_refused():
-    s = scenario(audience={"ages": ["18-24"]}, only_ages=["65+"])
     with pytest.raises(ValueError, match="No one matches both the audience and 'Show only to'"):
-        compile_scenario(s)
+        scenario(audience={"ages": ["18-24"]}, only_ages=["65+"])
 
 
 def test_mistakes_in_a_file_are_listed_in_plain_words():

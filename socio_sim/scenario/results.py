@@ -62,7 +62,7 @@ def assumed_rates(s: Scenario, c: AdCampaign
     """What fills each price and rate this campaign leaves open: value, source, plain line."""
     own = "Use your own rate if you know it."
     found = {}
-    if c.market_cpm_minor is None:
+    if c.market_cpm_minor is None and s.currency == "USD":
         found["market_cpm_minor"] = market_cpm_minor(c), "assumption", (
             f"Ads cost {s.currency} {to_major(market_cpm_minor(c), s.currency)} per thousand views. "
             "This is our assumption, not a measured price. Marketing firms report averages "

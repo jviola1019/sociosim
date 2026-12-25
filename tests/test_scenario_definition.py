@@ -66,7 +66,7 @@ def test_money_refuses_impossible_amounts(text, code, why):
 def test_a_dollar_default_is_never_used_for_yen():
     assert scenario(currency="USD").currency == "USD"
     assert scenario(currency="JPY", market_cpm_minor=1200).currency == "JPY"
-    with pytest.raises(ValidationError, match="Market price per thousand views is needed for JPY"):
+    with pytest.raises(ValidationError, match="Enter a market price in JPY."):
         scenario(currency="JPY")
 
 

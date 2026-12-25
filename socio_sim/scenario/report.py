@@ -263,7 +263,7 @@ def build_report(s: Scenario, c: CompiledRun, a: Analysis, figures: dict) -> Rep
         simulated_people=len(people), people_each=c.people_scale, plan=judge_plan(s, figures), saw=figures["people_reached"],
         campaigns=[_campaign(s, c, result, figures, i, seen[k.id], match[k.id], ad_free[k.id], beside)
                    for i, k in enumerate(yours)],
-        products=figures["products"], inputs=_inputs(s), crowd=crowd,
+        products=figures["products"], inputs=inputs(s), crowd=crowd,
         visits=_visits(events, sum(seen.values(), Counter()), clicked, ages, interests),
         shares=_shares(events),
         evidence=Evidence(events=len(result.log.events), fingerprint=result.manifest.stream_hash,
@@ -331,7 +331,8 @@ def _entries(part: BaseModel, at: str = "") -> Iterator[tuple[str, Control, obje
                 yield from _entries(x, f"{at}{name}.{i}.")
 
 
-def _inputs(s: Scenario) -> list[Input]:
+def inputs(s: Scenario) -> list[Input]:
+    """Every number the results rest on, and who chose it."""
     ours = {f"campaigns.{i}.{name}": filled for i, c in enumerate(s.campaigns)
             for name, filled in assumed_rates(s, c).items()}       # value, source, note
     found = []

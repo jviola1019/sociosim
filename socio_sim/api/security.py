@@ -1,5 +1,5 @@
 """Request guards shared by every route: response headers, the Host allow-list,
-the POST rate limit and the body-size cap."""
+the upload rate limit and the body-size cap."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from collections.abc import Collection, Mapping
 
 from socio_sim.security import LOOPBACK_HOSTS
 
-#: Max JSON body accepted on POST (DoS guard; ASVS V5). 2 MB is ample for configs.
+#: Max JSON body accepted on POST and PUT (DoS guard; ASVS V5). 2 MB is ample for configs.
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
 #: Response security headers set on EVERY response (OWASP Secure Headers; MDN).
