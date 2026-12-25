@@ -1,7 +1,6 @@
 """The studio's routes: controls, plans and runs, over real HTTP."""
 
 import copy
-import http.client
 import json
 import re
 import time
@@ -18,77 +17,9 @@ from socio_sim.scenario.definition import check_file
 from socio_sim.scenario.judge import Verdict
 from socio_sim.scenario.report import Report
 from socio_sim.storage import RunStore
-from tests.live_server import start_live_server
+from tests.studio import BLANK, FILE, JSON
 
 ROOT = Path(__file__).resolve().parents[1]
-JSON = {"Content-Type": "application/json"}
-BLANK = {"currency": "USD", "products": [{}], "audience": {}, "campaigns": [{}]}
-FILE = {"name": "Small", "currency": "USD",
-        "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000}],
-        "audience": {"people": 10_000}, "campaigns": [{"budget_minor": 25_000, "weeks": 1}],
-        "run": {"simulated_people": 100, "repeat_check": False}}
-
-
-class Studio:
-    def __init__(self, store, **options):
-        self.store = store
-        self.server = start_live_server(store=store, **options)
-
-    def raw(self, method, path, body=None, headers=JSON):
-        conn = http.client.HTTPConnection("127.0.0.1", self.server.port, timeout=60)
-        try:
-            conn.request(method, path, body, headers)
-            r = conn.getresponse()
-            return r.status, r.read()
-        finally:
-            conn.close()
-
-    def __call__(self, method, path, body=None, headers=JSON):
-        text = None if method in ("GET", "DELETE") else json.dumps({} if body is None else body)
-        status, answer = self.raw(method, path, text, headers)
-        return status, json.loads(answer)
-
-    def ok(self, method, path, body=None):
-        status, answer = self(method, path, body)
-        assert status in (200, 201, 202), (status, answer)
-        return answer
-
-    def finish(self, job):
-        end = time.monotonic() + 60
-        while (now := self.ok("GET", f"/api/job/{job['id']}"))["status"] == "running":
-            assert time.monotonic() < end, now
-            time.sleep(0.02)
-        return now
-
-    def plan(self, file):
-        return self.ok("POST", "/api/plans", {"file": file})
-
-    def run(self, file):
-        job = self.finish(self.ok("POST", f"/api/plans/{self.plan(file)['id']}/run"))
-        assert job["status"] == "done", job
-        return self.ok("GET", f"/api/runs/{job['run_id']}")
-
-
-@pytest.fixture
-def start(tmp_path):
-    """start(**server options) -> Studio"""
-    going = []
-
-    def one(**options):
-        going.append(Studio(RunStore(tmp_path / "studio.db"), **options))
-        return going[-1]
-    yield one
-    for studio in going:
-        studio.server.stop()
-
-
-@pytest.fixture
-def live(start):
-    studio = start()
-    yield studio
-    if job := studio.ok("GET", "/api/runs")["running"]:
-        studio("POST", f"/api/job/{job['id']}/stop")
-        studio.finish(job)
 
 
 def problems(check):

@@ -3,11 +3,14 @@ into the TypeScript types the pages use."""
 
 from __future__ import annotations
 
-from typing import Literal
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel, Field
 
 from socio_sim.scenario.definition import Problem, Text
+from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.report import Headline, Input, Report
 
 
@@ -150,3 +153,48 @@ class RunDetail(RunRow):
 
 class Rename(BaseModel):
     name: Text
+
+
+# -- preferences
+
+def _above_zero(value: str) -> str:
+    if not Decimal(value):
+        raise ValueError("Enter a rate above 0")
+    return value
+
+
+CurrencyCode = Literal[tuple(CURRENCIES)]
+
+
+class Rate(BaseModel):
+    """How much of the second currency one of the first buys."""
+    value: Annotated[str, Field(pattern=r"^\d{1,12}(\.\d{1,12})?$"), AfterValidator(_above_zero)]
+    as_of: date | None = None
+    source: Literal["typed", "ECB"] = "typed"
+
+
+class RateWanted(BaseModel):
+    base: CurrencyCode
+    quote: CurrencyCode
+
+
+class Preferences(BaseModel):
+    """None of these changes a result."""
+    new_currency: CurrencyCode = "USD"              # of a new plan
+    also_show: CurrencyCode | None = None           # beside the plan's own
+    rates: dict[Annotated[str, Field(pattern="^[A-Z]{3}/[A-Z]{3}$")], Rate] = {}    # by "USD/EUR"
+    theme: Literal["system", "light", "dark"] = "system"
+    motion: Literal["system", "reduced"] = "system"
+
+
+class Settings(BaseModel):
+    preferences: Preferences
+    folder: str                     # where the data is
+
+
+class Clear(BaseModel):
+    confirm: str
+
+
+class Cleared(BaseModel):
+    still_there: list[str]          # copies made before an update, which are not touched
