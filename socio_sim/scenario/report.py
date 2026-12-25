@@ -29,7 +29,7 @@ from socio_sim.scenario.definition import Control, Scenario
 from socio_sim.scenario.judge import Verdict, judge, judge_plan
 from socio_sim.scenario.launches import launches
 from socio_sim.scenario.money import CURRENCIES
-from socio_sim.scenario.results import RIVALS_NOTE, assumed_rates
+from socio_sim.scenario.results import RIVALS_NOTE, NoViews, assumed_rates
 
 VISIT_ITEMS = 9                 # posts kept from one visit
 FEWEST_POSTS = 10               # below this, a share says little
@@ -97,7 +97,7 @@ class CampaignReport(BaseModel):
     spend_minor: int
     budget_minor: int
     price_per_thousand_minor: int | None
-    why_no_views: str | None
+    why_no_views: NoViews | None
     in_audience: int
     match: int
     could_see: int

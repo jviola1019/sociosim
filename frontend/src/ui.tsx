@@ -156,6 +156,11 @@ export function Field({ id: given, label, help, error, children }: {
   );
 }
 
+/** A table that scrolls sideways on a small screen, also by keyboard. */
+export const Wide = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="scroll" tabIndex={0} role="region" aria-label={label}>{children}</div>
+);
+
 /** Read out as soon as it has something to say. */
 export const Problem = ({ id, children }: { id?: string; children?: ReactNode }) => (
   <div className="err" id={id} role="alert">{children && <><Icon name="warn" /><span>{children}</span></>}</div>

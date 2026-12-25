@@ -6,6 +6,9 @@ import json
 import time
 from pathlib import Path
 
+from socio_sim.scenario import Scenario
+from socio_sim.scenario.judge import guesses, judge, judge_plan
+from socio_sim.scenario.report import Report, headline, inputs
 from tests.live_server import start_live_server
 
 JSON = {"Content-Type": "application/json"}
@@ -22,6 +25,39 @@ TRAIL_REPORT = Path(__file__).parent / "data" / "trail_report.json"
 def trail_report():
     """A finished run as the server sends it, without running it."""
     return json.loads(TRAIL_REPORT.read_text(encoding="utf-8"))
+
+
+def judged_again(report):
+    """The same run after its plan or its views, clicks or spending were changed by hand."""
+    s = Scenario.model_validate(report["scenario"])
+    ran = [{"views": c["views"], "spend_minor": c["spend_minor"], "clicks": c["verdict"]["expected"]["clicks"]}
+           for c in report["campaigns"]]
+    for f, c in zip(ran, s.campaigns, strict=True):
+        f["clicks"] *= guesses(s, c)[1][0] / .0076          # the click rate of the stored run
+    for i, c in enumerate(report["campaigns"]):
+        c["verdict"] = judge(s, {"campaigns": ran}, i).model_dump(mode="json")
+    return report | {"plan": judge_plan(s, {"campaigns": ran}).model_dump(mode="json"),
+                     "inputs": [i.model_dump(mode="json") for i in inputs(s)]}
+
+
+def trail(*, product=None, campaign=None, ran=None, **plan):
+    """The stored run with a somewhat different plan, or with other results."""
+    report = trail_report()
+    s, clicks = report["scenario"], (ran := dict(ran or {})).pop("clicks", None)
+    s.update(plan)
+    s["products"][0].update(product or {})
+    s["campaigns"][0].update(campaign or {})
+    report["campaigns"][0].update(ran)
+    if clicks is not None:
+        report["campaigns"][0]["verdict"]["expected"]["clicks"] = clicks
+    return judged_again(report)
+
+
+def keep(store, report, run_id="trail", seed=42):
+    """Put a report where the studio finds it, as a finished run does."""
+    whole = Report.model_validate(report)
+    store.save_run(run_id, name=whole.scenario.name, scenario=report["scenario"], plan_hash="plan", elapsed_s=60.0,
+                   report=report, headline=headline(whole).model_dump(mode="json") | {"random_seed": seed})
 
 
 class Studio:

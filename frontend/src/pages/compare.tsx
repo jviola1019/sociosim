@@ -1,10 +1,9 @@
 // Two runs side by side: what was chosen differently, and what came of it.
-import type { ReactNode } from "react";
 import { get } from "../api.ts";
 import type { Headline, Report, RunDetail } from "../api.gen.ts";
 import { count, currencyName, moment, money, oneOf, percent } from "../format.ts";
 import { type PlanFile, SPREAD, differences, filledIn, gapOf, plannedSpend, sameResult, salesOf } from "../model.ts";
-import { Icon, Title, Trouble, useAnswer, useStudio } from "../ui.tsx";
+import { Icon, Title, Trouble, Wide, useAnswer, useStudio } from "../ui.tsx";
 import { back } from "./runs.tsx";
 
 interface Side { name: string; id: string; file: PlanFile; report: Report; headline: Headline }
@@ -128,8 +127,3 @@ function change(x: number, y: number, write: (n: number) => string): string {
   const by = x > 0 && y >= 0 ? percent(Math.abs(y / x - 1)) : write(Math.abs(y - x));
   return `${y > x ? "+" : "−"}${by}`;
 }
-
-/** A table that scrolls sideways on a small screen, also by keyboard. */
-export const Wide = ({ label, children }: { label: string; children: ReactNode }) => (
-  <div className="scroll" tabIndex={0} role="region" aria-label={label}>{children}</div>
-);

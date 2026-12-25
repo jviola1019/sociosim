@@ -95,11 +95,11 @@ function Shell({ settings, controls }: Opened) {
       </header>
       <div ref={setTabs} />
       <main id="main" ref={main} tabIndex={-1}>
-        <Caught key={`${emptied} ${route.page === "plan" ? route.id : location.hash}`}>
+        <Caught key={`${emptied} ${route.page === "plan" || route.page === "run" ? route.id : location.hash}`}>
           {route.page === "runs" ? <RunsPage going={going?.id} />
             : route.page === "plan" ? <Setup id={route.id} step={route.step} />
               : route.page === "job" ? <Running id={route.id} />
-                : route.page === "run" ? <Run id={route.id} />
+                : route.page === "run" ? <Run id={route.id} tab={route.tab} />
                   : route.page === "compare" ? <Compare a={route.a} b={route.b} />
                     : <Missing />}
         </Caught>

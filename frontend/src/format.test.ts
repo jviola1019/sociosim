@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Preferences } from "./api.gen.ts";
-import { amountInField, clock, count, day, decimals, inField, money, percent, plain, range, readNumber, second, toMinor } from "./format.ts";
+import { amountInField, clock, count, day, decimals, inField, money, percent, plain, range, readNumber, roughly, second, toMinor } from "./format.ts";
 
 const withRate = (pair: string, value: string): Preferences => ({
   new_currency: "USD", also_show: "EUR", theme: "system", motion: "system",
@@ -23,6 +23,8 @@ test("decimals are the server's: a browser would say none for forints and rupiah
   assert.deepEqual(["USD", "JPY", "KWD", "HUF", "IDR"].map(decimals), [2, 0, 3, 2, 2]);
   assert.equal(money(500000, "HUF").replace(/\s/, " "), "HUF 5,000.00");
 });
+test("about keeps two digits", () =>
+  assert.deepEqual([968979, 1004100, -59252, 2553, 7, 0].map(roughly), [970000, 1000000, -59000, 2600, 7, 0]));
 test("counts, shares and ranges", () => {
   assert.equal(count(38000), "38,000");
   assert.equal(count(2.26, 1), "2.3");

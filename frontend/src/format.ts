@@ -31,6 +31,9 @@ export const oneOf = (currency: string): string => money(10 ** decimals(currency
 
 export const count = (n: number, digits = 0): string => show(n, exactly(digits));
 
+/** Two digits that count, for an "about": 9,690 is 9,700. */
+export const roughly = (n: number): number => Number(n.toPrecision(2));
+
 export const percent = (share: number, digits = 0): string => show(share, { style: "percent", ...exactly(digits) });
 
 /** A share with the decimals it needs: 0.76%, 5% */

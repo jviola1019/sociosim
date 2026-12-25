@@ -72,7 +72,7 @@ export interface CampaignReport {
   spend_minor: number;
   budget_minor: number;
   price_per_thousand_minor: number | null;
-  why_no_views: string | null;
+  why_no_views: "no budget" | "budget below the price of one view" | "highest price below the market" | "too few simulated people for a budget this small" | "no simulated person matches" | "everyone who matches is kept ad-free" | "ads to these people are not allowed" | "outbid by other ads" | null;
   in_audience: number;
   match: number;
   could_see: number;

@@ -105,7 +105,13 @@ def assumed_rates(s: Scenario, c: AdCampaign
     return found
 
 
-def _why_no_views(result: RunResult, entered: AdCampaign, ran: Campaign) -> str:
+NoViews = Literal[
+    "no budget", "budget below the price of one view", "highest price below the market",
+    "too few simulated people for a budget this small", "no simulated person matches",
+    "everyone who matches is kept ad-free", "ads to these people are not allowed", "outbid by other ads"]
+
+
+def _why_no_views(result: RunResult, entered: AdCampaign, ran: Campaign) -> NoViews:
     budget, cpm = total_budget_minor(entered), market_cpm_minor(entered)
     if budget == 0:
         return "no budget"

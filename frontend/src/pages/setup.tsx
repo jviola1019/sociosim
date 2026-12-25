@@ -2,7 +2,7 @@
 import { type ReactNode, type SubmitEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { get as ask, send, told } from "../api.ts";
-import type { Check, Plan, Problem as Wrong } from "../api.gen.ts";
+import type { Check, ControlInfo, Plan, Problem as Wrong } from "../api.gen.ts";
 import { Control, type Editing, EditingContext, Guesses, useEditing } from "../control.tsx";
 import { Crowd } from "../crowd.tsx";
 import { Draft } from "../draft.ts";
@@ -19,6 +19,18 @@ const NAMES: Record<Step, string> = { product: "Product", audience: "Audience", 
 /** The step a control is on, as the server numbers them. Money, the fourth, comes later. */
 const NUMBER: Record<Step, number> = { product: 1, audience: 2, advertising: 3, review: 5 };
 const MOST = 20;                // products, campaigns or rivals in one plan
+/** The field to start with on the next step. */
+const aim = { current: "" };
+const stepOf = (path: string, controls: ControlInfo[]): Step | undefined => {
+  const number = controls.find((c) => c.path === controlPath(path))?.step;
+  return STEPS.find((s) => NUMBER[s] === number);
+};
+
+/** Open a plan at one of its fields, or at the start. */
+export function openPlan(id: string, path: string, controls: ControlInfo[]) {
+  aim.current = path;
+  go(`/plans/${id}/${stepOf(path, controls) ?? "product"}`);
+}
 
 export function Setup({ id, step }: { id: string; step: Step }) {
   const [opened, setOpened] = useState<{ draft: Draft; time: number } | null>(null);
@@ -45,8 +57,7 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
   // Where someone has been. Only there is it time to say what is wrong.
   const [left, setLeft] = useState<ReadonlySet<string>>(() =>
     new Set(check.problems.map((p) => p.path).filter((path) => get(file, path) !== undefined)));
-  const [shown, setShown] = useState<Shown>({ products: 0, campaigns: 0 });
-  const aim = useRef("");
+  const [shown, setShown] = useState<Shown>(() => shownFor(aim.current, { products: 0, campaigns: 0 }));
 
   useEffect(() => {
     const save = () => void draft.save();
@@ -98,9 +109,8 @@ function Editor({ id, step, draft, reload }: { id: string; step: Step; draft: Dr
     go(`/plans/${plan.id}/${step}`);
   };
   const show = (path: string) => {
-    const [kind = "", i] = path.split("."), number = known.get(controlPath(path))?.step;
-    const there = STEPS.find((s) => NUMBER[s] === number) ?? step;
-    const turn = () => { if (kind === "products" || kind === "campaigns") setShown((now) => ({ ...now, [kind]: Number(i) })); };
+    const there = stepOf(path, controls.controls) ?? step;
+    const turn = () => setShown((now) => shownFor(path, now));
     if (there === step) { flushSync(turn); return reveal(path); }
     turn();
     aim.current = path;
@@ -170,6 +180,11 @@ function TwoVersions({ deleted, reload, copy }: { deleted: boolean; reload: () =
 }
 
 type Shown = { products: number; campaigns: number };
+/** The product or campaign that this field belongs to. */
+const shownFor = (path: string, now: Shown): Shown => {
+  const [kind = "", i] = path.split(".");
+  return kind === "products" || kind === "campaigns" ? { ...now, [kind]: Number(i) } : now;
+};
 
 export interface StepProps {
   id: string;
