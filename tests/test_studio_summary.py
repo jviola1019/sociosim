@@ -229,12 +229,10 @@ def test_what_moves_the_result_most_changes_places(studio):
     assert rows.all_inner_texts()[0] == "Price"
     lever(page, "Price").press("Home")
     lever(page, "Cost of one sale").press("End")
-    expect(rows.first).to_have_text("Price")
-    first = page.locator(".moves tbody tr").first
-    assert len(first.locator("td").all_inner_texts()) == 3
+    expect(rows).to_have_text(["Cost of one sale", "Price", CLICK, BUY])       # $81 to make, sold for $65
     lever(page, "Price").press("End")
     lever(page, "Cost of one sale").press("Home")
-    expect(rows.last).to_have_text("Cost of one sale")
+    expect(rows).to_have_text(["Price", CLICK, BUY, "Cost of one sale"])
 
 
 # -- one at a time
