@@ -1,7 +1,8 @@
 """One finished run as one typed document. Every result page reads only this.
 
 Counts called "people" here are simulated people unless a field says otherwise;
-`views`, `match`, `could_see` and `saw` are at the size of the real audience.
+`views`, `match`, `could_see` and `saw` are at the size of the real audience, and so
+are the views, first views and spending of each day.
 """
 
 from __future__ import annotations
@@ -27,9 +28,9 @@ from socio_sim.scenario.compile import (MAX_WEEKS, CompiledRun, longest_weeks,
 from socio_sim.scenario.definition import Control, Scenario
 from socio_sim.scenario.judge import Verdict, judge, judge_plan
 from socio_sim.scenario.launches import launches
+from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.results import RIVALS_NOTE, assumed_rates
 
-CROWD_SIZE = 300                # people drawn on the page
 VISIT_ITEMS = 9                 # posts kept from one visit
 FEWEST_POSTS = 10               # below this, a share says little
 EVENTS_OF_EACH_KIND = 3
@@ -65,6 +66,30 @@ class AdFree(BaseModel):
     can_tell: bool
 
 
+class People(BaseModel):
+    """Everyone simulated. A person's number is the place in these lists."""
+    age: list[int]                  # place in AGE_GROUPS
+    interest: list[int]             # place in TOPICS
+
+
+class Exposure(BaseModel):
+    """Who saw this campaign's ads, and when. Days are those that were simulated, at most
+    four weeks; a longer campaign's days add up to its first four weeks."""
+    #: Not in the audience, kept ad-free, never came across the ads, saw them.
+    group: list[Literal["out", "free", "none", "saw"]]
+    seen: list[int]                 # like `group`, one entry for each person
+    clicked: list[int]
+    bought: list[int]               # purchases drawn in the run; the verdict adds up chances
+    could_by_age: list[int]         # simulated people who could see the ads
+    views: list[int]                # each day
+    first: list[int]                # each day, people who saw the ads for the first time
+    spend_minor: list[int]          # each day
+    saw_by_age: list[list[int]]     # [day][age]: simulated people who had seen the ads by then
+    views_by_age: list[list[int]]   # [day][age]: simulated views so far
+    most_by_day: int | None         # by this day, three in four of those who saw the ads had seen them
+    repeats_after: float | None     # share of later views that went to someone who had already seen them
+
+
 class CampaignReport(BaseModel):
     product: str
     verdict: Verdict
@@ -85,17 +110,7 @@ class CampaignReport(BaseModel):
     often: list[Often]
     beside_harmful: BesideHarmful | None
     ad_free: AdFree
-
-
-class CrowdPerson(BaseModel):
-    """`seen` and `clicked` add up all your campaigns."""
-    id: int
-    age: int                        # place in AGE_GROUPS
-    interest: int                   # place in TOPICS
-    matches: bool
-    kept_ad_free: bool              # from every campaign this person matches
-    seen: int
-    clicked: int
+    exposure: Exposure
 
 
 class VisitItem(BaseModel):
@@ -188,7 +203,7 @@ class Report(BaseModel):
     campaigns: list[CampaignReport]
     products: list[ProductReport]
     inputs: list[Input]
-    crowd: list[CrowdPerson]
+    people: People
     visits: list[Visit]
     shares: Shares
     evidence: Evidence
@@ -251,34 +266,29 @@ def build_report(s: Scenario, c: CompiledRun, a: Analysis, figures: dict) -> Rep
     yours = result.campaigns[:len(s.campaigns)]
     ages = [AGE_GROUPS.tolist().index(x) for x in result.personas.age_group.tolist()]
     interests = np.argmax(result.personas.interests, axis=1).tolist()
-    seen = {k.id: Counter() for k in yours}         # campaign -> person -> ads seen
-    clicked: Counter = Counter()
+    shown = {k.id: [] for k in yours}               # campaign -> its ads, in the order they were seen
     for e in events["ad_auction"]:
-        if e["data"]["campaign_id"] in seen and "price" in e["data"]:
-            seen[e["data"]["campaign_id"]][e["actor_id"]] += 1
-    for e in events["ad_click"]:
-        clicked[e["actor_id"]] += e["data"]["campaign_id"] in seen
+        if e["data"]["campaign_id"] in shown and "price" in e["data"]:
+            shown[e["data"]["campaign_id"]].append(e)
+    seen, clicked, bought = (
+        {k.id: Counter(e["actor_id"] for e in found if e["data"]["campaign_id"] == k.id) for k in yours}
+        for found in (sum(shown.values(), []), events["ad_click"], events["ad_conversion"]))
     people = range(result.config.n_agents)
     match = {k.id: {p for p in people if result.ads._targeting_match(k, p)} for k in yours}
     ad_free = {k.id: {p for p in match[k.id] if result.ads.in_holdout(k.id, p)} for k in yours}
     beside = ads_beside_harmful(result.log)
 
-    crowd = []
-    for i in range(min(len(people), CROWD_SIZE)):
-        p = i * len(people) // min(len(people), CROWD_SIZE)
-        matching = [k.id for k in yours if p in match[k.id]]
-        crowd.append(CrowdPerson(
-            id=p, age=ages[p], interest=interests[p], matches=bool(matching),
-            kept_ad_free=bool(matching) and all(p in ad_free[k] for k in matching),
-            seen=sum(n[p] for n in seen.values()), clicked=clicked[p]))
+    def campaign(i: int, k: Campaign) -> CampaignReport:
+        exposure = _exposure(shown[k.id], seen[k.id], clicked[k.id], bought[k.id], match[k.id], ad_free[k.id],
+                             ages, result.config.n_ticks // 24, c.people_scale, 10 ** CURRENCIES[s.currency])
+        return _campaign(s, c, result, figures, i, seen[k.id], match[k.id], ad_free[k.id], beside, exposure)
 
     return Report(
         scenario=s, weeks=longest_weeks(s), weeks_simulated=min(longest_weeks(s), MAX_WEEKS),
         simulated_people=len(people), people_each=c.people_scale, plan=judge_plan(s, figures), saw=figures["people_reached"],
-        campaigns=[_campaign(s, c, result, figures, i, seen[k.id], match[k.id], ad_free[k.id], beside)
-                   for i, k in enumerate(yours)],
-        products=figures["products"], inputs=inputs(s), crowd=crowd,
-        visits=_visits(events, sum(seen.values(), Counter()), clicked, ages, interests),
+        campaigns=[campaign(i, k) for i, k in enumerate(yours)],
+        products=figures["products"], inputs=inputs(s), people=People(age=ages, interest=interests),
+        visits=_visits(events, sum(seen.values(), Counter()), sum(clicked.values(), Counter()), ages, interests),
         shares=_shares(events),
         evidence=Evidence(events=len(result.log.events), fingerprint=result.manifest.stream_hash,
                           repeat=_repeat(a), moderation=_moderation(events),
@@ -293,7 +303,8 @@ def _by_kind(result: RunResult) -> dict[str, list[dict]]:
 
 
 def _campaign(s: Scenario, c: CompiledRun, result: RunResult, figures: dict, i: int, seen: Counter,
-              match: set[int], ad_free: set[int], beside: list[tuple[str, bool]]) -> CampaignReport:
+              match: set[int], ad_free: set[int], beside: list[tuple[str, bool]],
+              exposure: Exposure) -> CampaignReport:
     f, ran = figures["campaigns"][i], result.campaigns[i]
     could = sorted((seen[p] for p in match - ad_free), reverse=True)
     total = sum(could)
@@ -316,7 +327,38 @@ def _campaign(s: Scenario, c: CompiledRun, result: RunResult, figures: dict, i: 
         often=often,
         beside_harmful=None if share is None else BesideHarmful(
             views=round(share * f["views"]), share=share),
-        ad_free=_ad_free(result, ran))
+        ad_free=_ad_free(result, ran), exposure=exposure)
+
+
+def _exposure(shown: list[dict], seen: Counter, clicked: Counter, bought: Counter, match: set[int],
+              ad_free: set[int], ages: list[int], days: int, people_scale: float, minor: int) -> Exposure:
+    views, first = np.zeros((2, days, len(AGE_GROUPS)), dtype=int)
+    spent, already = np.zeros(days), set()
+    for e in shown:
+        day, p = e["tick"] // 24, e["actor_id"]
+        views[day, ages[p]] += 1
+        first[day, ages[p]] += p not in already
+        already.add(p)
+        spent[day] += e["data"]["price"]
+
+    def real(by_day: np.ndarray, scale: float) -> list[int]:
+        # Rounding the running total, not each day, makes the days add up.
+        return np.diff(np.rint(np.cumsum(by_day) * scale).astype(int), prepend=0).tolist()
+
+    new, all_views = first.sum(axis=1), views.sum(axis=1)
+    most = int(np.argmax(np.cumsum(new) * 4 >= len(already) * 3)) + 1 if already else None
+    later = int(all_views[most:].sum()) if most else 0
+    could = Counter(ages[p] for p in match - ad_free)
+    return Exposure(
+        group=["out" if p not in match else "free" if p in ad_free else "saw" if seen[p] else "none"
+               for p in range(len(ages))],
+        **{name: [n[p] for p in range(len(ages))]
+           for name, n in (("seen", seen), ("clicked", clicked), ("bought", bought))},
+        could_by_age=[could[a] for a in range(len(AGE_GROUPS))],
+        views=real(all_views, people_scale), first=real(new, people_scale),
+        spend_minor=real(spent, people_scale * minor),
+        saw_by_age=np.cumsum(first, axis=0).tolist(), views_by_age=np.cumsum(views, axis=0).tolist(),
+        most_by_day=most, repeats_after=1 - int(new[most:].sum()) / later if later else None)
 
 
 def _ad_free(result: RunResult, ran: Campaign) -> AdFree:

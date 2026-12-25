@@ -85,6 +85,7 @@ export interface CampaignReport {
   often: Often[];
   beside_harmful: BesideHarmful | null;
   ad_free: AdFree;
+  exposure: Exposure;
 }
 
 export interface Check {
@@ -136,16 +137,6 @@ export interface Controls {
   sample_people: SamplePerson[];
 }
 
-export interface CrowdPerson {
-  id: number;
-  age: number;
-  interest: number;
-  matches: boolean;
-  kept_ad_free: boolean;
-  seen: number;
-  clicked: number;
-}
-
 export interface Currency {
   code: string;
   decimals: number;
@@ -158,6 +149,21 @@ export interface Evidence {
   moderation: Moderation;
   by_age: AgeModeration[];
   sample: SampleEvent[];
+}
+
+export interface Exposure {
+  group: ("out" | "free" | "none" | "saw")[];
+  seen: number[];
+  clicked: number[];
+  bought: number[];
+  could_by_age: number[];
+  views: number[];
+  first: number[];
+  spend_minor: number[];
+  saw_by_age: number[][];
+  views_by_age: number[][];
+  most_by_day: number | null;
+  repeats_after: number | null;
 }
 
 export interface Headline {
@@ -254,6 +260,11 @@ export interface Outcome {
   cost_per_sale_minor: number | null;
 }
 
+export interface People {
+  age: number[];
+  interest: number[];
+}
+
 export interface Plan {
   id: string;
   file: Record<string, unknown>;
@@ -343,7 +354,7 @@ export interface Report {
   campaigns: CampaignReport[];
   products: ProductReport[];
   inputs: Input[];
-  crowd: CrowdPerson[];
+  people: People;
   visits: Visit[];
   shares: Shares;
   evidence: Evidence;

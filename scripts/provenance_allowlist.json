@@ -874,10 +874,10 @@
     "value": "1",
     "justification": "version of the database layout, not a figure about the world"
   },
-  "socio_sim/scenario/report.py::CROWD_SIZE": {
+  "socio_sim/api/routes/plans.py::SAMPLE_PEOPLE": {
     "classification": "technical_constant",
     "value": "300",
-    "justification": "how many people the results page draws; counts always cover everyone"
+    "justification": "how many people the setup draws beside the audience settings; a run has its own size"
   },
   "socio_sim/scenario/report.py::VISIT_ITEMS": {
     "classification": "technical_constant",

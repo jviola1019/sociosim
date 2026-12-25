@@ -4,6 +4,7 @@ The fixtures `start` and `live` in conftest.py make one."""
 import http.client
 import json
 import time
+from pathlib import Path
 
 from tests.live_server import start_live_server
 
@@ -14,6 +15,13 @@ FILE = {"name": "Small", "currency": "USD",
         "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000}],
         "audience": {"people": 10_000}, "campaigns": [{"budget_minor": 25_000, "weeks": 1}],
         "run": {"simulated_people": 100, "repeat_check": False}}
+#: The trail shoe starter with 300 people. tests/test_report.py keeps it up to date.
+TRAIL_REPORT = Path(__file__).parent / "data" / "trail_report.json"
+
+
+def trail_report():
+    """A finished run as the server sends it, without running it."""
+    return json.loads(TRAIL_REPORT.read_text(encoding="utf-8"))
 
 
 class Studio:

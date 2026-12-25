@@ -24,12 +24,13 @@ from socio_sim.scenario import Control, Scenario, iter_controls
 from socio_sim.scenario.compile import compile_scenario
 from socio_sim.scenario.definition import Problem, check_file
 from socio_sim.scenario.money import CURRENCIES
-from socio_sim.scenario.report import CROWD_SIZE, inputs
+from socio_sim.scenario.report import inputs
 from socio_sim.scenario.run_size import expected_load, is_repeated
 from socio_sim.storage import Conflict
 
 router = APIRouter(prefix="/api")
 
+SAMPLE_PEOPLE = 300             # people drawn while a plan is being set up
 _RUN_SIZES = (
     (300, "Quick look", "300 people. Good for trying ideas."),
     (1000, "Standard", "1,000 people. Good for most plans."),
@@ -49,7 +50,7 @@ STARTERS = tuple(
 @cache
 def controls() -> Controls:
     schema, known = Scenario.model_json_schema(), dict(iter_controls())
-    people = Personas.sample(CROWD_SIZE, np.zeros(CROWD_SIZE),
+    people = Personas.sample(SAMPLE_PEOPLE, np.zeros(SAMPLE_PEOPLE),
                              np.random.default_rng(RunConfig.root_seed))
     ages = AGE_GROUPS.tolist()
     return Controls(
