@@ -34,6 +34,19 @@ backtest seals, operational decisions, or real-platform prediction.
 These samples diagnose benchmark algorithms and protocols. They do not make any
 runtime classifier mode real-deployable and do not validate SocioSim outputs.
 
+## Words And Photos Of The Posts
+
+| Data | Path | Source | Valid Use |
+|---|---|---|---|
+| 208 short lines for posts, 26 for each of the 8 topics | `socio_sim/data/post_words.json` | written for SocioSim by Claude, the AI that wrote this software; no person, brand, place or number is named | what a simulated post says on the page |
+| 51 photos: 48 for the topics, 3 for the example plans | `socio_sim/web/static/photos/` | drawn with Z-Image-Turbo (Apache 2.0) on one computer by `scripts/draw_photos.py`; the request and the seed of each are in `post_words.json` | pictures beside simulated posts and ads |
+
+The words and photos change no result: the simulation decides who sees which
+topic before either is chosen. Claude looked at every photo at full size; those
+with a face, readable lettering or an odd object were drawn again. The photos
+show no real person, product or place. They are not evidence of how real posts
+look or perform.
+
 ## Bundled V4 Assets
 
 | Asset Set | Path | Status | Valid Use |

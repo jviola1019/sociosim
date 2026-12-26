@@ -66,6 +66,9 @@ def main() -> int:
     names = zf.namelist()
 
     errors += [f"missing packaged file: {f}" for f in REQUIRED_FILES if f not in names]
+    words = json.loads((ROOT / "socio_sim/data/post_words.json").read_text(encoding="utf-8"))
+    photos = [p["file"] for p in (*(p for t in words["topics"].values() for p in t["photos"]), *words["starters"])]
+    errors += [f"missing photo: {p}" for p in photos if f"socio_sim/web/static/photos/{p}" not in names]
     if not any(n.endswith(".dist-info/licenses/LICENSE") for n in names):
         errors.append("missing packaged file: LICENSE")
     for suffix in REQUIRED_DATA:

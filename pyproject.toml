@@ -58,6 +58,7 @@ include = ["socio_sim*"]
     "static/*.css",
     "static/*.js",
     "static/app/*",
+    "static/photos/*",
     "static/assets/v4/*.png",
     "static/assets/v4/*.json",
 ]

@@ -49,13 +49,13 @@
      "words": "They painted the old bridge. It looks happy now.",
      "alt": "A green footbridge over a small stream",
      "asked": {
-      "prompt": "A small footbridge freshly painted green over a stream. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "prompt": "A small wooden footbridge with bright green railings over a stream. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 2
      }
     },
     {
      "file": "local_news_4.webp",
-     "words": "First snow on our street. Nobody has walked on it yet.",
+     "words": "First snow on our street. Where did I put the shovel?",
      "alt": "A quiet street of houses under fresh snow",
      "asked": {
       "prompt": "A quiet street of houses under fresh snow at dawn. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
@@ -150,7 +150,7 @@
      "alt": "A basketball on an empty outdoor court",
      "asked": {
       "prompt": "A plain orange basketball on an empty outdoor court in morning light. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "seed": 2
      }
     },
     {
@@ -195,8 +195,8 @@
      "words": "Took it apart. Let's see if it goes back together.",
      "alt": "An opened laptop with screws beside it",
      "asked": {
-      "prompt": "An opened laptop with its back cover off and small screws beside it on a desk. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "prompt": "A laptop lying upside down on a desk with its bottom cover removed, showing the battery and the fan, small screws beside it. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 2
      }
     },
     {
@@ -222,16 +222,16 @@
      "words": "My first circuit. The light even turns on.",
      "alt": "A small circuit with a glowing red light",
      "asked": {
-      "prompt": "A small breadboard circuit with colored wires and one glowing red LED. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "prompt": "One glowing red LED on a white breadboard with a few colored wires. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 2
      }
     },
     {
      "file": "technology_5.webp",
-     "words": "Found the old camera. There is still film in it.",
-     "alt": "An old film camera on a wooden table",
+     "words": "Found my old headphones. They still work!",
+     "alt": "Old headphones on a wooden table",
      "asked": {
-      "prompt": "An old unbranded film camera with a leather strap on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "prompt": "A pair of old plain black headphones with a long cable on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
       "seed": 1
      }
     },
@@ -277,8 +277,8 @@
      "words": "Chopped everything I could find. Soup for days.",
      "alt": "Sliced vegetables and a knife on a board",
      "asked": {
-      "prompt": "Sliced carrots, peppers and leeks with a kitchen knife on a wooden board. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "prompt": "Three separate piles on a wooden board: sliced carrots, sliced green peppers and sliced leeks, with a kitchen knife. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 2
      }
     },
     {
@@ -301,8 +301,8 @@
     },
     {
      "file": "health_4.webp",
-     "words": "Day one on crutches. I am already fast.",
-     "alt": "A pair of crutches leaning beside a door",
+     "words": "Day one with a crutch. I am already fast.",
+     "alt": "A crutch leaning beside a door",
      "asked": {
       "prompt": "A pair of crutches leaning on the wall beside a wooden door. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
       "seed": 1
@@ -365,8 +365,8 @@
     },
     {
      "file": "politics_2.webp",
-     "words": "Pens are out, come and ask your questions.",
-     "alt": "A table with paper and pens outside a brick building",
+     "words": "The pen is out, come and ask your questions.",
+     "alt": "A table with paper and a pen outside a brick building",
      "asked": {
       "prompt": "A folding table with blank paper and pens outside a brick building. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
       "seed": 1
@@ -375,10 +375,10 @@
     {
      "file": "politics_3.webp",
      "words": "All set up before breakfast.",
-     "alt": "A row of empty voting booths in a hall",
+     "alt": "Empty voting booths on tables in a hall",
      "asked": {
-      "prompt": "A row of plain white empty voting booths in a school gym. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "prompt": "White voting booths with cardboard privacy screens side by side on long tables in a school gym. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 2
      }
     },
     {
@@ -524,7 +524,7 @@
      "alt": "A jar of coins beside a notebook",
      "asked": {
       "prompt": "A glass jar full of coins beside a closed notebook on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "seed": 2
      }
     },
     {
@@ -539,10 +539,10 @@
     {
      "file": "finance_3.webp",
      "words": "A shoebox full of papers. This is fine.",
-     "alt": "A shoebox full of folded papers on a table",
+     "alt": "A shoebox full of papers on a table",
      "asked": {
-      "prompt": "A plain shoebox full of folded blank papers on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
-      "seed": 1
+      "prompt": "An open shoebox crammed with many folded white papers, standing on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 2
      }
     },
     {
@@ -661,10 +661,10 @@
   {
    "file": "trail-shoe.webp",
    "of": "6bf3db0367268ee1",
-   "alt": "A gray and orange trail running shoe",
+   "alt": "A pair of gray and orange trail running shoes",
    "asked": {
     "prompt": "a gray and orange trail running shoe with a deep rubber sole. An original design by a small maker, in its usual colors, with plain unprinted surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
-    "seed": 1
+    "seed": 6
    }
   },
   {
@@ -673,7 +673,7 @@
    "alt": "A crate full of fresh vegetables",
    "asked": {
     "prompt": "What one delivery contains: a wooden crate full of fresh vegetables. In its usual colors, with plain unprinted surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
-    "seed": 1
+    "seed": 3
    }
   },
   {
@@ -682,7 +682,7 @@
    "alt": "A bicycle in a repair stand in a workshop",
    "asked": {
     "prompt": "The place where this is done, ready for the next customer, nobody in view: a bicycle in a repair stand in a small workshop. In its usual colors, with plain unprinted walls and tools. A wide view of the whole scene, with what is used for it. Realistic commercial photography, natural light, sharp focus.",
-    "seed": 1
+    "seed": 4
    }
   }
  ]
