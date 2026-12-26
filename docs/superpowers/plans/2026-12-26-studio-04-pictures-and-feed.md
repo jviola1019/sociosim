@@ -252,6 +252,7 @@ def judge(seen: list[Seen], words: str | None) -> tuple[bool, str]      # fine t
 - I look at every winner at full size and note: right subject without a flaw a customer would notice in the feed; lettering or a brand's shape that I can see; words spelled correctly.
 - **Pass:** at least 45 of 50 right, at most 5 of 50 with lettering or a brand's shape I can see, at least 9 of 10 with correct words.
 - **If a mark is missed,** a picture is only shown after the person presses "Use this picture"; until then the card shows the name set large. The page and this plan say so. The numbers go into `trial.md` either way, with contact sheets of all 50.
+- **Result, 2026-12-26: two marks missed** ([trial.md](../specs/evidence/2026-12-26-pictures/trial.md)): 44 of 50 right, 14 of 50 with lettering I can see, 10 of 10 with correct words. So the rule above holds for tasks 7 to 11: nothing drawn is shown before "Use this picture". A person's own photo waits for the same button, because closing the dialog must change nothing.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -478,7 +479,7 @@ class Album:
 - One background thread draws one picture at a time. While `busy()` is true it waits. When a run starts during a drawing, the program is ended and that picture goes back to the front. The run waits for nothing.
 - After a run is saved, `JobRunner` hands its cards to `draw_missing` through `on_saved: Callable[[Report], None]`; products of kind `app` and those with any picture or choice are skipped. Without the parts it does nothing.
 - "Draw another" uses the next seed, counted from 1, so nothing is drawn twice.
-- Own photos: JPEG, PNG or WebP by content, at most 40 megapixels checked before decoding; turned upright, cut to 4:5 around the middle, at most 896 by 1120, saved as WebP without any other data. The interface makes the picture smaller first, so the 2 MB limit on requests stays.
+- Own photos: JPEG, PNG or WebP by content, at most 40 megapixels checked before decoding; turned upright, cut to 4:5 around the middle (on a plain background the photo gets more of that background instead, so that the product stays whole), at most 896 by 1120, saved as WebP without any other data. The interface makes the picture smaller first, so the 2 MB limit on requests stays.
 - `clear()` of "Delete everything" ends the drawing, empties the line and both tables. The parts stay.
 - `serve` closes the album when SocioSim ends, so no drawing goes on without it.
 

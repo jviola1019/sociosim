@@ -1,7 +1,7 @@
 # Pictures and lettering, tried on 2026-12-26
 
 Before plan 4 was written. One PC (Windows 11, RTX 3070 Laptop, 8 GB), Z-Image-Turbo Q4_K in 8 steps, 896 by 1120 pixels.
-A small trial to choose a direction. The counted trial with 50 fresh prompts is task 3 of the plan.
+A small trial to choose a direction. The counted trial with 50 fresh prompts: [trial.md](trial.md).
 
 | Question | What happened |
 |---|---|
