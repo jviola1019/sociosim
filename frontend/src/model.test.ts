@@ -67,7 +67,7 @@ test("how long a run still takes", () => {
   assert.equal(left(0.5, 300, 80), "About 3 minutes left.");           // much slower than expected
   assert.equal(left(0.9, 90, 100), "About 10 seconds left.");
   assert.equal(left(0.98, 98, 100), "Almost done.");
-  assert.deepEqual([0.2, 0.9, 1.4, 13.3].map(minutesInWords), ["Under a minute", "About 1 minute", "About 1 minute", "About 13 minutes"]);
+  assert.deepEqual([0.2, 0.9, 1.4, 11.3].map(minutesInWords), ["Under a minute", "About 1 minute", "About 1 minute", "About 11 minutes"]);
 });
 
 test("differences reads like the setup", () => {

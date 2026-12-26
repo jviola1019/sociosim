@@ -6,6 +6,8 @@ design it belongs to: [2026-12-25-new-look-design.md](../../2026-12-25-new-look-
 Six pages: Runs, Summary, Feed, Marketing, Evidence, Compare. Setup is not here; it keeps
 [its first mockup](../2026-12-24-studio/README.md) and takes the new colors.
 
+**Built on 2026-12-25.** What differs from the mockup, and why, is in `AUDIT_LOG.md`, session 2026-12-25.
+
 | File | What it is |
 |---|---|
 | `data.js` | Two real runs of the trail shoe starter at 1,000 simulated people, seed 7: the starter's budget and twice that. Also the sales of 12 repeats with seeds 7 and 101 to 111 |

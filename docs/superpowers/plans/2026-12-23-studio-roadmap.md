@@ -13,8 +13,8 @@ on it.
 | [1 Foundation](2026-12-23-studio-01-foundation.md) | Existing fixes committed; FastAPI server with today's behaviour | 0, 1 | Merged 2026-12-24 (PR #11) |
 | [2 Engine and scenarios](2026-12-23-studio-02-engine-and-scenarios.md) | Fair ad pricing, even spending, summed sales, a scenario file you can run, the "no dead controls" test | 2 | Merged 2026-12-24 (PR #13) |
 | [2b Owner decisions](2026-12-24-studio-02b-owner-decisions.md) | Licence, sourced click rates, assumed numbers listed, stricter files, a folder and a time estimate per run | 2 | Merged 2026-12-24 (PR #14) |
-| [3 Interface](2026-12-24-studio-03-interface.md) | React guided setup, result tabs, a simple feed, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | [Mockup](../specs/mockups/2026-12-24-studio/README.md) approved 2026-12-24, [new look](../specs/2026-12-25-new-look-design.md) approved 2026-12-25; tasks 1 to 10 of 20 built, the rewritten tasks 11 to 20 wait for the owner's review |
-| 4 Pictures and feed | Product pictures, lettering check, representative feed, ad cards, post text | 4 | Right after 3, decided 2026-12-25; the old page is deleted once this feed works |
+| [3 Interface](2026-12-24-studio-03-interface.md) | React guided setup, result tabs, a simple feed, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | [Mockup](../specs/mockups/2026-12-24-studio/README.md) approved 2026-12-24, [new look](../specs/2026-12-25-new-look-design.md) approved 2026-12-25; all 20 tasks built on `feat/studio-03-build` |
+| 4 Pictures and feed | A scrolling feed of post cards with text, a generated picture for every product and rival, a lettering check, ad cards | 4 | Right after 3, decided 2026-12-25; the old page at `/old` and its routes are deleted once this feed works |
 | 3b People, segments and positioning | Gender, income, education, job, family and area for each person; who buys more; "Who to target" with four checks; positioning | [Its own design](../specs/2026-12-24-people-segments-positioning-design.md) | Design approved 2026-12-24; plan written after 4 lands |
 | 5 Audience growth | Monthly model, behaviour and recovery tests, pre-registered history test | 5 | After 3b |
 | 6 Financials | Linked statements, viability, low, expected and high cases, spreadsheet export | 6 | After 5 |
@@ -43,7 +43,7 @@ statements (plan 6). This keeps the "no dead controls" test true at every step.
 |---|---|
 | 3b | Nothing is open. A newer household file from the owner helps, but nothing waits for it |
 | 4 | Download of Qwen3-VL 4B, and its lettering test against the 50-prompt set |
-| 4 | Whether to delete the 178 MB of stock pictures, which no page uses after plan 3 |
+| 4 | Whether to delete the 178 MB of stock pictures, which only the old page uses |
 | 5 | How ads wear out, because today's engine gives a doubled budget slightly more than double the sales |
 | 5 | The three public companies, periods and pass threshold, committed before any result is computed |
 
@@ -54,10 +54,9 @@ comes right after the interface.
 
 ## What plan 3 must add on the server
 
-The web server cannot run a scenario file yet; only the command line can. Plan 3
-needs routes to list the controls, check a scenario, run it, stop it, and read
-progress. Runs saved before plan 3 open as read-only, because they hold results
-and no scenario.
+Done in plan 3: the server lists the controls, checks a plan, runs it, stops it and
+reports progress. Runs saved before plan 3 open as one read-only page of text, because
+they hold results and no plan. The old page still shows them in full.
 
 ## Spec coverage
 

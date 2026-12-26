@@ -4,6 +4,40 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Added (2026-12-25 SocioSim Studio, plan 3)
+- **A new home page.** `python run.py --web` opens the studio: a plan in four short steps, then
+  the results. The guide is in `docs/usage.md`.
+- **Plans** are saved after every change, and can be copied, exported, opened from a file, deleted
+  and brought back. A plan that is open twice is never overwritten without asking.
+- **Runs** show progress and time left, can be stopped, and can be edited and run again. Two runs can
+  be compared.
+- **Summary**: whether the ads are worth it, with 50 possible launches, sliders for the rates, price
+  and cost, and what moves the result most.
+- **Feed**: a replay of the run day by day, and what three people saw, visit by visit.
+- **Marketing**: every simulated person as a dot, grouped by the question you ask, and how many
+  people a real test needs.
+- **Evidence**: where each number comes from, how much is luck, what was removed from the feed, and
+  the figures for a check.
+- **Reports**: a page to print, a spreadsheet, and a file with everything.
+- **Preferences**: a currency for new plans, a second one to show beside it with today's rate from the
+  European Central Bank, theme, motion, backup and delete everything.
+- New for scenario files too: what one sale costs, the goal, "Worth it if", low and high
+  guesses, a target cost per sale, product actions, and a run without the repeat check.
+
+### Changed (2026-12-25 SocioSim Studio, plan 3)
+- **BREAKING**: the page from before the studio moved from `/` to `/old`. Preferences has a link
+  to it, and it links back. It stays until the studio's feed shows posts with pictures.
+- `out/sociosim.db` gets a new format the first time it is opened. A copy of the old file is
+  made first. An older SocioSim still opens the new one, but shows no plans and only the names of
+  studio runs.
+- Pages may no longer use inline styles, except `/old`.
+- The check for unexplained numbers also reads the interface's source.
+
+### Fixed (2026-12-25)
+- **The same plan and seed now give the same fingerprint on Windows and on Linux.** Ad prices differed in
+  their last digit, too little to change any figure. The random part of a price now has 6 decimals, so
+  fingerprints of earlier runs of a scenario file change once. The locked baselines do not.
+
 ### Added (2026-12-25 new look, documents only)
 - Design and mockup, approved by the owner, for a new look of the studio's results: one moving
   picture per page, 50 possible launches, a day-by-day replay and a crowd that regroups. None

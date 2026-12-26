@@ -80,7 +80,7 @@ def test_minutes_follow_weeks_size_and_repeat(live):
     def check(weeks, **run):
         return live.plan({**FILE, "campaigns": [{"budget_minor": 25_000, "weeks": weeks}], "run": run})["check"]
     four, two = check(4), check(2)
-    assert [round(m) for m in four["size_minutes"]] == [1, 3, 4]        # 300, 1,000 and 3,000 people
+    assert [round(m) for m in four["size_minutes"]] == [1, 2, 3]        # 300, 1,000 and 3,000 people
     assert two["size_minutes"] == pytest.approx([m / 2 for m in four["size_minutes"]])
     assert four["minutes"] == four["size_minutes"][1] and four["can_repeat"]
     once = check(4, repeat_check=False)

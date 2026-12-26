@@ -856,8 +856,8 @@
   },
   "socio_sim/scenario/run_size.py::SECONDS_PER_PERSON_WEEK": {
     "classification": "technical_constant",
-    "value": "0.02",
-    "justification": "Running time fitted to timed runs (AUDIT_LOG.md, OD-6); used only to warn before a long run."
+    "value": "0.017",
+    "justification": "Running time fitted to timed runs (AUDIT_LOG.md, OD-6 and session 2026-12-25); shown before a run and used to warn before a long one."
   },
   "socio_sim/scenario/run_size.py::MB_PER_PERSON_WEEK": {
     "classification": "technical_constant",

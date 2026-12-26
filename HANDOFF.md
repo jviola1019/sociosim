@@ -1,25 +1,19 @@
 # SocioSim Handoff
 
-## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE BUILD (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
+## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
 
-- **Done:** the owner approved plan 3; tasks 1 to 10 of 20 are built and pushed: shell,
-  preferences, guided setup, review, running, runs list, starters and compare. Last task's
-  check: 110 passed, 0 failed.
-- **Paused before task 11:** on 2026-12-25 the owner asked for a more futuristic look
-  with more animated graphs and tables, not crowded, and only statistically meaningful content.
-  The owner compared three prototypes and chose: one big picture per page (Summary: What if,
-  Marketing: Crowd, Feed: Replay), deep indigo, motion when asked plus one opening, and 50
-  possible launches labeled as guesses.
-- **Approved by the owner on 2026-12-25:** `docs/superpowers/specs/2026-12-25-new-look-design.md`
-  with a mockup of all six pages (`docs/superpowers/specs/mockups/2026-12-25-look/`), and the
-  reading of the guesses: a real rate lands between low and high half of the time, so 10 of 50
-  trail shoe launches lose money (`docs/superpowers/specs/evidence/2026-12-25-launches/`).
-- **Waiting for the owner's review:** plan 3, rewritten from task 11 on. It now has 20 tasks:
-  11 colors, 12 launches, 13 report, 14 Summary, 15 Runs and Compare, 16 Feed, 17 Marketing,
-  18 Evidence and export, 19 switch over, 20 documents. No product code before that review.
-- **Open checks:** the full suite, locked hashes and wheel build have not run since before plan 3
-  (planned for tasks 19 and 20). The test for progress announcements should be shown once more to
-  fail when the page announces too often; the first try ran while the computer was out of memory.
+- **Done:** all 20 tasks of `docs/superpowers/plans/2026-12-24-studio-03-interface.md`. `python run.py --web`
+  opens SocioSim Studio: setup in four steps, runs, Compare, Summary, Feed, Marketing, Evidence, reports, Preferences.
+  Checks and measurements: `AUDIT_LOG.md`, session 2026-12-25.
+- **The old page is at `/old`** with its own routes (`/api/run`, `/api/compare`, `/api/creative`, `/api/runs/{id}` for old runs)
+  and its picture feed. Owner's decision of 2026-12-25: it goes when the picture feed of plan 4 works.
+- **Next:** plan 4, pictures and feed (design sections 7 and 8): a scrolling feed of post cards with text, and a picture for
+  every product and rival, made on the user's computer. Then 3b (people and segments), 5, 6, 7.
+- **Not to be lost:** ads never wear out in the engine (plan 5); the 5% purchase rate, the $8.00 price and "right half the time" are ours,
+  without a measured source; no screen reader review yet; `out/sociosim.db` holds people's plans, so never delete it.
+- **Working on it:** after a change in `frontend/src`, run `npm run build` in `frontend/` and commit the result; after a change in
+  `socio_sim/api/models.py`, run `python scripts/build_types.py`; after a change to the engine or the report, run
+  `python -m tests.test_report`. Look at GitHub's result after every push: Linux has found faults that Windows did not.
 
 ## Context-Reset Packet — 2026-12-24 STUDIO INTERFACE PLAN (plan 3, branch feat/studio-03-interface, from main @ 3832a82)
 

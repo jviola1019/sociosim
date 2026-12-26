@@ -4,8 +4,8 @@ from socio_sim.config import RunConfig
 from socio_sim.pipeline import REPLAY_AGENT_LIMIT
 from socio_sim.scenario.compile import HOURS_PER_WEEK
 
-# Fitted to timed runs on one computer; the table is in AUDIT_LOG.md (OD-6).
-SECONDS_PER_PERSON_WEEK = 0.02
+# Fitted to timed runs on one computer; the tables are in AUDIT_LOG.md (OD-6, ST3).
+SECONDS_PER_PERSON_WEEK = 0.017
 MB_PER_PERSON_WEEK = 0.12
 MB_AT_START = 120
 

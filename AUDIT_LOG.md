@@ -3,6 +3,62 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-25: SocioSim Studio, plan 3
+
+Branch `feat/studio-03-build`. 20 tasks; every decision made on the way is listed in the pull request.
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| ST3-01 | P1 | The same plan and seed gave one fingerprint on Windows and another on Linux, though Evidence promises the same. Ad prices differed in their last digit | The random part of a price has 6 decimals; a test shifts the digit on purpose | **DONE** (`e487261`) |
+| ST3-02 | P2 | Pressing a figure right after Escape did not open its explanation | The panel follows the key press, not the browser's later message | **DONE** (`e487261`) |
+| ST3-03 | P2 | GitHub's `test` job was red from `c5b3826` to `30da090` and nobody looked, because local tests passed | Causes fixed (ST3-01, ST3-02 and two tests that depended on speed). GitHub's result is now checked after every push | **DONE** (`e487261`) |
+| ST3-04 | P2 | A cell such as `x;=1+1` could become a formula where semicolons separate columns (automated security review) | An apostrophe in front, also after semicolons, tabs and line breaks | **DONE** (`e487261`) |
+| ST3-05 | P2 | `docs/RELEASE.md` called the database "a local cache" and said to delete it. Plans exist only there | Never delete it; how to recover and go back | **DONE** |
+| ST3-06 | P3 | The report was pale on white when printed from the dark theme | Colors set on the paper itself, tested in both themes | **DONE** (`30da090`) |
+| ST3-07 | P3 | The studio showed about 4 minutes for 3,000 people; it takes 3.1 | 0.017 seconds per person and week instead of 0.02, tested against the table below | **DONE** |
+| ST3-08 | P1 | Ads still never wear out, so a doubled budget looks twice as good (SM-2) | Said on Compare and in the limitations; the fix belongs to plan 5 | **OPEN** |
+| ST3-09 | P2 | Nobody who uses a screen reader has reviewed the studio | Written in `docs/ACCESSIBILITY.md` | **OPEN** |
+
+**The figures, worked out a second time.** A separate script took the raw events and entered numbers of
+two plans (one product for six weeks in dollars; two products and campaigns in euros) and worked out 85
+results without the studio's own sums: views, spending, reach, daily series, sales, what is left, break-even,
+harmful posts. All agree. For the 50 possible launches it drew two million random launches:
+
+| | Lose money, of 50 | 1 in 10 is below | 1 in 10 is above |
+|---|---|---|---|
+| Dollar plan: random draws, studio | 10.7, 11 | −$2,225, −$2,225 | $34,450, $34,900 |
+| Euro plan: random draws, studio | 17.1, 17 | −€580, −€580 | €3,875, €3,948 |
+
+**The three run sizes,** started through the studio's own server with nothing else running (16 threads, 15 GB),
+trail shoe example, four weeks:
+
+| People | Run twice to compare | Measured | Shown before | Shown now | Fingerprint |
+|---:|---|---:|---|---|---|
+| 300 | yes, same | 35 s | about 1 minute | about 1 minute | `2f6ff76adb23` |
+| 1,000 | yes, same | 143 s | about 3 minutes | about 2 minutes | `aa9df32a9be1` |
+| 3,000 | no, too large | 184 s and 192 s | about 4 minutes | about 3 minutes | `4d20171c2b90`, both times |
+
+Expected sales from the ads were 195.9, 198.0 and 199.3: here the size of the run hardly moved them.
+
+**Every page beside its mockup,** 1440 and 390 pixels wide, light and dark: 40 pairs. Nothing had to be fixed. What differs is
+intended: results are as wide as setup (1,200 pixels, not 1,280) and have their own row of tabs; every result page has "Edit and
+run again" and "Save report"; every picture has a table; Runs also shows starters and unfinished plans; Compare first lists what
+is different; Evidence lists every input. Setup has no business name, kind of product, description, picture, headline, text,
+start month, groups, positioning or money, because nothing uses them before plans 4, 3b, 5 and 6.
+
+**Checks.**
+
+| Check | Result |
+|---|---|
+| GitHub, commit `e487261`, run 51857459058 | `test`, `controls`, `windows` and `interface` passed; coverage 95.03% (85% needed) |
+| pip-audit, `npm audit` | No known vulnerabilities; 0 |
+| Interface tests, types | `node --test`: 79 passed, 0 failed; `tsc` clean |
+| Rebuilding the page | No difference from the committed one |
+| Seven scans (evidence, claims, secrets, numbers, assets, ruff, bandit) | All 0 |
+| `seed_protocol_eval.py --verify-committed` | `committed artifact verification: OK` |
+| Package built and installed without Node | `wheel_qa.py` passed; the studio opens from the installed package |
+| Announcements for screen readers | The test fails when the ten seconds are cut to eight |
+
 ## Session 2026-12-24: studio mockup, planning check and segment tests
 
 Documents and mockup only. No product code changed.

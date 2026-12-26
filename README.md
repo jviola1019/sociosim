@@ -20,8 +20,8 @@ pip install -e .[dev,e2e,security,asset]
 ## Run
 
 ```bash
-python run.py
-python run.py --web
+python run.py --web                     # SocioSim Studio, in your browser
+python run.py                           # a run from the command line
 python run.py --llm                     # bootstrap a free local Ollama model for post text
 python run.py --profile aggregate_matched_prototype
 python run.py --classifier synthetic_template_classifier
@@ -29,6 +29,16 @@ python run.py --measure-classifier
 python run.py --validate                # sensitivity + aggregate-fit diagnostics
 python run.py --backtest                # held-out aggregate-fit diagnostics
 ```
+
+### SocioSim Studio
+
+`python run.py --web` opens the studio. You describe a product, an audience and an ad
+budget in four short steps. A simulation then shows what could come of it: whether the
+ads pay for themselves, who saw them, how often, and where every number comes from. It
+is made for people in marketing, finance and analysis who are not simulation experts.
+
+Everything stays on your computer. The guide is in [docs/usage.md](docs/usage.md); what the
+studio cannot tell you is in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md#the-studio).
 
 All options are documented in `docs/usage.md` (or `python run.py -h`).
 Determinism contract: the same config + seed produces a bit-identical event
@@ -70,9 +80,9 @@ assumed":
 Put in your own numbers before drawing conclusions. How to write a file:
 `docs/usage.md`.
 
-### Web console security model
+### Security model
 
-The console is a FastAPI application served by Uvicorn (`socio_sim/api/`). It
+The studio is a React page served by a FastAPI application on Uvicorn (`socio_sim/api/`). It
 binds `127.0.0.1` and is a single-user research tool. Mutating
 requests require a per-session token; Host/Origin allow-lists guard DNS
 rebinding. Binding beyond loopback (`--bind`) requires
@@ -102,11 +112,14 @@ calibration, or prediction. Full distributions:
 
 ### Output honesty gates
 
-- Observed-vs-target comparisons are suppressed on the CLI and web UI alike
+These apply to the command line and the old page at `/old`. The studio shows no
+comparison with targets.
+
+- Observed-vs-target comparisons are suppressed on both
   while the bundled targets' evidence is `unsupported`
   (`socio_sim.evidence.targets_metadata_complete`).
 - Replicate intervals are labeled "95%" only at 20+ replicates.
-- A web run with ads enabled requires `holdout_fraction > 0` (HTTP 400
+- A run from the old page with ads enabled requires `holdout_fraction > 0` (HTTP 400
   otherwise) — lift/p-value output needs a control group.
 - Campaign-editor economics echo per-field `economics_provenance`
   (`user_supplied` vs `scenario_assumption_default`), and `/api/meta`
@@ -138,7 +151,7 @@ diagnostics only because their source metadata is incomplete.
 
 ## Assets
 
-The dashboard uses v4 direct-use assets under:
+The old page uses v4 direct-use assets under:
 
 `socio_sim/web/static/assets/v4/`
 
@@ -163,6 +176,8 @@ python scripts/evidence_gate.py
 python scripts/claim_scan.py
 python scripts/secret_scan.py
 python scripts/asset_qa.py
+python scripts/numeric_provenance_scan.py
+(cd frontend && npm ci && npm test && npm run build)   # the interface; needs Node
 python run.py --measure-classifier
 python run.py --backtest
 ```

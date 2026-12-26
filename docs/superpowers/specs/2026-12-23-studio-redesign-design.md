@@ -121,8 +121,9 @@ flowchart LR
 | `socio_sim/imagery/` | Prompt builder, local model runner, quality check |
 | `frontend/` | React source and its tests |
 
-`web/app.py`, `static/app.js` and `static/index.html` are deleted once the new
-interface passes the same checks. Two interfaces are never maintained together.
+The studio is the home page since phase 3. The old page moved to `/old` and gets no
+new features. It is deleted with its routes when the picture feed of phase 4 works, as the
+owner decided on 2026-12-25. Section 17 lists what else differs from this section.
 
 ### Data model
 
@@ -329,8 +330,8 @@ Eleven tabs become five.
 | Choice | Simulated people | Time | Memory | Repeated to prove it gives the same result |
 |---|---|---|---|---|
 | Quick look | 300 | about 1 minute | 0.3 GB | Yes |
-| Standard | 1,000 | about 3 minutes | 0.8 GB | Yes |
-| Thorough | 3,000 | about 4 minutes | 1.5 GB | No |
+| Standard | 1,000 | about 2 minutes | 0.8 GB | Yes |
+| Thorough | 3,000 | about 3 minutes | 1.5 GB | No |
 
 Each number shows a range, a unit and a source tag. Too little data shows "Not
 enough data", with what would fix it, instead of 0.000 or a dash. Where a
@@ -648,6 +649,19 @@ their own design:
 [people, segments and positioning](2026-12-24-people-segments-positioning-design.md).
 It adds "Who to target" and "Positioning" to Marketing and one line to the Summary.
 The five tabs stay.
+
+## 17. As built in phase 3, 2026-12-25
+
+| This design says | Built | Why |
+|---|---|---|
+| A table for each of scenario, product, campaign, metric, statement and feed item | Two tables: `plans` (a draft or finished plan as one file) and `runs` (the plan as it was run, its results as one document, and the figures the list shows), plus `preferences` | Section 16, point 1. The result pages read one document, so splitting it would add work and no answer. Phase 5 and 6 add tables if they need them |
+| `EXCHANGE_RATE` with a history | One rate for each currency, kept in the preferences with its date and source | Only the latest one is ever used |
+| Photo of the product in step 1 | Not there yet | Nothing uses it before phase 4 |
+| Headline, text and button in step 3 | Not there yet | They change nothing before the feed of phase 4 shows them |
+| A live preview of the ad beside the setup | "You keep $75.00 per sale" and other facts that follow from the entries | Same reason |
+| Five tabs | Four, without Financials | Section 16, point 2 |
+| Sliders for the "what if" | Built into the Summary, with 50 possible launches | [New look](2026-12-25-new-look-design.md) |
+| The old page is deleted in phase 3 | It stays at `/old` until phase 4 | It has the only feed with pictures |
 
 ## Sources
 

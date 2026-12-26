@@ -267,6 +267,14 @@ def test_the_expected_time_and_memory_are_near_the_measured_ones(people, weeks, 
     assert 1 / 1.5 < gb * 1024 / mb < 1.5
 
 
+#: The studio's three sizes, 2026-12-25, nothing else running: people, seconds for 4 weeks.
+@pytest.mark.parametrize("people,seconds", [(300, 35), (1000, 143), (3000, 188)])
+def test_the_studio_shows_minutes_within_a_quarter_of_the_measured_ones(people, seconds):
+    minutes, _ = expected_load(RunConfig(n_agents=people, n_ticks=4 * 168))
+    assert 0.8 < minutes * 60 / seconds < 1.25
+    assert max(1, round(minutes)) == max(1, round(seconds / 60))
+
+
 def test_the_expected_time_grows_with_the_run():
     def minutes(people, weeks=1):
         return expected_load(RunConfig(n_agents=people, n_ticks=weeks * 168))[0]
@@ -299,7 +307,7 @@ def test_a_long_run_says_so_before_it_starts(tmp_path, monkeypatch, capsys):
     file.write_text(scenario(simulated=10_000, weeks=4).model_dump_json(), encoding="utf-8")
     with pytest.raises(KeyboardInterrupt):
         run_cli.run_scenario(file, str(tmp_path / "out"))
-    assert ("This should take about 13 minutes and 4.8 GB of memory. That is a guide from one "
+    assert ("This should take about 11 minutes and 4.8 GB of memory. That is a guide from one "
             "computer; yours may be slower or faster.") in capsys.readouterr().out
 
 

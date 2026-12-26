@@ -27,6 +27,28 @@ This file tracks the evidence-first operating limits after the v4 remediation.
 - ROAS, CAC, LTV, conversion value, and frequency assumptions are scenario
   inputs, not measured business returns.
 
+## The Studio
+
+- **A bigger budget is shown at its best.** SocioSim does not yet tire people of an ad
+  over the weeks, so doubling a budget about doubles the sales. Real campaigns usually gain less.
+- **Age and interests change who sees an ad, not who buys.** Everyone has the same chance to
+  click and buy before they tire of the ad. A group that looks best in a run got there by
+  chance, and the studio names no best group.
+- **Three starting numbers are ours, without a measured source:** 5% of clicks lead to a
+  sale, 1,000 views cost $8.00, and a real rate lands between the low and the high
+  guess half the time. The last was tried on 15 real campaigns; see
+  `docs/superpowers/specs/evidence/2026-12-25-launches/`.
+- **The 50 possible launches cover two things:** the click and purchase rate, and luck in the number of
+  sales. They leave out a wrong price for views, returns, season and what competitors do.
+- **"Left after product and ads" is not profit.** Returns, card fees, shipping and running
+  costs are not taken off yet.
+- The spreadsheet is separated by commas. Where Excel expects semicolons, open it with
+  Data, From Text/CSV.
+- The studio's feed describes posts but shows no pictures or post text yet. The old page, at
+  `/old`, still does; its pictures are patterns, not products.
+- Shown times come from one computer. Yours may be faster or slower.
+- Nobody who uses a screen reader has reviewed the studio. See `docs/ACCESSIBILITY.md`.
+
 ## Scenario Files
 
 - Results follow from the entered numbers and from defaults for the rest. They
@@ -114,7 +136,7 @@ This file tracks the evidence-first operating limits after the v4 remediation.
   ticks lose credit only in the exposed arm: lift is biased toward zero
   near the horizon (conservative, never inflating). Standard campaign-end
   censoring; audit finding F5.
-- CI runs an automated axe-core scan (`tests/test_a11y_axe.py`) that fails on
+- For the old page, CI runs an automated axe-core scan (`tests/test_a11y_axe.py`) that fails on
   any serious/critical violation of the machine-checkable WCAG **2.2** A+AA
   rules, on the initial and rendered views, in both themes (0 violations as of
   2026-07-13), plus scripted keyboard, skip-link, target-size, 320px-reflow and

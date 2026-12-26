@@ -122,7 +122,7 @@ def test_run_size_sets_people_minutes_and_repeat(studio):
     page, plan = setup(studio, {**FILE, "campaigns": [{"budget_minor": 25_000}], "run": {}}, "review")
     size = page.get_by_role("group", name="How big a run?")
     expect(size.get_by_role("radio", name="Standard")).to_be_checked()
-    expect(size.get_by_text("About 3 minutes")).to_be_visible()
+    expect(size.get_by_text("About 2 minutes")).to_be_visible()
     section(page, "Advanced")
     repeat, exact = page.get_by_role("switch"), page.get_by_label("Exact number of people")
     expect(repeat).to_be_checked()
@@ -132,7 +132,7 @@ def test_run_size_sets_people_minutes_and_repeat(studio):
     expect(exact).to_have_value("3,000")
     exact.fill("10000")
     exact.blur()
-    expect(page.get_by_text("This is a long run: about 13 minutes and 4.8 GB of memory.")).to_be_visible()
+    expect(page.get_by_text("This is a long run: about 11 minutes and 4.8 GB of memory.")).to_be_visible()
     assert size.get_by_role("radio", checked=True).count() == 0
     size.get_by_role("radio", name="Quick look").check()
     expect(repeat).to_be_enabled()
