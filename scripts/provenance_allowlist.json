@@ -1048,5 +1048,15 @@
     "classification": "ui_formatting",
     "value": "262",
     "justification": "pixels in a picture; moves no figure"
+  },
+  "socio_sim/pictures/parts.py::CARD_MIB": {
+    "classification": "technical_constant",
+    "value": "8000",
+    "justification": "smallest graphics card memory offered for drawing, in MiB; tried on an 8 GB card. Changes no result"
+  },
+  "socio_sim/pictures/parts.py::SPARE_BYTES": {
+    "classification": "technical_constant",
+    "value": "2_000_000_000",
+    "justification": "disk space left free after the download; also holds an archive while it is unpacked. Changes no result"
   }
 }
