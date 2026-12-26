@@ -210,7 +210,7 @@ def test_a_run_that_ends_appears_in_the_list(studio):
     page.keyboard.press("Escape")
     page.evaluate("location.hash = '#/nowhere'")
     page.get_by_role("link", name="Runs", exact=True).click()
-    expect(row(page, "Small")).to_be_visible()
+    expect(row(page, "Small")).to_be_visible(timeout=60_000)        # the run itself takes seconds on a busy computer
 
 
 def test_rename_a_run(studio):

@@ -4,7 +4,7 @@
 
 - **Done:** all 20 tasks of `docs/superpowers/plans/2026-12-24-studio-03-interface.md`. `python run.py --web`
   opens SocioSim Studio: setup in four steps, runs, Compare, Summary, Feed, Marketing, Evidence, reports, Preferences.
-  Checks and measurements: `AUDIT_LOG.md`, session 2026-12-25.
+  Checks, measurements and the independent review: `AUDIT_LOG.md`, session 2026-12-25. The pull request waits for the owner's word.
 - **The old page is at `/old`** with its own routes (`/api/run`, `/api/compare`, `/api/creative`, `/api/runs/{id}` for old runs)
   and its picture feed. Owner's decision of 2026-12-25: it goes when the picture feed of plan 4 works.
 - **Next:** plan 4, pictures and feed (design sections 7 and 8): a scrolling feed of post cards with text, and a picture for

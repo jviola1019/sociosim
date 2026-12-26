@@ -18,6 +18,10 @@ Branch `feat/studio-03-build`. 20 tasks; every decision made on the way is liste
 | ST3-07 | P3 | The studio showed about 4 minutes for 3,000 people; it takes 3.1 | 0.017 seconds per person and week instead of 0.02, tested against the table below | **DONE** |
 | ST3-08 | P1 | Ads still never wear out, so a doubled budget looks twice as good (SM-2) | Said on Compare and in the limitations; the fix belongs to plan 5 | **OPEN** |
 | ST3-09 | P2 | Nobody who uses a screen reader has reviewed the studio | Written in `docs/ACCESSIBILITY.md` | **OPEN** |
+| ST3-10 | P2 | Found in review: removing a product also removed its campaigns, and the message named only the product | The page says what happens to them before and after; if none would be left, they all stay and advertise the first product | **DONE** (`d7426c4`) |
+| ST3-11 | P2 | Found in review: a run of the old page and one of the studio could go at once and share the memory | One run at a time, wherever it was started | **DONE** (`d7426c4`) |
+| ST3-12 | P2 | Found in review: a rate of "1.085" typed in a German browser was kept as 1085 | A rate that can be read two ways is questioned | **DONE** (`d7426c4`) |
+| ST3-13 | P3 | Found in review: started from another folder, the studio looks as if everything were gone | An empty list says which folder is read | **DONE** (`d7426c4`) |
 
 **The figures, worked out a second time.** A separate script took the raw events and entered numbers of
 two plans (one product for six weeks in dollars; two products and campaigns in euros) and worked out 85
@@ -46,13 +50,23 @@ run again" and "Save report"; every picture has a table; Runs also shows starter
 is different; Evidence lists every input. Setup has no business name, kind of product, description, picture, headline, text,
 start month, groups, positioning or money, because nothing uses them before plans 4, 3b, 5 and 6.
 
+**Independent review.** One fresh reviewer read the branch, ran 528 of its tests and tried the plan's eight risks. ST3-10 to ST3-13
+came from it; each fix began with a failing test. Two of its points were kept as they are: possible launches may sell more than their *average* number of clicks when nearly
+every click buys, because clicks vary too; and the rounded price (ST3-01) changes the engine by a last digit, although the plan
+asked for no change. Small points left for later are listed in the pull request.
+
+**SocioSim killed in the middle of a run** (the real program, in a folder of its own, at 11%): the page said "SocioSim isn't answering.
+Trying again.", and after a new start "SocioSim was closed during this run, so it was not finished. Your setup is kept." The setup was
+there, and no half-finished run was listed.
+
 **Checks.**
 
 | Check | Result |
 |---|---|
 | GitHub, commit `e487261`, run 51857459058 | `test`, `controls`, `windows` and `interface` passed; coverage 95.03% (85% needed) |
 | pip-audit, `npm audit` | No known vulnerabilities; 0 |
-| Interface tests, types | `node --test`: 79 passed, 0 failed; `tsc` clean |
+| Every test on the owner's computer, commit `d7426c4` | 1,236 passed, 1 skipped, 1 failed; coverage 95%. The one that failed gave a real run 5 seconds on a busy computer. It now waits up to a minute, and passes even with a save slowed by 7 seconds |
+| Interface tests, types | `node --test`: 80 passed, 0 failed; `tsc` clean |
 | Rebuilding the page | No difference from the committed one |
 | Seven scans (evidence, claims, secrets, numbers, assets, ruff, bandit) | All 0 |
 | `seed_protocol_eval.py --verify-committed` | `committed artifact verification: OK` |
