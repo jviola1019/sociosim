@@ -187,7 +187,7 @@ def run_plan(state: State, plan_id: str) -> Job:
     try:
         job_id = state.jobs.start_plan(plan, plan_id)
     except Busy as busy:
-        going = state.jobs.current()        # None: it was started on the old page
+        going = state.jobs.current()        # None: it ended a moment ago
         return _refused(409, RunRefused(error=str(busy), job=going and Job.model_validate(going)))
     return Job.model_validate(state.jobs.snapshot(job_id))
 

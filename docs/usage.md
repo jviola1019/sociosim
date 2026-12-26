@@ -39,7 +39,7 @@ to land between them about half the time.
 | Page | Answers |
 |---|---|
 | Summary | Is it worth it? Fifty possible launches, five figures, and sliders for what you are unsure about |
-| Feed | When did people see the ad, day by day, and what did one person see? |
+| Feed | What did people see? Scroll the posts and ads, see what was removed, and replay the run day by day |
 | Marketing | Who saw it, how often, and how many people would a real test need? |
 | Evidence | Where does each number come from, and how much is luck? |
 
@@ -57,10 +57,11 @@ SocioSim assumed, which Evidence lists. They are not a forecast.
 
 Plans, runs and preferences are in one file, `sociosim.db`, in the folder `SocioSim` in your user folder
 (on Windows `C:\Users\you\SocioSim`), however you start SocioSim. To use another folder, set the environment
-variable `SOCIOSIM_DATA`. **Preferences** shows the full path. Nothing leaves your computer, with one
-exception: **Get today's rate** asks the European Central Bank for exchange rates.
+variable `SOCIOSIM_DATA`. **Preferences** shows the full path. SocioSim sends your plans, runs and pictures nowhere.
+Only two things fetch something from the internet, and only when you press them: **Get today's rate** asks the
+European Central Bank for exchange rates, and the downloads under **Pictures** get the parts that draw.
 
-- **Back up:** Preferences, "Back up plans and runs". It saves one file.
+- **Back up:** Preferences, "Back up plans and runs". It saves one file, with your pictures in it.
 - **Go back to a backup:** close SocioSim, then put the file in that folder as `sociosim.db`.
 - **From an earlier version:** plans and runs used to be in `out/sociosim.db`, in the folder you started SocioSim
   from. Start it once from there: it copies them over and leaves the old file as it is. "Delete everything" does
@@ -68,11 +69,29 @@ exception: **Get today's rate** asks the European Central Bank for exchange rate
 - **After an update:** if an update changes the file's format, SocioSim first makes a
   copy beside it, named `sociosim.db.before-studio.bak`.
 
-### The old page
+### Pictures of your products
 
-The page from before the studio is at `/old`. It stays until the studio's own feed shows
-posts with pictures. Runs made there also appear in the studio's list, where you can read them but
-not run them again.
+Every ad in the feed shows its product. Until you choose something else, that is the product's name, set large; the
+example plans come with a photo. An app or website is shown as a phone with your own words. To choose
+another picture, press **Change picture** beside a product in the plan or on any ad in the feed, a rival's too.
+A picture never changes a result.
+
+| You can | You need |
+|---|---|
+| Use your own photo: JPEG, PNG or WebP, up to 40 megapixels | Nothing else |
+| Draw a picture of the product | Windows, an NVIDIA card with 8 GB of memory, and a download of 7.7 GB |
+| Draw a new scene around your own photo | The same, and another 4.6 GB |
+
+**Preferences, Pictures** starts the downloads. You can stop one and carry on later, or remove the parts again; your
+pictures stay. A picture takes about half a minute on a laptop with an RTX 3070. If you start a run, the drawing makes
+way for it and is taken up again afterwards.
+
+**Look closely before you press "Use this picture".** In a count of 50 drawn pictures, 6 showed something wrong and 14
+had lettering that nobody had asked for, mostly small. In a new scene around your photo, small print changes.
+SocioSim checks for lettering, but it can miss some, and it can't notice a shape that looks like a known brand.
+
+Your photo is stored without the place and time your phone may have written into it. It stays in `sociosim.db`, with
+your plans.
 
 ### Change the interface
 
@@ -187,15 +206,13 @@ Classifier modes are synthetic mechanics modes:
 - `synthetic_noise_classifier`
 - `synthetic_template_classifier`
 
-Notes on output honesty gates shared by the command line and the old page:
+Notes on the command line's output honesty gates:
 
-- Observed-vs-target comparison tables are suppressed on both surfaces while
-  the bundled targets' evidence records are `unsupported`
+- Observed-vs-target comparison tables are suppressed while the bundled
+  targets' evidence records are `unsupported`
   (`socio_sim.evidence.targets_metadata_complete`).
 - Replicate intervals are labeled "95%" only at 20+ replicates; below that
   the CLI prints "percentile range over N=<n> replicates".
-- A run from the old page with ads enabled requires `holdout_fraction > 0` (rejected with
-  a 400 otherwise): lift/p-value output needs a control group.
 
 ## Evidence
 
@@ -207,32 +224,18 @@ Machine-readable evidence records live in:
 Every metric exported by the web/API/report payload carries provenance metadata
 with valid and invalid uses.
 
-## Assets
-
-The old page uses registered v4 assets under
-`socio_sim/web/static/assets/v4/`. They are synthetic decorative artwork, not
-visual evidence.
-
-Run:
-
-```bash
-python scripts/asset_qa.py
-```
-
 ## Verification
 
 Use:
 
 ```bash
 python -m ruff check socio_sim tests run.py
+python -m playwright install --with-deps chromium   # once: the studio is tested in a browser
 python -m pytest -q --cov=socio_sim --cov-report=term-missing --cov-fail-under=85
 python scripts/evidence_gate.py
 python scripts/claim_scan.py
 python scripts/secret_scan.py
-python scripts/asset_qa.py
-python -m playwright install --with-deps chromium   # once, before the browser runs
-python -m pytest -q tests/test_e2e_playwright.py
-python -m pytest -q tests/test_a11y_axe.py          # axe-core accessibility gate
+python scripts/numeric_provenance_scan.py
 ```
 
 CI additionally runs `scripts/license_inventory.py`, `bandit`, `pip-audit`,

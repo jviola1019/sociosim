@@ -3,15 +3,23 @@
 ## Context-Reset Packet — 2026-12-26 PICTURES AND FEED (plan 4, branch feat/studio-04-build, from main @ 5ec93ec)
 
 - **Plan 3 is merged** (PR #16, owner's word of 2026-12-26). `main` now requires `test`, `controls`, `windows` and `interface`.
-- **Plan 4 is approved and being built:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, 13 tasks.
-  Done tasks are in the git log and in `.superpowers/sdd/2026-12-26-studio-04-pictures-and-feed/progress.md`.
-- **Done for it:** clickable mockup (`docs/superpowers/specs/mockups/2026-12-26-feed/`), and 36 pictures drawn on the owner's PC to
-  settle model, wording and lettering check (`docs/superpowers/specs/evidence/2026-12-26-pictures/`). These settled the plan;
-  the counted trial of 50 fresh prompts is part of task 3.
-- **Decided by the owner on 2026-12-26:** one fixed data folder, first in plan 4; plans and runs are copied over once, originals stay.
-  Small lettering check; the old page goes at the end of plan 4; scenes around the user's own photo are part of plan 4.
-- **On the owner's PC only:** the drawing parts are in `~/.cache/sociosim-image-test` (13 GB). Task 2 reuses them.
-- **Next:** build plan 4 task by task, one fresh reviewer at the end, then ask the owner about the merge. Then 3b, 5, 6, 7.
+- **Plan 4 is built:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, all 13 tasks. Checks, measurements and the
+  independent review: `AUDIT_LOG.md`, session 2026-12-26. The owner decides on the merge.
+- **What is new:** one fixed data folder (`~/SocioSim`, or `SOCIOSIM_DATA`); a feed of posts with words and photos; headline, text
+  and button of an ad; a picture for every product and rival (own photo, drawn, scene around a photo, or the name).
+- **The old page is gone,** with its routes, its tests and 178 MB of stock pictures. What each deleted test covered, and where that is tested
+  now, is in `AUDIT_LOG.md`. Runs saved there open as text.
+- **Where things are:** `socio_sim/pictures/` (`parts.py` downloads, `ask.py` words the request, `draw.py` runs the program,
+  `read.py` looks for lettering, `album.py` keeps the pictures and the queue); `socio_sim/scenario/feed.py` builds the feed and the ad cards;
+  `frontend/src/{picture,card}.tsx`, `pages/posts.tsx`; the posts' words and photos: `socio_sim/data/post_words.json`, `scripts/draw_photos.py`.
+- **Not to be lost:** drawn pictures missed two of three quality marks, so none shows before "Use this picture". Tests never
+  draw for real; `SOCIOSIM_TEST_PARTS` names a folder with the parts for the one that can. Never run other heavy work beside a drawing.
+- **On the owner's PC only:** the drawing parts are in `~/.cache/sociosim-image-test` (13 GB). `data/` in it is a complete data folder:
+  `SOCIOSIM_DATA=~/.cache/sociosim-image-test/data` starts the studio with them.
+- **Next:** the merge, then 3b (people and segments), 5, 6, 7.
+- **Working on it:** after a change in `frontend/src`, run `npm run build` in `frontend/` and commit the result; after a change in
+  `socio_sim/api/models.py`, `python scripts/build_types.py`; after a change to the engine, the report or the posts' words,
+  `python -m tests.test_report`. Look at GitHub's result after every push.
 
 ## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
 

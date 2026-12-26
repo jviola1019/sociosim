@@ -1,13 +1,19 @@
-"""Scenario presets for the web console.
+"""Ready-made settings for policy and stress runs from Python:
 
-Each preset is a partial set of form fields the UI applies on selection, grouped
-by `category` (Regulatory / Research / Business) and carrying `sources` — the
-real frameworks/literature it encodes (see docs/RESEARCH_EVIDENCE.md for the full
-cited evidence base). Every field remains individually editable afterwards.
+    Simulation(preset_config("misinfo_stress")).run()
+
+Each preset names some settings, grouped by `category` (Regulatory / Research /
+Business), and carries `sources` — the real frameworks/literature it encodes (see
+docs/RESEARCH_EVIDENCE.md for the full cited evidence base).
 Values are research-grounded scenario anchors, not predictions.
 """
 
 from __future__ import annotations
+
+from collections.abc import Callable
+
+from socio_sim.config import (CATEGORIES, DEFAULT_CLASSIFIER_PRECISION, DEFAULT_CLASSIFIER_RECALL,
+                              RunConfig)
 
 PRESETS = {
     "custom": {
@@ -180,3 +186,17 @@ PRESETS = {
         },
     },
 }
+
+
+def preset_config(name: str, size: Callable[..., RunConfig] = RunConfig.quick, **more) -> RunConfig:
+    """A preset at the size of `RunConfig.quick`, `.test` or `.standard`. `more` are fields of `RunConfig`."""
+    fields = dict(PRESETS[name]["fields"])
+    rates = {k.removeprefix("rate_"): fields.pop(k) for k in list(fields) if k.startswith("rate_")}
+    judged = {k.removeprefix("classifier_"): fields.pop(k) for k in list(fields) if k.startswith("classifier_")}
+    if rates:
+        fields["category_base_rates"] = RunConfig().category_base_rates | rates
+    if judged:
+        usual = {"precision": DEFAULT_CLASSIFIER_PRECISION, "recall": DEFAULT_CLASSIFIER_RECALL}
+        fields["classifier_targets"] = {c: usual | judged for c in CATEGORIES}
+    fields |= {k: tuple(fields[k]) for k in ("jurisdictions", "red_team") if k in fields}
+    return size(**fields | more).validate()

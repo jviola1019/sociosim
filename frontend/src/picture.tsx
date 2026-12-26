@@ -128,7 +128,7 @@ function names(tries: Try[]): Map<string, string> {
 /** What to know about a picture before it is used. */
 function about(t: Try | undefined, card: Card): { text: string; bad?: boolean } {
   if (!t) return { text: card.kind === "app" ? "An app is shown on a phone, with your own words." : "Shows the name, set large." };
-  if (t.made === "own") return { text: "Your photo. SocioSim changes nothing in it but the size." };
+  if (t.made === "own") return { text: "Your photo, fitted to the shape of an ad. SocioSim changes nothing else in it." };
   if (t.made === "ours") return { text: "Comes with this example. It was drawn too." };
   if (!t.fine) return {
     bad: true, text: t.made === "scene" ? `The lettering differs: ${t.letters}.`

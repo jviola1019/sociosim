@@ -8,6 +8,7 @@ from functools import cache
 import pytest
 
 from socio_sim.scenario import Scenario
+from tests.old_run import save_old_run
 from tests.studio import FILE, HOME, accessible, as_typed, keep, trail, trail_report
 from tests.test_report import report
 from tests.test_studio_running import begin
@@ -16,7 +17,7 @@ from tests.test_studio_setup import THREE, bare, heading, is_saved
 expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
 
 STARTERS = {"trail_shoe": "Trail shoe", "veg_box": "Weekly veg box", "bike_repair": "Bike repair"}
-OLD = {"config": {}, "report_md": "# Report\nAll the text.", "manifest": {"config_hash": "a", "stream_hash": "b"}}
+OLD = {"config": {}, "report_md": "# Report\nAll the text."}
 SHOWN = {"currency": "USD", "verdict": "The ads pay for themselves", "tone": "good", "views": 620_000,
          "saw": 38_000, "spend_minor": 500_000, "sales": 196.2, "sales_value_minor": 2_530_980,
          "return_on_spend": 5.06, "kept_minor": 971_500, "simulated_people": 300, "random_seed": 7,
@@ -280,7 +281,7 @@ def test_names_are_only_ever_text(studio):
 
 
 def test_old_run_can_be_read_but_not_run_again(studio):
-    studio.live.store.save("old", OLD, label="Last year")
+    save_old_run(studio.live.store, "old", OLD)
     saved(studio.live.store, "a", "Trail shoe launch")
     page = studio.open()
     old = row(page, "Last year")
@@ -534,7 +535,7 @@ def test_runs_and_compare_are_accessible(studio, page, theme, width):
         return accessible(shown)
     saved(studio.live.store, "a", "Trail shoe launch with a rather long name", budget(500_000))
     saved(studio.live.store, "b", "Double", budget(1_000_000), spend_minor=999_999_999, kept_minor=-123_456_789)
-    studio.live.store.save("old", OLD, label="Last year")
+    save_old_run(studio.live.store, "old", OLD)
     studio.live.plan(FILE)
     shown = studio.open(theme=theme, width=width)
     expect(shown.get_by_role("rowheader")).to_have_count(3)

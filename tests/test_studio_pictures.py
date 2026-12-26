@@ -90,6 +90,8 @@ def test_own_photo_replaces_the_picture_everywhere(studio):
     box = dialog(page)
     box.get_by_label("Use my own photo").set_input_files(photo())
     expect(box.get_by_role("radio", name="Your photo")).to_be_checked()
+    expect(box.locator("p.note[role=status]")).to_have_text(
+        "Your photo, fitted to the shape of an ad. SocioSim changes nothing else in it.")
     expect(box).to_contain_text("Best is a photo of the product alone, without people.")
     kept = page.locator("dialog .inside > .pic img")
     page.wait_for_function("img => img.naturalWidth === 896 && img.naturalHeight === 1120", arg=kept.element_handle())

@@ -3,7 +3,6 @@
 import copy
 import json
 import re
-import threading
 import time
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from socio_sim.scenario.definition import check_file
 from socio_sim.scenario.launches import Against, WhatIf
 from socio_sim.scenario.report import Report
 from socio_sim.storage import RunStore
+from tests.old_run import save_old_run
 from tests.studio import BLANK, FILE, JSON, as_typed
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -203,21 +203,10 @@ def test_second_run_gets_409_with_the_job_going(live):
     assert (status, answer["job"]["id"], answer["error"]) == (
         409, job["id"], "Small is still running. One run at a time.")
     assert live.ok("GET", "/api/runs")["running"]["id"] == job["id"]
-    assert live("POST", "/api/run", {"n_agents": 60, "n_ticks": 24}) == (
-        409, {"error": "Small is still running. One run at a time."})           # the old page shows it as it is
     assert live.ok("POST", f"/api/job/{job['id']}/stop") == {"stopping": True}
     assert live.finish(job)["status"] == "stopped"
     assert live.ok("POST", f"/api/job/{job['id']}/stop") == {"stopping": False}
     assert live("POST", "/api/job/none/stop") == (404, {"error": "unknown job"})
-
-
-def test_a_plan_waits_for_a_run_of_the_old_page(live, monkeypatch):
-    go = threading.Event()
-    monkeypatch.setattr(JobRunner, "_run", lambda self, job_id, body: go.wait(30))
-    live.ok("POST", "/api/run", {"n_agents": 60, "n_ticks": 24})
-    status, answer = live("POST", f"/api/plans/{live.plan(FILE)['id']}/run")
-    go.set()
-    assert (status, answer["job"], answer["error"]) == (409, None, "A simulation is still running. One run at a time.")
 
 
 def test_file_with_three_products_and_two_campaigns_comes_back_whole(live):
@@ -351,7 +340,7 @@ def test_rename_delete_and_undo_a_run(live):
     assert live("PUT", f"/api/runs/{run}", {"name": ""})[0] == 422
     assert live.ok("DELETE", f"/api/runs/{run}") == {"deleted": True}
     assert live.ok("GET", "/api/runs")["saved"] == []
-    for method, path, body in [("GET", "", None), ("PUT", "", {"name": "x"}), ("GET", "/export", None),
+    for method, path, body in [("GET", "", None), ("PUT", "", {"name": "x"}),
                                ("GET", "/what-if?campaign=0&click=0&buy=0", None)]:
         assert live(method, f"/api/runs/{run}{path}", body) == (404, {"error": "unknown run"})
     assert live.ok("POST", f"/api/runs/{run}/restore") == {"restored": True}
@@ -369,8 +358,7 @@ def test_opening_a_list_clears_what_was_deleted_a_while_ago(live, monkeypatch):
 
 
 def test_old_run_opens_as_text(live):
-    live.store.save("old", {"config": {}, "report_md": "# Report\nAll the text.",
-                            "manifest": {"config_hash": "a", "stream_hash": "b"}}, label="Last year")
+    save_old_run(live.store, "old", {"config": {}, "report_md": "# Report\nAll the text."})
     row, = live.ok("GET", "/api/runs")["saved"]
     assert (row["id"], row["name"], row["headline"]) == ("old", "Last year", None)
     found = live.ok("GET", "/api/runs/old")

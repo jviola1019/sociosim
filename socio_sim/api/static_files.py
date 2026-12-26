@@ -11,13 +11,9 @@ CONTENT_TYPES = {".html": "text/html; charset=utf-8",
                   ".css": "text/css; charset=utf-8",
                   ".js": "text/javascript; charset=utf-8",
                   ".svg": "image/svg+xml",
-                  ".png": "image/png",
                   ".webp": "image/webp",
                   ".woff2": "font/woff2",
-                  ".txt": "text/plain; charset=utf-8",
-                  # H-03: registry.json et al. must not be octet-stream
-                  # under X-Content-Type-Options: nosniff.
-                  ".json": "application/json; charset=utf-8"}
+                  ".txt": "text/plain; charset=utf-8"}
 
 
 # Plain names separated by single slashes: no "..", drive, stream or network path.

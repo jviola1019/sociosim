@@ -44,8 +44,13 @@ This file tracks the evidence-first operating limits after the v4 remediation.
   costs are not taken off yet.
 - The spreadsheet is separated by commas. Where Excel expects semicolons, open it with
   Data, From Text/CSV.
-- The studio's feed describes posts but shows no pictures or post text yet. The old page, at
-  `/old`, still does; its pictures are patterns, not products.
+- **The words and photos of the posts are SocioSim's own,** 208 lines and 48 photos for 8 topics, so they repeat in a long
+  feed. The simulation decides only who posted, about what, whether with a photo, the likes and who saw it.
+- **Drawn product pictures are often not right.** Of 50 counted, 44 showed the product without a flaw a customer would notice, and 14
+  had lettering nobody had asked for. In a scene around your own photo, small print changes: 17 of 20 counted
+  as the same product, 14 of 20 if every readable letter must be right. Claude counted, no person has. So a drawn
+  picture is shown only after you press "Use this picture". Numbers: `docs/MODELS.md`.
+- Drawing needs Windows and an NVIDIA card with 8 GB of memory. It was tried on one computer.
 - Shown times come from one computer. Yours may be faster or slower.
 - Nobody who uses a screen reader has reviewed the studio. See `docs/ACCESSIBILITY.md`.
 
@@ -72,14 +77,6 @@ This file tracks the evidence-first operating limits after the v4 remediation.
 - Expected time and memory come from runs timed on one computer. The largest run
   timed was 10,000 people for 1 week (3.3 minutes, 1.2 GB); 10,000 people for 4
   weeks is worked out from it, not timed.
-
-## Assets
-
-- v4 assets are deterministic project-owned synthetic decorative PNGs with
-  registry records, SHA-256 hashes, perceptual hashes, QA status, and alt
-  templates.
-- v4 visuals are not evidence, do not depict real people or brands, and are not
-  human-reviewed unless a reviewer/date/scope/defect record is added.
 
 ## Aggregate Fit (measured, 2026-07-13)
 
@@ -136,11 +133,6 @@ This file tracks the evidence-first operating limits after the v4 remediation.
   ticks lose credit only in the exposed arm: lift is biased toward zero
   near the horizon (conservative, never inflating). Standard campaign-end
   censoring; audit finding F5.
-- For the old page, CI runs an automated axe-core scan (`tests/test_a11y_axe.py`) that fails on
-  any serious/critical violation of the machine-checkable WCAG **2.2** A+AA
-  rules, on the initial and rendered views, in both themes (0 violations as of
-  2026-07-13), plus scripted keyboard, skip-link, target-size, 320px-reflow and
-  200%-zoom checks. Automated scanning still covers only part of WCAG, **no
-  screen-reader user testing has been done, and ADA certification is NOT
-  claimed** — see `docs/ACCESSIBILITY.md` for the criterion-by-criterion
-  self-audit and its stated gaps.
+- CI runs axe-core on every page of the studio in both themes and three widths, and scripted keyboard checks. Automated
+  checks cover only part of WCAG, **no screen-reader user testing has been done, and ADA certification is
+  NOT claimed**: see `docs/ACCESSIBILITY.md`.

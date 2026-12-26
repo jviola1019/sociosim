@@ -4,6 +4,23 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Added (2026-12-26 pictures and feed, plan 4)
+- **A feed you can scroll.** Feed, "The posts" shows what simulated people saw in this run: posts with words
+  and photos, your ads, rivals' ads, and what was removed, with real counts from the run. "Day by day" is still there.
+- **Your ad, as people see it.** A plan has a business name, and a headline, text and button for each campaign, with a preview.
+- **A picture for every product and rival:** your own photo, one drawn on your computer, a new scene drawn around your
+  photo, or the name set large. Drawing is an optional download of 7.7 GB, scenes 4.6 GB more. It needs Windows and an
+  NVIDIA card with 8 GB. A drawn picture is shown only after you press "Use this picture".
+- **Preferences, Pictures:** download, stop, carry on, remove the parts, delete the pictures. Backups include pictures.
+- 208 short lines and 51 photos for the posts, made for SocioSim.
+
+### Removed (2026-12-26 pictures and feed, plan 4)
+- **BREAKING: the old page at `/old` is gone,** with its requests `/api/run`, `/api/compare`, `/api/creative` and
+  `/api/runs/{id}/export`, and 178 MB of abstract stock pictures. Runs saved there stay in the list and open as text. A
+  comparison with published targets is still in the command line (`--validate`, `--backtest`); the stress settings are still in
+  `socio_sim/presets.py`.
+- `/api/meta` names only the version, the commit and the access token. The `asset` extra is gone.
+
 ### Changed (2026-12-26 pictures and feed, plan 4)
 - **Plans and runs are in one fixed folder**, `SocioSim` in your user folder, however you start SocioSim.
   `SOCIOSIM_DATA` names another one. What is in `out/sociosim.db` of the start folder is copied over

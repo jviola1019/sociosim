@@ -12,7 +12,6 @@ def test_evidence_registry_is_complete_and_valid():
         "ev.scenario_assumption.default_parameters",
         "ev.synthetic_engineering.classifier_noise",
         "ev.synthetic_engineering.classifier_template",
-        "ev.synthetic_engineering.assets_v4",
         "ev.unsupported.aggregate_targets_legacy",
     ):
         assert required in records

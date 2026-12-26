@@ -686,6 +686,15 @@ Not changed: FLUX.2 klein draws a new scene around the user's own photo, as an o
 (the owner asked for it in this phase), products and rivals each get a picture, up to three tries, the person decides,
 checksums, 50 counted prompts, and no picture enters a run's hash.
 
+### As built, 2026-12-26
+
+| Planned | Built | Why |
+|---|---|---|
+| A finished drawing appears in the feed by itself | It says "A picture is ready" and shows the name until someone presses "Use this picture" | [The count of 50](evidence/2026-12-26-pictures/trial.md) missed two of its three marks: 44 right instead of 45, and visible lettering on 14 instead of at most 5 |
+| The ad preview beside the setup | In the step Advertising, beside the fields it shows, inside the form | The column beside the form keeps the sum of the costs, and both are needed while typing |
+| Three people's visits under "Day by day" | Moved to "The posts" | Their posts now have words and photos |
+| The old page is deleted | Deleted, with 178 MB of stock pictures | Owner's decision of 2026-12-26 |
+
 ## Sources
 
 - [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp), [Ollama image models](https://ollama.com/x/flux2-klein), [Qwen2.5-VL 3B licence](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct/blob/main/LICENSE), [Qwen3-VL 4B](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)

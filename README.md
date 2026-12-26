@@ -14,7 +14,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 source .venv/bin/activate       # macOS/Linux
 pip install -e .
-pip install -e .[dev,e2e,security,asset]
+pip install -e .[dev,e2e,security]
 ```
 
 ## Run
@@ -37,7 +37,12 @@ budget in four short steps. A simulation then shows what could come of it: wheth
 ads pay for themselves, who saw them, how often, and where every number comes from. It
 is made for people in marketing, finance and analysis who are not simulation experts.
 
-Everything stays on your computer. The guide is in [docs/usage.md](docs/usage.md); what the
+The feed shows posts with words and photos, and each ad with a picture of the product: your own photo, or
+one that SocioSim draws on your computer. Drawing is optional. It needs Windows, an NVIDIA card with 8 GB of
+memory and a download of 7.7 GB. Without it, an ad shows the product's name. A drawn picture appears in the
+feed only after you have looked at it and pressed "Use this picture".
+
+Your plans, runs and pictures stay on your computer. The guide is in [docs/usage.md](docs/usage.md); what the
 studio cannot tell you is in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md#the-studio).
 
 All options are documented in `docs/usage.md` (or `python run.py -h`).
@@ -112,18 +117,12 @@ calibration, or prediction. Full distributions:
 
 ### Output honesty gates
 
-These apply to the command line and the old page at `/old`. The studio shows no
-comparison with targets.
+These apply to the command line. The studio shows no comparison with targets.
 
-- Observed-vs-target comparisons are suppressed on both
-  while the bundled targets' evidence is `unsupported`
+- Observed-vs-target comparisons are suppressed while the bundled targets'
+  evidence is `unsupported`
   (`socio_sim.evidence.targets_metadata_complete`).
 - Replicate intervals are labeled "95%" only at 20+ replicates.
-- A run from the old page with ads enabled requires `holdout_fraction > 0` (HTTP 400
-  otherwise) — lift/p-value output needs a control group.
-- Campaign-editor economics echo per-field `economics_provenance`
-  (`user_supplied` vs `scenario_assumption_default`), and `/api/meta`
-  labels its defaults `scenario_assumption`.
 
 Classifier modes are synthetic mechanics modes:
 
@@ -149,33 +148,24 @@ rate, and classifier operating-point defaults are scenario assumptions unless a
 user supplies evidence. Legacy aggregate target files are aggregate-fit
 diagnostics only because their source metadata is incomplete.
 
-## Assets
+## Words and photos of the posts
 
-The old page uses v4 direct-use assets under:
-
-`socio_sim/web/static/assets/v4/`
-
-These are project-owned synthetic decorative PNGs. They are not documentary
-images, screenshots, testimonials, product claims, KPIs, or evidence.
-
-Run asset QA with:
-
-```bash
-python scripts/asset_qa.py
-```
+208 short lines and 51 photos, made for SocioSim, come with it:
+`socio_sim/data/post_words.json` and `socio_sim/web/static/photos/`. They show
+what a simulated post could look like. They change no result, show no real person,
+product or place, and are not evidence. Origin and limits:
+[docs/DATA_MANIFEST.md](docs/DATA_MANIFEST.md). The models that draw, and how often they get
+it wrong: [docs/MODELS.md](docs/MODELS.md#pictures).
 
 ## Verification
 
 ```bash
 python -m ruff check socio_sim tests run.py
+python -m playwright install --with-deps chromium   # once: the studio is tested in a browser
 python -m pytest -q --cov=socio_sim --cov-report=term-missing --cov-fail-under=85
-python -m playwright install --with-deps chromium   # once, before the browser runs
-python -m pytest -q tests/test_e2e_playwright.py
-python -m pytest -q tests/test_a11y_axe.py          # axe-core accessibility gate
 python scripts/evidence_gate.py
 python scripts/claim_scan.py
 python scripts/secret_scan.py
-python scripts/asset_qa.py
 python scripts/numeric_provenance_scan.py
 (cd frontend && npm ci && npm test && npm run build)   # the interface; needs Node
 python run.py --measure-classifier
@@ -184,8 +174,8 @@ python run.py --backtest
 
 `python -m build --wheel` requires the `build` package and should be run from an
 environment where the package is installed. `python scripts/wheel_qa.py`
-then deep-verifies the wheel (packaged data parses, every registered asset
-present with matching SHA-256, one PNG per role fully decoded), and CI
+then checks the wheel: the packaged data parses, every photo a post names is
+there, and it stays under 15 MB. CI
 additionally installs the wheel into a clean venv and runs a
 replay-verified simulation from it.
 

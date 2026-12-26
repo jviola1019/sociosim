@@ -14,9 +14,8 @@ nearly full or the run database is damaged.
 
 1. Working tree clean; `git log` shows only reviewed commits.
 2. `make verify` (or the same commands on Windows) fully green:
-   ruff · evidence_gate · claim_scan · secret_scan · pytest+coverage ≥85 ·
-   Playwright e2e · axe a11y · asset QA · bandit · pip-audit · wheel build ·
-   wheel QA · license inventory.
+   ruff · evidence_gate · claim_scan · secret_scan · pytest+coverage ≥85, with the
+   browser tests and axe · bandit · pip-audit · wheel build · wheel QA · license inventory.
 3. Installed-wheel smoke in a clean venv (CI runs this too):
    `pip install dist/*.whl` then run a small `run_and_analyze` with
    `verify_replay=True`.

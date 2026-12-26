@@ -1,21 +1,16 @@
 """Deep wheel-content validation (fails closed).
 
-Goes beyond asset counts: loads the packaged registry, checks every
-registered asset exists in the wheel with a matching SHA-256, decodes one
-representative PNG per role (stdlib zlib/struct -- no Pillow), and asserts
-the packaged data manifests are present and parseable, and the web console's
-server and page, the scenario format and the licence are included. Run after
+Checks that the packaged data parses, that the studio's server and page, every
+photo its posts name, the scenario format and the licence are included, that
+nothing deleted came along, and that the wheel stays small. Run after
 `python -m build --wheel`.
 """
 
 from __future__ import annotations
 
 import glob
-import hashlib
 import json
-import struct
 import zipfile
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,33 +21,12 @@ REQUIRED_DATA = (
     "data/benchmarks/sourced_aggregates_v1.json",
 )
 # The console (its server and its page) and the scenario file format.
-REQUIRED_FILES = ("socio_sim/api/app.py", "socio_sim/web/static/index.html",
-                  "socio_sim/scenario/definition.py",
+REQUIRED_FILES = ("socio_sim/api/app.py", "socio_sim/scenario/definition.py",
                   *(f"socio_sim/web/static/app/{name}" for name in (
                       "index.html", "app.js", "style.css", "icon.svg", "licenses.txt",
                       "SchibstedGrotesk.woff2")))
-EXPECTED_ROLE_COUNTS = {"feed-cover-v4-": 48, "ad-creative-v4-": 32,
-                        "editorial-v4-": 16}
-
-
-def _decode_png(data: bytes) -> tuple[int, int]:
-    """Decode a (non-interlaced RGB8) PNG fully; returns (w, h) or raises."""
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError("bad PNG signature")
-    w, h = struct.unpack(">II", data[16:24])
-    idat = bytearray()
-    i = 8
-    while i < len(data):
-        n = struct.unpack(">I", data[i:i + 4])[0]
-        typ = data[i + 4:i + 8]
-        if typ == b"IDAT":
-            idat.extend(data[i + 8:i + 8 + n])
-        i += 12 + n
-    raw = zlib.decompress(bytes(idat))
-    expected = h * (w * 3 + 1)  # RGB8 + one filter byte per row
-    if len(raw) != expected:
-        raise ValueError(f"decoded {len(raw)} bytes, expected {expected}")
-    return w, h
+#: Pictures belong in the user's folder or behind a button, not in the wheel.
+MOST_MB = 15
 
 
 def main() -> int:
@@ -82,8 +56,8 @@ def main() -> int:
                 errors.append(f"{suffix}: not parseable JSON ({exc!r})")
     if sum(n.endswith(".yaml") for n in names) != 4:
         errors.append("expected exactly 4 packaged policy packs")
-    if any("v3" in n for n in names):
-        errors.append("legacy v3 asset packaged")
+    if (size := Path(wheel).stat().st_size / 1e6) > MOST_MB:
+        errors.append(f"the wheel has {size:.1f} MB, more than {MOST_MB}")
 
     # The packaged benchmark set must be EXACTLY the current one. A dirty
     # build/ directory silently re-packages deleted/renamed data files: the
@@ -103,50 +77,10 @@ def main() -> int:
             f"missing: {sorted(expected_bm - packaged_bm)}) -- "
             "delete build/ and rebuild")
 
-    reg_matches = [n for n in names if n.endswith("assets/v4/registry.json")]
-    if not reg_matches:
-        errors.append("missing packaged v4 asset registry")
-        print("\n".join(errors))
-        return 1
-    registry = json.loads(zf.read(reg_matches[0]))
-    assets = registry.get("assets", [])
-    by_name = {Path(a["file_path"]).name: a for a in assets}
-
-    for prefix, count in EXPECTED_ROLE_COUNTS.items():
-        packaged = [n for n in names
-                    if n.endswith(".png") and Path(n).name.startswith(prefix)]
-        if len(packaged) != count:
-            errors.append(f"{prefix}*: {len(packaged)} packaged, want {count}")
-
-    decoded_roles: set[str] = set()
-    for n in names:
-        base = Path(n).name
-        rec = by_name.get(base)
-        if not rec:
-            continue
-        blob = zf.read(n)
-        if hashlib.sha256(blob).hexdigest() != rec.get("sha256"):
-            errors.append(f"{base}: wheel sha256 does not match registry")
-        role = rec.get("role", "")
-        if role not in decoded_roles:  # one full decode per role
-            try:
-                w, h = _decode_png(blob)
-                if (w, h) != (rec["intrinsic_width"], rec["intrinsic_height"]):
-                    errors.append(f"{base}: decoded {w}x{h} != registry dims")
-            except Exception as exc:
-                errors.append(f"{base}: PNG decode failed ({exc!r})")
-            decoded_roles.add(role)
-    found_names = {Path(n).name for n in names}
-    for base in by_name:
-        if base not in found_names:
-            errors.append(f"registry asset not packaged: {base}")
-
     if errors:
         print("\n".join(errors))
         return 1
-    print(f"wheel QA passed: {Path(wheel).name} "
-          f"({len(assets)} registered assets verified, "
-          f"{len(decoded_roles)} roles decoded)")
+    print(f"wheel QA passed: {Path(wheel).name} ({size:.1f} MB, {len(photos)} photos)")
     return 0
 
 

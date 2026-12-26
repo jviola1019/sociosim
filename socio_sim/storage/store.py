@@ -384,86 +384,6 @@ class RunStore:
         return self._change(f"UPDATE {table} SET deleted_at = NULL "  # nosec B608
                             "WHERE id = ? AND deleted_at IS NOT NULL", row_id)
 
-    # -- the old page, until it goes ---------------------------------------
-
-    def save(self, run_id: str, result: dict, label: str = "") -> dict:
-        """Persist a finished run's result payload + summary columns."""
-        s = result.get("summary", {})
-        cfg = result.get("config", {})
-        he = s.get("harmful_exposure", {})
-        mod = s.get("moderation", {})
-        row = {
-            "id": run_id,
-            "created_at": time.time(),
-            "label": label or self._auto_label(cfg, result),
-            "config_hash": result["manifest"]["config_hash"],
-            "stream_hash": result["manifest"]["stream_hash"],
-            "profile": cfg.get("profile") or _infer_profile(cfg),
-            "jurisdictions": ",".join(cfg.get("jurisdictions", [])),
-            "content_mode": result.get("content_mode", "template"),
-            "n_agents": cfg.get("n_agents"),
-            "n_ticks": cfg.get("n_ticks"),
-            "n_events": result.get("n_events"),
-            "elapsed_s": result.get("elapsed_s"),
-            "implausibility": result.get("implausibility"),
-            # C-01: NULL=skipped, 0=checked+failed, 1=checked+ok
-            "replay_ok": (
-                None if not (result.get("replay") or {}).get("checked")
-                else int(bool((result.get("replay") or {}).get("ok")))
-            ),
-            "harmful_rate": he.get("rate"),
-            "mod_precision": mod.get("precision"),
-            "mod_recall": mod.get("recall"),
-            "payload": json.dumps(result),
-        }
-        cols = ",".join(row)
-        ph = ",".join("?" for _ in row)
-        with self._lock, self._connect() as cx:
-            cx.execute(f"INSERT OR REPLACE INTO runs ({cols}) VALUES ({ph})",
-                       list(row.values()))
-        return self.meta(run_id)
-
-    @staticmethod
-    def _auto_label(cfg: dict, result: dict) -> str:
-        juris = "+".join(cfg.get("jurisdictions", []) or ["?"])
-        n = cfg.get("n_agents", "?")
-        return f"{juris} · {n} agents · {result.get('content_mode', 'template')}"
-
-    def list(self, limit: int = 100) -> list[dict]:
-        with self._connect() as cx:
-            rows = cx.execute(
-                "SELECT id,created_at,label,profile,jurisdictions,content_mode,"
-                "n_agents,n_ticks,n_events,elapsed_s,implausibility,replay_ok,"
-                "harmful_rate,mod_precision,mod_recall "
-                "FROM runs WHERE scenario IS NULL AND deleted_at IS NULL "
-                "ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
-        return [dict(r) for r in rows]
-
-    def meta(self, run_id: str) -> dict | None:
-        with self._connect() as cx:
-            r = cx.execute(
-                "SELECT id,created_at,label,profile,jurisdictions,content_mode,"
-                "n_agents,n_ticks,n_events,elapsed_s,implausibility,replay_ok,"
-                "harmful_rate,mod_precision,mod_recall "
-                "FROM runs WHERE id=?", (run_id,)).fetchone()
-        return dict(r) if r else None
-
-    def payload(self, run_id: str) -> dict | None:
-        with self._connect() as cx:
-            r = cx.execute("SELECT payload FROM runs WHERE id=?",
-                           (run_id,)).fetchone()
-        return json.loads(r["payload"]) if r else None
-
-    def delete(self, run_id: str) -> bool:
-        with self._lock, self._connect() as cx:
-            cur = cx.execute("DELETE FROM runs WHERE id=?", (run_id,))
-        return cur.rowcount > 0
-
-    def count(self) -> int:
-        with self._connect() as cx:
-            return cx.execute("SELECT COUNT(*) AS c FROM runs WHERE scenario IS NULL "
-                              "AND deleted_at IS NULL").fetchone()["c"]
-
 
 def _remove_deleted(cx: sqlite3.Connection, until: float) -> None:
     # Pictures go with the last plan or run that names them.
@@ -484,15 +404,3 @@ def _read(row: sqlite3.Row) -> dict:
         if found.get(key) is not None:
             found[key] = json.loads(found[key])
     return found
-
-
-def _infer_profile(cfg: dict) -> str:
-    # Scale numbers derive from the RunConfig factories (A-05: same
-    # single-source rule as api/run_request.profile_scales -- the previous
-    # hand-copied {200,1000,10000} map could silently drift).
-    from socio_sim.config import RunConfig
-    n = cfg.get("n_agents")
-    for name in ("test", "quick", "standard"):
-        if n == getattr(RunConfig, name)().n_agents:
-            return name
-    return "custom"

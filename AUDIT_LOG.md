@@ -29,6 +29,23 @@ nothing, and the original and its earlier copy kept their SHA-256.
 | The interrupted picture begun again by itself, and done after | 27 s |
 | "Remove" right after a drawing | 0.1 s; Windows refused nothing, and the four pictures stayed |
 
+**The old page is deleted.** 178 MB of stock pictures, its page, routes and scripts, and 6 test files with it. What they covered, and
+where that is tested now:
+
+| Subject of the deleted tests | Now |
+|---|---|
+| Too many requests are stopped | `test_security.py`, and the answer 429 in `test_studio_api.py` |
+| Host names written as IPv6; paths that lead out of the static folder; file types | `test_security.py` |
+| A preset gives a working configuration | `test_presets.py` |
+| Graphs that change during a run, and the block-model graph | `test_analytics.py`, `test_engine.py`, `test_graph.py`, `test_config.py`, `test_settings_sweep.py` |
+| Each run gets a folder of its own | `test_run_cli.py` |
+| Saving, listing, deleting runs; jobs; ids that don't exist | `test_storage.py`, `test_studio_api.py`, `test_studio_running.py` |
+| The page in a browser, by keyboard, in both themes, with axe | every `test_studio_*.py` that opens a page |
+| Every picture a page names is there | `test_post_words.py`, `scripts/wheel_qa.py` |
+| Campaign editor, market presets, ad texts, research mode, comparing two runs side by side in one request, replay column, zero hold-out | nowhere: they went with the page. The studio has its own plan, ads and Compare |
+
+A comparison with published targets stays in the command line. The stress settings stay in `presets.py` and are tested there.
+
 The counts of 50 drawn pictures and 20 scenes around real photos are in
 `docs/superpowers/specs/evidence/2026-12-26-pictures/`. Claude counted them; no person has.
 

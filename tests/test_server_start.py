@@ -1,6 +1,7 @@
 """Starting and stopping the console: what a person sees when the port is taken,
 and that closing it never waits for a running simulation."""
 
+import json
 import os
 import socket
 import sqlite3
@@ -14,6 +15,7 @@ import pytest
 
 from socio_sim.api.server import bring_old_data, serve
 from socio_sim.storage import SCHEMA_VERSION, RunStore
+from tests.studio import FILE
 
 
 def _has_ipv6_loopback() -> bool:
@@ -92,7 +94,7 @@ host, port = sys.argv[1], int(sys.argv[2])
 base = f"http://[{host}]:{port}" if ":" in host else f"http://{host}:{port}"
 
 def call(path, body=None, **headers):
-    data = body and json.dumps(body).encode()
+    data = None if body is None else json.dumps(body).encode()
     return json.load(urllib.request.urlopen(urllib.request.Request(base + path, data, headers)))
 
 def use_then_interrupt():
@@ -102,8 +104,9 @@ def use_then_interrupt():
             break
         except OSError:
             time.sleep(0.1)
-    job = call("/api/run", {"profile": "quick", "verify_replay": False},
-               **{"Content-Type": "application/json", "X-SocioSim-Token": token})["job_id"]
+    can = {"Content-Type": "application/json", "X-SocioSim-Token": token}
+    plan = call("/api/plans", {"file": json.loads(sys.argv[3])}, **can)["id"]
+    job = call(f"/api/plans/{plan}/run", {}, **can)["id"]
     print("job", call("/api/job/" + job)["status"])
     print("interrupted at", time.time(), flush=True)
     signal.raise_signal(signal.SIGINT)
@@ -121,7 +124,8 @@ def test_ctrl_c_is_quick_and_clean_while_a_simulation_runs(host, family, tmp_pat
         port = s.getsockname()[1]
     env = {k: v for k, v in os.environ.items() if not k.startswith("SOCIOSIM_")}
     done = subprocess.run(
-        [sys.executable, "-c", _START_A_RUN_THEN_INTERRUPT, host, str(port)], cwd=tmp_path,
+        [sys.executable, "-c", _START_A_RUN_THEN_INTERRUPT, host, str(port),
+         json.dumps(FILE | {"run": {"simulated_people": 1000, "repeat_check": False}})], cwd=tmp_path,
         env=env | {"PYTHONPATH": str(Path(__file__).parents[1]), "SOCIOSIM_DATA": str(tmp_path / "data")},
         capture_output=True, text=True, timeout=60)
     ended = time.time()

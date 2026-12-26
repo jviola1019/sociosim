@@ -47,13 +47,15 @@ with a face, readable lettering or an odd object were drawn again. The photos
 show no real person, product or place. They are not evidence of how real posts
 look or perform.
 
-## Bundled V4 Assets
+## Downloaded Only On Request
 
-| Asset Set | Path | Status | Valid Use |
-|---|---|---|---|
-| v4 feed/ad/editorial PNGs | `socio_sim/web/static/assets/v4/` | deterministic project-owned synthetic decorative assets with registry hashes and QA status | UI decoration only |
+Nothing below comes with SocioSim. Preferences, Pictures downloads it after a person asks, from the fixed addresses and
+with the checksums in `socio_sim/data/picture_parts.json`. What it is and how well it works: `docs/MODELS.md`.
 
-v4 assets do not depict real people, brands, or KPIs and are not evidence.
+| Parts | Size | Licenses |
+|---|---|---|
+| To draw pictures: stable-diffusion.cpp, CUDA runtime, Z-Image-Turbo, Qwen3 4B, Z-Image autoencoder, PP-OCRv6 | 7.7 GB | MIT, NVIDIA CUDA, Apache 2.0 |
+| To draw scenes around a photo: FLUX.2 klein 4B, FLUX.2 image decoder | 4.6 GB | Apache 2.0 |
 
 ## Active Validation-Ladder Labels
 

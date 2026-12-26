@@ -54,7 +54,7 @@ export function PreferencesPanel({ open, onClose, preferences: p, change, folder
       </section>
       <Pictures open={open} />
       <YourData folder={folder} onCleared={onCleared} />
-      <p className="small row"><a href="/old">The old page, with its picture feed</a><a href={`${import.meta.env.BASE_URL}licenses.txt`}>Licenses</a></p>
+      <p className="small"><a href={`${import.meta.env.BASE_URL}licenses.txt`}>Licenses</a></p>
     </Drawer>
   );
 }

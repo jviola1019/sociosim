@@ -9,6 +9,7 @@ import pytest
 
 from socio_sim import ops
 from tests.live_server import start_live_server
+from tests.old_run import save_old_run
 
 
 def _make_run(out: str, name: str, age_days: float = 0.0):
@@ -109,16 +110,11 @@ def test_history_of_deleted_run_folders_goes_too(tmp_path):
 
     db = tmp_path / "s.db"
     store = RunStore(db)
-    base = {"summary": {}, "config": {"n_agents": 200, "n_ticks": 24,
-                                      "jurisdictions": ["EU"]},
-            "manifest": {"config_hash": "a", "stream_hash": "b"},
-            "content_mode": "template",
-            "replay": {"checked": False, "ok": None, "msg": ""}}
-    store.save("keep1", {**base, "out_dir": str(kept_dir)})
-    store.save("drop1", {**base, "out_dir": str(gone_dir)})
+    save_old_run(store, "keep1", {"out_dir": str(kept_dir)})
+    save_old_run(store, "drop1", {"out_dir": str(gone_dir)})
     assert ops.forget_runs(db, [gone_dir]) == 1
-    assert store.payload("keep1") is not None
-    assert store.payload("drop1") is None
+    assert store.run("keep1") is not None
+    assert store.run("drop1") is None
 
 
 def test_cleaning_up_one_folder_keeps_the_history_of_another(tmp_path):
@@ -129,17 +125,10 @@ def test_cleaning_up_one_folder_keeps_the_history_of_another(tmp_path):
     _make_run(out, "still-here")
     db = tmp_path / "s.db"
     store = RunStore(db)
-    store.save("r1", {
-        "summary": {}, "config": {"n_agents": 200, "n_ticks": 24,
-                                  "jurisdictions": ["EU"]},
-        "manifest": {"config_hash": "a", "stream_hash": "b"},
-        "content_mode": "template",
-        "replay": {"checked": False, "ok": None, "msg": ""},
-        # A relative path that does NOT resolve from this process's CWD:
-        "out_dir": "out/still-here",
-    })
+    # A relative path that does NOT resolve from this process's CWD:
+    save_old_run(store, "r1", {"out_dir": "out/still-here"})
     assert ops.forget_runs(db, [out / "another"]) == 0
-    assert store.payload("r1") is not None
+    assert store.run("r1") is not None
 
 
 def test_clean_up_keeps_what_the_studio_saved(tmp_path):

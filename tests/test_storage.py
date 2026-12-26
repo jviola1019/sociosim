@@ -267,14 +267,6 @@ def test_pictures_go_with_the_last_plan_or_run_that_names_them(store):
     assert not store.pictures("in-a-run")
 
 
-def test_old_history_hides_studio_runs_and_deleted_ones(old_db):
-    """The old page reads fields that studio runs do not have."""
-    store = RunStore(old_db)
-    save_run(store)
-    store.delete_run("run-0")
-    assert store.count() == len(store.list(limit=500)) == 199
-
-
 # One place for the data, however SocioSim is started
 
 def test_the_folder_does_not_depend_on_where_sociosim_starts(monkeypatch, tmp_path):
