@@ -869,11 +869,6 @@
     "value": "120",
     "justification": "Memory of a run before anyone is simulated (AUDIT_LOG.md, OD-6)."
   },
-  "socio_sim/storage/store.py::SCHEMA_VERSION": {
-    "classification": "technical_constant",
-    "value": "1",
-    "justification": "version of the database layout, not a figure about the world"
-  },
   "socio_sim/api/routes/plans.py::SAMPLE_PEOPLE": {
     "classification": "technical_constant",
     "value": "300",

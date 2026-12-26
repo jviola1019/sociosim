@@ -4,10 +4,12 @@ import json
 import sqlite3
 import threading
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 
-from socio_sim.storage import Conflict, NewerDatabase, RunStore, store as store_module
+from socio_sim.storage import (
+    Conflict, NewerDatabase, RunStore, default_db, store as store_module)
 
 OLD_PAYLOAD = {"summary": {"n_posts": 3}, "report_md": "# report"}
 #: The table as the console made it before the studio.
@@ -64,7 +66,7 @@ def test_old_database_is_backed_up_then_opened(old_db):
     assert store.run("run-0")["payload"] == OLD_PAYLOAD
     backup = old_db.with_name(old_db.name + ".before-studio.bak")
     assert count_rows(backup) == 200 and user_version(backup) == 0
-    assert user_version(old_db) == 1
+    assert user_version(old_db) == store_module.SCHEMA_VERSION
 
 
 def test_opening_again_makes_no_second_backup(old_db):
@@ -90,7 +92,8 @@ def test_backup_is_never_replaced(old_db):
 
 
 def test_failed_upgrade_leaves_the_database_as_it_was(old_db, monkeypatch):
-    monkeypatch.setattr(store_module, "_UPGRADE", (*store_module._UPGRADE, "NOT SQL"))
+    monkeypatch.setattr(store_module, "_UPGRADES", (*store_module._UPGRADES, ("NOT SQL",)))
+    monkeypatch.setattr(store_module, "SCHEMA_VERSION", store_module.SCHEMA_VERSION + 1)
     with pytest.raises(sqlite3.OperationalError):
         RunStore(old_db)
     assert user_version(old_db) == 0 and count_rows(old_db) == 200
@@ -123,10 +126,10 @@ def test_two_stores_can_open_an_old_database_at_once(old_db):
 def test_newer_database_is_refused(tmp_path):
     path = tmp_path / "db.sqlite"
     with closing(sqlite3.connect(path)) as cx:
-        cx.execute("PRAGMA user_version = 2")
+        cx.execute(f"PRAGMA user_version = {store_module.SCHEMA_VERSION + 1}")
     with pytest.raises(NewerDatabase, match="made by a newer version of SocioSim"):
         RunStore(path)
-    assert user_version(path) == 2
+    assert user_version(path) == store_module.SCHEMA_VERSION + 1
 
 
 # Runs
@@ -243,3 +246,94 @@ def test_old_history_hides_studio_runs_and_deleted_ones(old_db):
     save_run(store)
     store.delete_run("run-0")
     assert store.count() == len(store.list(limit=500)) == 199
+
+
+# One place for the data, however SocioSim is started
+
+def test_the_folder_does_not_depend_on_where_sociosim_starts(monkeypatch, tmp_path):
+    monkeypatch.delenv("SOCIOSIM_DATA")
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.chdir(tmp_path)
+    before = default_db()
+    (tmp_path / "elsewhere").mkdir()
+    monkeypatch.chdir(tmp_path / "elsewhere")
+    assert default_db() == before == tmp_path / "SocioSim" / "sociosim.db"
+
+
+def test_a_person_can_name_another_folder(monkeypatch, tmp_path):
+    monkeypatch.setenv("SOCIOSIM_DATA", str(tmp_path / "mine"))
+    assert RunStore().path == tmp_path / "mine" / "sociosim.db"
+    assert (tmp_path / "mine" / "sociosim.db").exists()
+
+
+@pytest.fixture
+def two(tmp_path):
+    """The data file of a start folder, with something in it, and a new store."""
+    (tmp_path / "out").mkdir()
+    old = RunStore(tmp_path / "out" / "sociosim.db")
+    save_run(old)
+    old.save_plan({"name": "Mine"})
+    old.set_preferences({"currency": "EUR"})
+    return old, RunStore(tmp_path / "data" / "sociosim.db")
+
+
+def test_old_data_comes_over_once_and_the_original_stays(two):
+    old, new = two
+    before = old.path.read_bytes()
+    assert new.bring_over(old.path) == 2
+    assert new.run("r1") == old.run("r1") and new.plans() == old.plans()
+    assert new.preferences() == {"currency": "EUR"}
+    new.delete_run("r1")
+    new.purge(0)
+    assert new.bring_over(old.path) == 0 and new.runs() == []      # what was deleted stays deleted
+    assert old.path.read_bytes() == before
+    for folder in (old.path.parent, new.path.parent):
+        assert [p.name for p in folder.iterdir()] == ["sociosim.db"]
+
+
+def test_what_is_already_there_is_kept(two):
+    old, new = two
+    new.set_preferences({"currency": "USD"})
+    save_run(new, name="Newer")
+    assert new.bring_over(old.path) == 1                           # only the plan
+    assert new.run("r1")["name"] == "Newer" and new.preferences() == {"currency": "USD"}
+
+
+def test_what_was_deleted_does_not_come_over(two):
+    old, new = two
+    old.delete_run("r1")
+    assert new.bring_over(old.path) == 1 and new.runs() == []
+
+
+def test_deleting_everything_keeps_old_data_away_and_names_where_it_still_is(two):
+    old, new = two
+    new.bring_over(old.path)
+    new.clear()
+    assert new.bring_over(old.path) == 0 and new.runs() == []
+    assert new.brought_from() == [old.path.resolve()]
+
+
+def test_a_file_from_before_the_studio_comes_over_too(old_db, tmp_path):
+    before = old_db.read_bytes()
+    new = RunStore(tmp_path / "data" / "sociosim.db")
+    assert new.bring_over(old_db) == 200
+    assert new.run("run-7")["payload"] == OLD_PAYLOAD
+    assert old_db.read_bytes() == before and not list(tmp_path.rglob("*.bak"))
+
+
+def test_nothing_comes_over_from_no_file_or_from_itself(two):
+    _, new = two
+    assert new.bring_over(new.path.with_name("none.db")) == new.bring_over(new.path) == 0
+
+
+def test_a_file_from_the_first_studio_gains_the_new_tables_and_keeps_its_runs(tmp_path):
+    path = tmp_path / "first.db"
+    with closing(sqlite3.connect(path)) as cx, cx:
+        for statement in store_module._UPGRADES[0]:
+            cx.execute(statement)
+        cx.execute("PRAGMA user_version = 1")
+        cx.execute("INSERT INTO runs (id, created_at, config_hash, stream_hash, scenario, payload) "
+                   "VALUES ('a', 1, '', '', '{}', '{}')")
+    assert len(RunStore(path).runs()) == 1
+    assert user_version(path) == store_module.SCHEMA_VERSION
+    assert ask(path, "SELECT COUNT(*) FROM imported") == 0 and not list(tmp_path.glob("*.bak"))

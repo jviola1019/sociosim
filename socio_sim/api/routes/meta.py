@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
@@ -29,7 +28,7 @@ def health():
 def ready(state: State):
     """Readiness: can this instance actually accept a run? A low-disk or
     corrupt-database instance is NOT ready."""
-    disk = ops.disk_status(Path("out"))
+    disk = ops.disk_status(state.store.path.parent)
     db = ops.db_health(state.store.path)
     ok = (not disk["low_disk"]) and db["ok"]
     return JSONResponse({"ready": ok, "disk": disk, "database": db}, 200 if ok else 503)

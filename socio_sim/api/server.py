@@ -6,8 +6,10 @@ import errno
 import os
 import secrets
 import socket
+import sqlite3
 import threading
 import webbrowser
+from pathlib import Path
 
 import uvicorn
 
@@ -16,7 +18,7 @@ from socio_sim.api.jobs import JobRunner
 from socio_sim.api.security import RateLimiter
 from socio_sim.api.state import ServerState
 from socio_sim.security import LOOPBACK_HOSTS
-from socio_sim.storage import RunStore
+from socio_sim.storage import NewerDatabase, RunStore
 
 
 def build_state(host: str) -> ServerState:
@@ -51,6 +53,19 @@ def build_state(host: str) -> ServerState:
         allowed_hosts=extra_hosts if remote else frozenset(),
         # 60/min, burst 20: a local DoS guard, not authentication.
         rate_limiter=RateLimiter())
+
+
+def bring_old_data(store: RunStore) -> None:
+    """Plans and runs used to be in the folder SocioSim was started from."""
+    old = (Path("out") / "sociosim.db").resolve()
+    try:
+        came = store.bring_over(old)
+    except (sqlite3.Error, NewerDatabase, OSError) as exc:
+        print(f"Your earlier plans and runs in {old} could not be copied: {exc}")
+        return
+    if came:
+        print(f"Copied {came} earlier plans and runs to {store.path}. "
+              f"The old file stays where it is: {old}")
 
 
 def make_server(state: ServerState) -> uvicorn.Server:
@@ -92,6 +107,7 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) 
         else:
             print(f"Could not start on {address}: {exc.strerror or exc}")
         return 1
+    bring_old_data(state.store)
     if host not in LOOPBACK_HOSTS:
         print(f"WARNING: binding {host} exposes the console beyond loopback — "
               "use only on a trusted host/network. All traffic (including "

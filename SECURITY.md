@@ -10,7 +10,7 @@ Prevention cheat sheets, and MDN security-header guidance (framework names
 cited inline below; this repo bundles no copies of those documents).
 
 ## Assets
-- Plans, runs and preferences in `out/sociosim.db`; the served pages (HTML/JS/CSS).
+- Plans, runs and preferences in `SocioSim/sociosim.db` in the user's folder; the served pages (HTML/JS/CSS).
 - The optional local LLM endpoint (`llm_base_url`) and the host on which it runs.
 - The host filesystem reachable by the process; process availability.
 

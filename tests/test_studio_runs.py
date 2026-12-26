@@ -70,7 +70,7 @@ def test_empty_list_invites_a_first_plan(studio):
     expect(page.get_by_text("No runs yet. Start a plan above.")).to_be_visible()
     # Started from another folder, SocioSim finds nothing. It has to say where it looked.
     folder = studio.live.ok("GET", "/api/preferences")["folder"]
-    where = page.get_by_text(f"Plans and runs are read from {folder}. If yours are missing, start SocioSim from the folder you used before.")
+    where = page.get_by_text(f"Plans and runs are read from {folder}. If yours are missing, start SocioSim once from the folder you used before. They are then copied here.")
     expect(where).to_be_visible()
     expect(page.get_by_role("table")).to_have_count(0)
     expect(page.get_by_role("heading", name="Not run yet")).to_have_count(0)

@@ -200,4 +200,4 @@ class Clear(BaseModel):
 
 
 class Cleared(BaseModel):
-    still_there: list[str]          # copies made before an update, which are not touched
+    still_there: list[str]          # older copies of the data, which are not touched

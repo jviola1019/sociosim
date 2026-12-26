@@ -58,4 +58,6 @@ def clear(state: State, body: Clear) -> Cleared:
         raise HTTPException(409, f"{busy.name} is still running. "
                                  "Stop it first, or wait until it is done.") from None
     path = state.store.path.resolve()
-    return Cleared(still_there=[str(p) for p in path.parent.glob(f"{path.name}.before-studio*.bak")])
+    left = [*path.parent.glob(f"{path.name}.before-studio*.bak"),
+            *(p for p in state.store.brought_from() if p.exists())]
+    return Cleared(still_there=[str(p) for p in left])

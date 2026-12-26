@@ -173,7 +173,11 @@ def test_clear_needs_the_words_and_no_run_going(live, tmp_path):
     live.ok("PUT", "/api/preferences", {"theme": "dark"})
     copy = tmp_path / "studio.db.before-studio.bak"
     copy.write_text("an older copy")
-    assert live.ok("POST", "/api/clear", {"confirm": "delete everything"}) == {"still_there": [str(copy)]}
+    old = RunStore(tmp_path / "out" / "sociosim.db")
+    old.save_plan({"name": "From before"})
+    live.store.bring_over(old.path)
+    assert live.ok("POST", "/api/clear", {"confirm": "delete everything"}) == {
+        "still_there": [str(copy), str(old.path)]}
     assert live.ok("GET", "/api/plans")["plans"] == live.ok("GET", "/api/runs")["saved"] == []
     assert live.ok("GET", "/api/preferences")["preferences"]["theme"] == "system"
     assert b"Small" not in (tmp_path / "studio.db").read_bytes()

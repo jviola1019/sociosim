@@ -42,7 +42,7 @@ Releases are plain git tags + wheels, with no external state.
   commits on main) and re-run `make verify`.
 - Installed tool: `pip install socio-sim==<previous-version>` or the
   previous wheel file.
-- **Never delete `out/sociosim.db`.** Since the studio it holds people's plans,
+- **Never delete `sociosim.db`** in the user's folder `SocioSim`. It holds people's plans,
   runs and preferences, and nothing else does. A version from before the studio
   opens the file without harm, but shows no plans and only the names of studio runs.
 - When a version changes the file's format, it first saves a copy beside it:
@@ -95,17 +95,18 @@ SHA's run URL.
 ## Corrupted run-history database (recovery)
 
 `python run.py --status` reports DB health (`PRAGMA integrity_check`).
-If it reports corruption: stop SocioSim and move `out/sociosim.db` aside. **Keep
+If it reports corruption: stop SocioSim and move `sociosim.db` aside
+(the status line shows where it is). **Keep
 that file:** plans exist nowhere else. Then either put the newest backup in its place
 (Preferences, "Back up plans and runs"), or save what can be read:
-`sqlite3 damaged.db ".recover" | sqlite3 out/sociosim.db`. Without either, SocioSim
+`sqlite3 damaged.db ".recover" | sqlite3 sociosim.db`. Without either, SocioSim
 starts with an empty file. Runs from the command line also have their own folder,
 `out/<run>/`, and any run can be repeated from its plan and seed.
 
 ## Local data retention & cleanup
 
 - Every run writes `out/<name>/` (events.jsonl, manifest.json, report.md)
-  and the studio saves plans and runs in `out/sociosim.db`. Nothing leaves the
+  and the studio saves plans and runs in `SocioSim/sociosim.db` in the user's folder. Nothing leaves the
   machine.
 - Retention is OPT-IN via the CLI: `python run.py --status` (inventory,
   disk headroom, DB health), `--cleanup --keep-last N / --max-age-days D`

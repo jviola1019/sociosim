@@ -4,6 +4,13 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 
 ## [Unreleased] — audit P0/P1 remediation
 
+### Changed (2026-12-26 pictures and feed, plan 4)
+- **Plans and runs are in one fixed folder**, `SocioSim` in your user folder, however you start SocioSim.
+  `SOCIOSIM_DATA` names another one. What is in `out/sociosim.db` of the start folder is copied over
+  once; the old file stays as it is.
+- `run.py --cleanup` forgets only the runs it has just deleted. It used to drop the history of every run whose
+  folder it could not find, which with one history would include runs made from another folder.
+
 ### Added (2026-12-25 SocioSim Studio, plan 3)
 - **A new home page.** `python run.py --web` opens the studio: a plan in four short steps, then
   the results. The guide is in `docs/usage.md`.

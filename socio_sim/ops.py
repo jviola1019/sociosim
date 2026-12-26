@@ -14,6 +14,7 @@ import json
 import shutil
 import sqlite3
 import time
+from collections.abc import Iterable
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -173,22 +174,18 @@ def db_health(db_path: Path) -> dict:
                           "(corrupted-database recovery)"}
 
 
-def prune_orphan_history(db_path: Path, out_root: Path) -> dict:
-    """Drop run-history rows whose out/ directory no longer exists.
+def forget_runs(db_path: Path, deleted: Iterable[Path]) -> int:
+    """Drop the run-history rows of run folders that were just deleted, so the
+    history does not name runs that can no longer be opened. Returns how many.
 
-    Deleting run directories alone leaves the sqlite history pointing at
-    runs you can no longer open -- and VACUUM then reclaims nothing,
-    because the rows are still there. Retention has to cover both.
+    Only these: the history serves every folder SocioSim was started from, and it
+    keeps a run's folder as a relative path, so a folder that seems to be missing
+    may well exist next to another out/.
     """
     db_path = Path(db_path)
     if not db_path.is_file():
-        return {"pruned": 0, "reason": "no database"}
-    # Never prune a row whose run directory still EXISTS under out/. The
-    # stored out_dir is CWD-relative, so a cleanup invoked from a different
-    # working directory than the run was created in would otherwise
-    # false-positive and delete history for a run that is still on disk.
-    # Matching by directory name against the live inventory is CWD-proof.
-    live_names = {r.path.name for r in scan_runs(out_root)}
+        return 0
+    names = {Path(d).name for d in deleted}
     pruned = []
     with closing(sqlite3.connect(db_path, timeout=10)) as cx:
         cx.row_factory = sqlite3.Row
@@ -198,15 +195,11 @@ def prune_orphan_history(db_path: Path, out_root: Path) -> dict:
                     out_dir = (json.loads(row["payload"]) or {}).get("out_dir")
                 except (json.JSONDecodeError, TypeError):
                     out_dir = None
-                if not out_dir:
-                    continue                      # no directory recorded: keep
-                name = Path(out_dir).name
-                if name in live_names or Path(out_dir).exists():
-                    continue                      # still on disk: keep
-                pruned.append(row["id"])
+                if out_dir and Path(out_dir).name in names:
+                    pruned.append(row["id"])
             for run_id in pruned:
                 cx.execute("DELETE FROM runs WHERE id = ?", (run_id,))
-    return {"pruned": len(pruned)}
+    return len(pruned)
 
 
 def vacuum_db(db_path: Path) -> dict:

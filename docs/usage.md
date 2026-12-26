@@ -55,12 +55,16 @@ SocioSim assumed, which Evidence lists. They are not a forecast.
 
 ### Your data
 
-Plans, runs and preferences are in `out/sociosim.db`, in the folder you started SocioSim from.
-**Preferences** shows the full path. Nothing leaves your computer, with one
+Plans, runs and preferences are in one file, `sociosim.db`, in the folder `SocioSim` in your user folder
+(on Windows `C:\Users\you\SocioSim`), however you start SocioSim. To use another folder, set the environment
+variable `SOCIOSIM_DATA`. **Preferences** shows the full path. Nothing leaves your computer, with one
 exception: **Get today's rate** asks the European Central Bank for exchange rates.
 
 - **Back up:** Preferences, "Back up plans and runs". It saves one file.
 - **Go back to a backup:** close SocioSim, then put the file in that folder as `sociosim.db`.
+- **From an earlier version:** plans and runs used to be in `out/sociosim.db`, in the folder you started SocioSim
+  from. Start it once from there: it copies them over and leaves the old file as it is. "Delete everything" does
+  not delete that old file, but tells you where it is.
 - **After an update:** if an update changes the file's format, SocioSim first makes a
   copy beside it, named `sociosim.db.before-studio.bak`.
 

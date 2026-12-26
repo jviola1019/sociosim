@@ -180,7 +180,7 @@ function YourData({ folder, onCleared }: { folder: string; onCleared: () => void
       <div role="status">
         {cleared && <p>Everything is deleted.</p>}
         {cleared && cleared.still_there.length > 0 && <>
-          <p>SocioSim made these copies before an update. They still hold older runs, so delete them yourself if you don't need them:</p>
+          <p>These files still hold older plans and runs. SocioSim leaves them alone, so delete them yourself if you don't need them:</p>
           <ul>{cleared.still_there.map((path) => <li className="path" key={path}>{path}</li>)}</ul>
         </>}
       </div>

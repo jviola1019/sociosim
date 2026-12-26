@@ -3,6 +3,18 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-26: pictures and feed, plan 4
+
+Branch `feat/studio-04-build`. Decisions made on the way are listed in the pull request.
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| ST4-01 | P2 | Started from another folder, the studio showed no plans or runs (ST3-13 only explained it) | One fixed folder; what is in `out/` of the start folder is copied over once | **DONE** |
+| ST4-02 | P1 | Found while planning ST4-01: `--cleanup` dropped the history of every run whose folder it did not find. With one history for all start folders it would have dropped runs that still exist | It forgets only the folders it has just deleted, tested | **DONE** |
+
+**The owner's own data file, copied into a scratch folder:** 11 runs came over in 0.07 seconds, a second start copied
+nothing, and the original and its earlier copy kept their SHA-256.
+
 ## Session 2026-12-25: SocioSim Studio, plan 3
 
 Branch `feat/studio-03-build`. 20 tasks; every decision made on the way is listed in the pull request.

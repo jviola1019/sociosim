@@ -83,9 +83,9 @@ def _lifecycle_command(args) -> int | None:
     """Local data-lifecycle subcommands (Phase 6). Returns an exit code when
     one of them ran, or None to continue with a normal simulation."""
     from socio_sim import ops
-    from socio_sim.storage import DEFAULT_DB
+    from socio_sim.storage import default_db
 
-    out_root = Path("out")
+    out_root, db_path = Path("out"), default_db()
 
     if args.verify_export:
         problems = ops.verify_export(Path(args.verify_export))
@@ -104,18 +104,18 @@ def _lifecycle_command(args) -> int | None:
         return 0
 
     if args.vacuum_db:
-        res = ops.vacuum_db(DEFAULT_DB)
+        res = ops.vacuum_db(db_path)
         if not res["vacuumed"]:
             print(f"nothing to vacuum ({res['reason']})")
         else:
-            print(f"vacuumed {DEFAULT_DB}: "
+            print(f"vacuumed {db_path}: "
                   f"{res['bytes_before']} -> {res['bytes_after']} bytes")
         return 0
 
     if args.status:
         runs = ops.scan_runs(out_root)
         disk = ops.disk_status(out_root)
-        db = ops.db_health(DEFAULT_DB)
+        db = ops.db_health(db_path)
         total = sum(r.bytes for r in runs)
         print(f"Local runs: {len(runs)} in {out_root}/ "
               f"({total / 1e6:.1f} MB total)")
@@ -126,7 +126,7 @@ def _lifecycle_command(args) -> int | None:
             print(f"  ... and {len(runs) - 10} more")
         print(f"Disk: {disk['free_bytes'] / 1e9:.1f} GB free"
               + ("  *** LOW DISK ***" if disk["low_disk"] else ""))
-        print(f"Run-history DB: present={db['present']} ok={db['ok']} "
+        print(f"Run-history DB {db_path}: present={db['present']} ok={db['ok']} "
               f"({db['bytes'] / 1e6:.2f} MB) — {db['detail']}")
         print("Retention is opt-in: nothing is deleted unless you run "
               "--cleanup --keep-last N / --max-age-days N --yes")
@@ -154,12 +154,9 @@ def _lifecycle_command(args) -> int | None:
         import shutil as _shutil
         for r in doomed:
             _shutil.rmtree(r.path)
-        # Deleting directories alone would leave the history DB pointing at
-        # runs that can no longer be opened (and VACUUM would reclaim
-        # nothing, since the rows remain).
-        orphans = ops.prune_orphan_history(DEFAULT_DB, out_root)
-        vac = ops.vacuum_db(DEFAULT_DB)
-        print(f"deleted {len(doomed)} run(s); pruned {orphans['pruned']} "
+        forgotten = ops.forget_runs(db_path, [r.path for r in doomed])
+        vac = ops.vacuum_db(db_path)
+        print(f"deleted {len(doomed)} run(s); pruned {forgotten} "
               "orphaned history row(s)"
               + (f"; database {vac['bytes_before']} -> {vac['bytes_after']} "
                  "bytes" if vac.get("vacuumed") else ""))

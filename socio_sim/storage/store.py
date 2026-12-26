@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import tempfile
 import threading
 import time
 import uuid
@@ -17,12 +18,11 @@ from contextlib import closing, contextmanager
 from itertools import count
 from pathlib import Path
 
-DEFAULT_DB = Path("out") / "sociosim.db"
-#: Kept in the file as `PRAGMA user_version`. Files from before the studio say 0.
-SCHEMA_VERSION = 1
+from socio_sim.storage.folder import default_db
 
-#: From version 0 to 1. A new file starts at 0 too, with no tables.
-_UPGRADE = (
+#: What each version adds to the one before. A new file starts at 0, with no tables,
+#: and so did files from before the studio.
+_UPGRADES = ((
     """CREATE TABLE IF NOT EXISTS runs (
     id            TEXT PRIMARY KEY,
     created_at    REAL NOT NULL,
@@ -57,7 +57,12 @@ _UPGRADE = (
     deleted_at REAL
 )""",
     "CREATE TABLE preferences (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL)",
-)
+), (
+    # Files whose plans and runs were copied into this one.
+    "CREATE TABLE imported (path TEXT PRIMARY KEY, at REAL NOT NULL)",
+))
+#: Kept in the file as `PRAGMA user_version`.
+SCHEMA_VERSION = len(_UPGRADES)
 # Only these fixed names are ever put into SQL text; every value is bound with "?".
 _RUN = "id, created_at, label AS name, scenario, plan_hash, headline, elapsed_s"
 _PLAN = "id, name, file, run_id, created_at, updated_at"
@@ -74,8 +79,8 @@ class Conflict(Exception):
 class RunStore:
     """Safe to share between threads; one writer at a time."""
 
-    def __init__(self, path: str | Path = DEFAULT_DB):
-        self.path = Path(path)
+    def __init__(self, path: str | Path | None = None):
+        self.path = Path(path) if path else default_db()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._upgrade()
@@ -98,11 +103,13 @@ class RunStore:
             try:
                 # Again, now that nobody else can write: another window may
                 # have done the upgrade while this one waited.
-                if self._version(cx) < SCHEMA_VERSION:
+                version = self._version(cx)
+                if version == 0:        # later versions only add tables
                     copy = self._copy_before_upgrade(cx)
-                    for statement in _UPGRADE:
+                for upgrade in _UPGRADES[version:]:
+                    for statement in upgrade:
                         cx.execute(statement)
-                    cx.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                cx.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
                 cx.execute("COMMIT")
             except BaseException:
                 cx.execute("ROLLBACK")
@@ -135,6 +142,37 @@ class RunStore:
             except BaseException:       # a full disk, say: half a copy is worse than none
                 to.unlink()
                 raise
+
+    def bring_over(self, old: Path) -> int:
+        """Copy the plans, runs and preferences of another data file into this one, once.
+        Returns how many plans and runs came. `old` itself is only read, and what is
+        already here is kept."""
+        old = Path(old).resolve()
+        if not old.is_file() or old == self.path.resolve() or old in self.brought_from():
+            return 0
+        with tempfile.TemporaryDirectory(dir=self.path.parent) as folder:
+            copy = Path(folder) / "copy.db"
+            with closing(sqlite3.connect(old, timeout=10)) as cx, closing(sqlite3.connect(copy)) as to:
+                cx.backup(to)
+            RunStore(copy)              # brings the copy to today's version
+            with self._lock, closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as cx:
+                cx.execute("ATTACH ? AS old", (str(copy),))
+                cx.execute("BEGIN IMMEDIATE")
+                try:
+                    came = sum(cx.execute(
+                        f"INSERT OR IGNORE INTO {table} SELECT * FROM old.{table} "  # nosec B608
+                        "WHERE deleted_at IS NULL").rowcount for table in ("runs", "plans"))
+                    cx.execute("INSERT OR IGNORE INTO preferences SELECT * FROM old.preferences")
+                    cx.execute("INSERT INTO imported VALUES (?, ?)", (str(old), time.time()))
+                    cx.execute("COMMIT")
+                except BaseException:
+                    cx.execute("ROLLBACK")
+                    raise
+        return came
+
+    def brought_from(self) -> list[Path]:
+        with self._connect() as cx:
+            return [Path(r["path"]) for r in cx.execute("SELECT path FROM imported ORDER BY at")]
 
     # -- runs --------------------------------------------------------------
     def save_run(self, run_id: str, *, name: str, scenario: dict, plan_hash: str,

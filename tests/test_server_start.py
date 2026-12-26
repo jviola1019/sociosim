@@ -3,14 +3,17 @@ and that closing it never waits for a running simulation."""
 
 import os
 import socket
+import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 
-from socio_sim.api.server import serve
+from socio_sim.api.server import bring_old_data, serve
+from socio_sim.storage import SCHEMA_VERSION, RunStore
 
 
 def _has_ipv6_loopback() -> bool:
@@ -57,6 +60,29 @@ def test_a_public_address_without_its_settings_is_explained(token, missing, monk
     assert missing in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("trouble", ["damaged", "newer"])
+def test_an_old_file_that_cannot_be_read_does_not_stop_sociosim(trouble, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    old = tmp_path / "out" / "sociosim.db"
+    RunStore(old).save_plan({"name": "Mine"})
+    good = old.read_bytes()
+    if trouble == "damaged":
+        old.write_bytes(b"not a database" * 100)
+    else:
+        with closing(sqlite3.connect(old)) as cx:
+            cx.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
+    store = RunStore(tmp_path / "data" / "sociosim.db")
+    bring_old_data(store)
+    said = capsys.readouterr().out
+    assert said.count("\n") == 1 and str(old) in said and "could not be copied" in said
+    assert store.plans() == [] and [p.name for p in store.path.parent.iterdir()] == ["sociosim.db"]
+    old.write_bytes(good)
+    bring_old_data(store)                           # tried again at the next start
+    assert len(store.plans()) == 1 and "The old file stays" in capsys.readouterr().out
+    bring_old_data(store)
+    assert capsys.readouterr().out == ""
+
+
 # Runs in its own process: a real console, a real simulation, a real interrupt.
 _START_A_RUN_THEN_INTERRUPT = """
 import json, signal, sys, threading, time, urllib.request
@@ -96,7 +122,7 @@ def test_ctrl_c_is_quick_and_clean_while_a_simulation_runs(host, family, tmp_pat
     env = {k: v for k, v in os.environ.items() if not k.startswith("SOCIOSIM_")}
     done = subprocess.run(
         [sys.executable, "-c", _START_A_RUN_THEN_INTERRUPT, host, str(port)], cwd=tmp_path,
-        env=env | {"PYTHONPATH": str(Path(__file__).parents[1])},
+        env=env | {"PYTHONPATH": str(Path(__file__).parents[1]), "SOCIOSIM_DATA": str(tmp_path / "data")},
         capture_output=True, text=True, timeout=60)
     ended = time.time()
     assert "job running" in done.stdout, done.stdout + done.stderr
