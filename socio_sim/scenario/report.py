@@ -32,7 +32,6 @@ from socio_sim.scenario.launches import launches
 from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.results import RIVALS_NOTE, NoViews, assumed_rates
 
-VISIT_ITEMS = 9                 # posts kept from one visit
 FEWEST_POSTS = 10               # below this, a share says little
 EVENTS_OF_EACH_KIND = 3
 #: How many ads a person saw: from, to.
@@ -114,20 +113,6 @@ class CampaignReport(BaseModel):
     exposure: Exposure
 
 
-class VisitItem(BaseModel):
-    kind: Literal["post", "ad", "rival"]
-    id: str
-    by: int                         # a person; for ads, a place in the list of campaigns or rivals
-    # None in all of these for an ad.
-    topic: int | None = None
-    media: str | None = None
-    harm: str | None = None
-    ai_made: bool | None = None
-    likes: int | None = None        # by the end of the run
-    views: int | None = None
-    hours_ago: int | None = None
-
-
 class Visit(BaseModel):
     person: int
     age: int
@@ -136,7 +121,6 @@ class Visit(BaseModel):
     hour: int                       # from the start of the run
     shown: int
     ads_seen_in_run: int
-    items: list[VisitItem]          # the first ones
 
 
 class Shares(BaseModel):
@@ -456,35 +440,11 @@ def _visits(events: dict, seen: Counter, clicked: Counter, ages: list[int],
             chosen[why] = person, first_ad[person]
             taken.add(person)
 
-    posts = {e["content_id"]: e for e in events["post"]}
-    likes = Counter(e["content_id"] for e in events["engagement"])
-    views = Counter(e["content_id"] for e in events["impression"])
-    feeds = defaultdict(list)
-    for e in events["impression"]:
-        if (e["actor_id"], e["tick"]) in chosen.values():
-            feeds[e["actor_id"]].append(e)
-
-    def item(e: dict) -> VisitItem:
-        cid = e["content_id"]
-        if cid not in posts:        # "ad-c0-12": your first campaign; "ad-r0-3": the first rival
-            who = cid.split("-")[1]
-            return VisitItem(kind="ad" if who[0] == "c" else "rival", id=cid, by=int(who[1:]))
-        d = posts[cid]["data"]
-        return VisitItem(
-            kind="post", id=cid, by=posts[cid]["actor_id"], topic=d["topic"], media=d["media_type"],
-            harm=next((x for x in d["true_categories"] if x in HARMFUL), None),
-            ai_made=d["ai_generated"], likes=likes[cid], views=views[cid],
-            hours_ago=e["tick"] - posts[cid]["tick"])
-
-    found = []
-    for why in ("middle", "bought", "clicked", "most"):
-        if why in chosen:
-            person, hour = chosen[why]
-            feed = sorted(feeds[person], key=lambda e: e["data"]["position"])
-            found.append(Visit(
-                person=person, age=ages[person], interest=interests[person], why=why, hour=hour,
-                shown=len(feed), ads_seen_in_run=seen[person], items=[item(e) for e in feed[:VISIT_ITEMS]]))
-    return found
+    shown = Counter((e["actor_id"], e["tick"]) for e in events["impression"])
+    return [Visit(person=person, age=ages[person], interest=interests[person], why=why, hour=hour,
+                  shown=shown[person, hour], ads_seen_in_run=seen[person])
+            for why in ("middle", "bought", "clicked", "most") if why in chosen
+            for person, hour in [chosen[why]]]
 
 
 def _shares(events: dict) -> Shares:

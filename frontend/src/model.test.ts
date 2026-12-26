@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ControlInfo } from "./api.gen.ts";
-import { differences, get, inCurrency, minutesInWords, peopleNeeded, removeProduct, set, smallestLift, timeLeft, whatItBuys } from "./model.ts";
+import type { Card, ControlInfo } from "./api.gen.ts";
+import { asTyped, differences, get, inCurrency, minutesInWords, peopleNeeded, removeProduct, set, smallestLift, timeLeft, whatItBuys } from "./model.ts";
 
 test("reading and changing one place leaves the rest as it was", () => {
   const file = { products: [{ name: "Shoe" }, { name: "Sock" }], audience: { people: 100 } };
@@ -85,6 +85,28 @@ test("differences reads like the setup", () => {
   assert.deepEqual(differences(two, { ...two, audience: {}, campaigns: [A.campaigns[0], { budget_minor: 100, weeks: 2 }] }, controls),
     [{ label: "Runs for, Campaign 2", a: "1 week", b: "2 weeks" }, { label: "Main interests", a: "Sports", b: "Any" }]);
   assert.deepEqual(differences(A, two, controls).map((d) => [d.label, d.a]), [["Campaign 2", "None"], ["Main interests", "Any"]]);
+});
+
+test("differences in the ad are kept apart from what changes a result", () => {
+  const controls = [
+    { path: "campaigns[].headline", label: "Headline", kind: "text", looks: true }, { path: "campaigns[].weeks", label: "Runs for", kind: "number", unit: "weeks" },
+  ].map((c) => ({ choices: [], default: null, looks: false, ...c }) as unknown as ControlInfo);
+  const A = { currency: "USD", campaigns: [{ weeks: 4 }] }, B = { currency: "USD", campaigns: [{ headline: "Made for mud", weeks: 2 }] };
+  assert.deepEqual(differences(A, B, controls), [
+    { label: "Headline", a: "Not entered", b: "Made for mud", ad: true }, { label: "Runs for", a: "4 weeks", b: "2 weeks" }]);
+});
+
+test("an ad as it is typed right now", () => {
+  const ask = { kind: "ship", name: "Sho", looks: "gray", words: null } as const;
+  const card: Card = { whose: "yours", place: 1, by: "Sho", headline: "Sho", text: "", button: "Shop now", price_minor: null,
+    labeled: true, kind: "ship", picture: "shoe", ask, asked: "0123456789abcdef" };
+  const buttons = [{ value: "book", name: "Book now" }], file = { products: [{ name: "Sock" }, { name: " Shoe ", price_minor: 12_900 }] };
+  assert.deepEqual(asTyped(card, { ...file, campaigns: [{}, { product: 1 }] }, buttons),
+    { ...card, by: "Shoe", headline: "Shoe", price_minor: 12_900, ask: { ...ask, name: "Shoe" } });
+  const all = asTyped(card, { ...file, business: "Peak", campaigns: [{}, { product: 1, headline: "Made for mud", text: "Light.", button: "book" }] }, buttons);
+  assert.deepEqual([all.by, all.headline, all.text, all.button], ["Peak", "Made for mud", "Light.", "Book now"]);
+  const none = asTyped(card, { products: [{ price_minor: "12,x" }], campaigns: [{}, { headline: "  " }] }, buttons);
+  assert.deepEqual([none.by, none.headline, none.price_minor], ["Your product", "Your product", null]);
 });
 
 test("people needed", () => {

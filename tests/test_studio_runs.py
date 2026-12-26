@@ -11,7 +11,7 @@ from socio_sim.scenario import Scenario
 from tests.studio import FILE, HOME, accessible, as_typed, keep, trail, trail_report
 from tests.test_report import report
 from tests.test_studio_running import begin
-from tests.test_studio_setup import THREE, heading, is_saved
+from tests.test_studio_setup import THREE, bare, heading, is_saved
 
 expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
 
@@ -79,7 +79,7 @@ def test_empty_list_invites_a_first_plan(studio):
     heading(page, "What are you selling?")
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
     file = studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]
-    assert file == {"currency": "EUR", "products": [{}], "audience": {}, "campaigns": [{}]}
+    assert bare(file) == {"currency": "EUR", "products": [{}], "audience": {}, "campaigns": [{}]}
 
 
 @pytest.mark.parametrize("starter", STARTERS)
@@ -490,6 +490,16 @@ def test_compare_two_runs_of_one_plan(studio, seed, said):
     page = studio.open("/compare/a/b")
     expect(page.get_by_text(said)).to_be_visible()
     expect(page.get_by_role("table", name="What is different")).to_have_count(0)
+
+
+def test_compare_shows_another_wording_apart_from_what_changes_a_result(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, trail(name="Other words", campaign={"headline": "Never slip again"}), "b")
+    page = studio.open("/compare/a/b")
+    expect(page.get_by_text("Nothing that changes a result.")).to_be_visible()
+    expect(page.get_by_text("These change the ad, not its results.")).to_be_visible()
+    assert table(page, "Ad") == [["Headline", "Made for muddy trails", "Never slip again"]]
+    accessible(page)
 
 
 def test_compare_with_plans_of_different_length(studio):

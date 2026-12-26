@@ -874,11 +874,6 @@
     "value": "300",
     "justification": "how many people the setup draws beside the audience settings; a run has its own size"
   },
-  "socio_sim/scenario/report.py::VISIT_ITEMS": {
-    "classification": "technical_constant",
-    "value": "9",
-    "justification": "how much of one visit the results page shows"
-  },
   "socio_sim/scenario/report.py::FEWEST_POSTS": {
     "classification": "technical_constant",
     "value": "10",
@@ -1088,6 +1083,31 @@
     "classification": "security_limit",
     "value": "40000000",
     "justification": "a photo with more pixels is refused before it is decoded; phones save up to 12 to 48 megapixels, and the page makes a photo smaller first"
+  },
+  "socio_sim/pictures/album.py::PLAIN": {
+    "classification": "technical_constant",
+    "value": "12",
+    "justification": "how much the edge of a photo may vary to count as a plain background, of 255: 0 to 4 on five studio photos, 30 and more on four others. Changes no result"
+  },
+  "frontend/src/picture.tsx::ASK_AGAIN": {
+    "classification": "technical_constant",
+    "value": "2000",
+    "justification": "milliseconds between two looks at a picture that is being drawn. Changes no result"
+  },
+  "frontend/src/picture.tsx::WIDE": {
+    "classification": "technical_constant",
+    "value": "896",
+    "justification": "width in pixels of a kept picture, as SIZE in socio_sim/pictures/draw.py. Changes no result"
+  },
+  "frontend/src/picture.tsx::HIGH": {
+    "classification": "technical_constant",
+    "value": "1120",
+    "justification": "height in pixels of a kept picture, as SIZE in socio_sim/pictures/draw.py. Changes no result"
+  },
+  "frontend/src/pages/posts.tsx::AT_ONCE": {
+    "classification": "technical_constant",
+    "value": "9",
+    "justification": "posts shown before Show more. Changes no result"
   },
   "socio_sim/pictures/album.py::AUTOMATIC_TRIES": {
     "classification": "technical_constant",

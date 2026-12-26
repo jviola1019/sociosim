@@ -224,6 +224,10 @@ def test_product_named_like_markup_or_a_formula_stays_text(studio):
     for i, name in enumerate((MARKUP, FORMULA)):
         report["scenario"]["products"][i]["name"] = report["campaigns"][i]["product"] = name
         report["inputs"].append({"path": f"products.{i}.name", "label": "Product name", "value": name, "unit": "", "source": "entered", "note": ""})
+    feed = report["feed"]
+    feed["cards"] = [feed["cards"][0] | {"place": i, "by": name, "headline": name, "text": name, "picture": f"p{i}",
+                                         "ask": {"kind": "ship", "name": name}, "asked": ""} for i, name in enumerate((MARKUP, FORMULA))]
+    feed["everyone"].insert(0, {"post": None, "card": 1})
     keep(studio.live.store, report)
     asked = []
     for tab in ("summary", "feed", "marketing", "evidence", "report"):
@@ -231,7 +235,7 @@ def test_product_named_like_markup_or_a_formula_stays_text(studio):
         page.on("dialog", lambda d: (asked.append(d.message), d.dismiss()))
         for name in (MARKUP, FORMULA):
             expect(page.get_by_text(name).first).to_be_visible()
-        assert page.locator("img").count() == 0
+        assert page.locator("img:not([src^='/static/photos/'])").count() == 0
     page = studio.open("/runs/trail/evidence")
     text = save(page, "Spreadsheet").path().read_text(encoding="utf-8-sig")
     found = [c for row in csv.reader(io.StringIO(text)) for c in row]
@@ -309,7 +313,7 @@ def test_printed_report_has_every_campaign(studio):
     expect(page.get_by_role("heading", level=1)).to_have_text([
         "Trail shoe launch", "Summary", "Feed, campaign 1, Trail shoe", "Marketing, campaign 1, Trail shoe",
         "Feed, campaign 2, Sock", "Marketing, campaign 2, Sock", "Evidence"])
-    expect(page.locator(".visits")).to_have_count(1)
+    expect(page.locator(".posts")).to_have_count(0)             # they are for scrolling, not for paper
     assert page.evaluate("[...document.querySelectorAll('[id]')].map(e => e.id).filter((x, i, all) => all.indexOf(x) !== i)") == []
 
 

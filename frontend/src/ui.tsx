@@ -13,6 +13,7 @@ export interface Studio {
   controls: Controls;
   preferences: Preferences;
   change: Change;
+  openPreferences: (at?: "pictures") => void;
   /** Show a message for a moment. With `undo` it has a button, and stays longer. */
   say: (text: string, undo?: () => void) => void;
   bar: HTMLElement | null;
@@ -72,6 +73,10 @@ const PATHS = {
   print: "M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z",
   sheet: "M4 5h16v14H4zM4 10h16M10 5v14",
   trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13",
+  heart: "M12 20s-7-4.4-7-9.6A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7 2.8C19 15.6 12 20 12 20z",
+  share: "M17 3l4 4-4 4M21 7H9a5 5 0 0 0-5 5v1M7 21l-4-4 4-4M3 17h12a5 5 0 0 0 5-5v-1",
+  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
 };
 
 export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
@@ -154,9 +159,10 @@ export interface FieldInput {
   "aria-invalid": true | undefined;
 }
 
-export function Field({ id: given, label, help, error, children }: {
+export function Field({ id: given, label, beside, help, error, children }: {
   id?: string;
   label: ReactNode;
+  beside?: ReactNode;           // at the end of the label's line
   help?: ReactNode;
   error?: string;
   children: (input: FieldInput) => ReactNode;
@@ -165,6 +171,7 @@ export function Field({ id: given, label, help, error, children }: {
   const about = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ");
   return (
     <div className="field">
+      {beside}
       <label htmlFor={id}>{label}</label>
       {help && <p className="help" id={`${id}-help`}>{help}</p>}
       {children({ id, "aria-describedby": about || undefined, "aria-invalid": error ? true : undefined })}

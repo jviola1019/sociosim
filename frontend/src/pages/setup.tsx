@@ -2,12 +2,14 @@
 import { type ReactNode, type SubmitEvent, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { get as ask, send, told } from "../api.ts";
-import type { Check, ControlInfo, Plan, Problem as Wrong } from "../api.gen.ts";
+import type { Card, Check, ControlInfo, Plan, Problem as Wrong } from "../api.gen.ts";
+import { AdCard } from "../card.tsx";
 import { Control, type Editing, EditingContext, Guesses, useEditing } from "../control.tsx";
 import { Crowd } from "../crowd.tsx";
 import { Draft } from "../draft.ts";
 import { count, currencyName, money } from "../format.ts";
-import { type PlanFile, controlPath, copyOf, filledIn, get, inAudience, inCurrency, itemName, items, placesOf, removeProduct, set, whatItBuys } from "../model.ts";
+import { type PlanFile, asTyped, controlPath, copyOf, filledIn, get, inAudience, inCurrency, itemName, items, newId, placesOf, removeProduct, set, whatItBuys } from "../model.ts";
+import { Picture, PictureButton, useTries } from "../picture.tsx";
 import { STEPS, go } from "../router.ts";
 import { Around, Field, Icon, Menu, More, Picks, Problem, Title, ToFix, Trouble, afterPress, currencyOptions, useStudio } from "../ui.tsx";
 import { ExchangeRate } from "./preferences.tsx";
@@ -350,11 +352,21 @@ export function useFilledIn(): PlanFile {
     .map((path) => ({ path, value: ours(path) }))), [file, controls, ours]);
 }
 
+/** The ad of a campaign, with what is typed right now. None for a moment after the campaign was added. */
+function useCard(draft: Draft, which: (campaign: PlanFile) => boolean): Card | undefined {
+  const { file, info } = useEditing(), place = items(file, "campaigns").findIndex(which);
+  const card = draft.check.cards.find((c) => c.whose === "yours" && c.place === place);
+  return card && asTyped(card, file, info(`campaigns.${place}.button`).choices);
+}
+
 /* ---- 1 Product ---- */
 
 function Product(props: StepProps) {
   const { file, currency } = useEditing();
   const at = `products.${props.shown.products}`;
+  const card = useCard(props.draft, (c) => (c.product ?? 0) === props.shown.products);
+  /** An app is not drawn, so it needs no description. One that was typed stays in reach. */
+  const drawn = (path: string) => get(file, `${at}.kind`) !== "app" || get(file, path) !== undefined;
   const price = get(file, `${at}.price_minor`), cost = get(file, `${at}.unit_cost_minor`);
   const aside = (
     <>
@@ -382,9 +394,35 @@ function Product(props: StepProps) {
         <Control path={`${at}.unit_cost_minor`} />
       </div>
       <Control key={`${at}.weekly_sales`} path={`${at}.weekly_sales`} />
+      <section className="fields looks" aria-labelledby="feed">
+        <div><h2 id="feed">How it looks in the feed</h2><p className="note">This changes the ad, not its results.</p></div>
+        <Control path="business" />
+        <Control path={`${at}.kind`} />
+        {drawn(`${at}.looks`) && <Control key={`${at}.looks`} path={`${at}.looks`} />}
+        {card ? <InUse key={at} card={card} /> : <p className="note">You can choose its picture once a campaign advertises it.</p>}
+      </section>
       <More title="Category" hint="sets the starting click rate"><Control path={`${at}.category`} /></More>
-      <AddOrRemove {...props} kind="products" first="name" fresh={() => ({})} />
+      {drawn(`${at}.words`) && <More title="Lettering" hint="words printed on the product"><Control key={at} path={`${at}.words`} /></More>}
+      <AddOrRemove {...props} kind="products" first="name" fresh={() => ({ picture: newId() })} />
     </Frame>
+  );
+}
+
+const MADE = { drawn: "Drawn on this computer", own: "Your photo", ours: "Comes with this example", scene: "Drawn around your photo" };
+
+/** The picture in use for a product, and the button that changes it. */
+function InUse({ card }: { card: Card }) {
+  const now = useTries(card.picture, card.asked), { answer: tries } = now;
+  const made = tries?.tries.find((t) => t.id === tries.show)?.made;
+  return (
+    <div className="in-use" role="group" aria-label="Picture">
+      <Picture card={card} now={now} />
+      <div>
+        <b>Picture</b>
+        <p className="note">{made ? MADE[made] : card.kind === "app" ? "A phone with your own words" : "The name, set large"}</p>
+        <PictureButton card={card} now={now} />
+      </div>
+    </div>
   );
 }
 
@@ -501,7 +539,8 @@ function Audience(props: StepProps) {
 function Advertising(props: StepProps) {
   const { file, currency, info } = useEditing();
   const full = useFilledIn(), crowd = useCrowd();
-  const at = `campaigns.${props.shown.campaigns}`;
+  const at = `campaigns.${props.shown.campaigns}`, shown = items(file, "campaigns")[props.shown.campaigns];
+  const card = useCard(props.draft, (c) => c === shown);
   const products = items(file, "products"), several = items(file, "campaigns").length > 1;
   /** Help for what all campaigns share, if there are several. */
   const shared = (path: string) => (several ? `${info(path).help} The same for every campaign.`.trim() : undefined);
@@ -543,6 +582,7 @@ function Advertising(props: StepProps) {
       <Control key={`${at}.weeks`} path={`${at}.weeks`} />
       <Control path="worth_it_if" help={shared("worth_it_if")} />
       {get(full, "worth_it_if") === "target" && <Control path="target_cost_minor" />}
+      <YourAd key={`${at}.ad`} at={at} card={card} />
       <More title="Clicks and purchases" hint="low, expected and high guesses">
         <p className="small soft">Pick a low and a high that the real rate is as likely to land between as outside.</p>
         <Guesses key={`${at}.click`} path={`${at}.click_rate`} />
@@ -567,6 +607,27 @@ function Advertising(props: StepProps) {
   );
 }
 
+/** The words of an ad, beside the ad as people will see it. */
+function YourAd({ at, card }: { at: string; card: Card | undefined }) {
+  const { file, currency, info, choose, error } = useEditing();
+  const button = `${at}.button`, { label, choices } = info(button);
+  return (
+    <section className="looks" aria-labelledby="your-ad">
+      <h2 id="your-ad">Your ad</h2>
+      <p className="note">These change the ad, not its results: SocioSim can't tell good wording from bad.</p>
+      <div className="your-ad">
+        <div className="fields">
+          <Control path={`${at}.headline`} />
+          <Control path={`${at}.text`} />
+          <Picks id={button} legend={label} error={error(button)} options={choices.map((c) => [c.value, c.name] as const)}
+            value={String(get(file, button) ?? choices.find((c) => c.name === card?.button)?.value)} onChange={(v) => choose(button, v)} />
+        </div>
+        <div role="group" aria-label="As people will see it">{card && <AdCard card={card} currency={currency} />}</div>
+      </div>
+    </section>
+  );
+}
+
 function WhichProduct({ path, names }: { path: string; names: string[] }) {
   const { file, info, choose, error } = useEditing();
   return (
@@ -585,7 +646,7 @@ function Rivals({ draft }: { draft: Draft }) {
   const rivals = items(file, "rivals");
   const put = (next: unknown[]) => draft.set({ ...draft.file, rivals: next }, 300);
   const add = () => {
-    flushSync(() => put([...rivals, { name: `Rival ${rivals.length + 1}` }]));
+    flushSync(() => put([...rivals, { name: `Rival ${rivals.length + 1}`, picture: newId() }]));
     document.getElementById(`rivals.${rivals.length}.budget_minor`)?.focus();
   };
   return (
@@ -599,6 +660,7 @@ function Rivals({ draft }: { draft: Draft }) {
               <Control path={`rivals.${i}.budget_minor`} help="Over the same weeks as your longest campaign." />
               <Control path={`rivals.${i}.max_cpm_minor`} />
             </div>
+            <Control path={`rivals.${i}.sells`} />
             <div>
               <button className="btn quiet" type="button" onClick={() => {
                 put(rivals.filter((_, j) => j !== i));

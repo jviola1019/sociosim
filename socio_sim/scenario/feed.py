@@ -66,6 +66,7 @@ class Shown(BaseModel):
 
 
 class Feed(BaseModel):
+    views: int                      # of posts and ads, by the simulated people
     posts: dict[str, Post]
     cards: list[Card]               # yours first, then the rivals'
     everyone: list[Shown]           # a fair sample of all views of posts, with each ad once
@@ -148,8 +149,8 @@ def build_feed(events: dict[str, list[dict]], visits: Iterable[SeenBy], cards: l
     people = Counter(item for item, _ in {(e["content_id"], e["actor_id"]) for e in events["impression"]})
     harmful = sorted((k for k, e in posts.items() if _harm(e) and people[k]), key=lambda k: -people[k])[:MOST_SHOWN]
     listed = dict.fromkeys([*sample, *(x.post for one in lists for x in one if x.post), *harmful])
-    return Feed(posts=_posts(events, posts, listed, people), cards=cards, everyone=everyone, visits=lists,
-                harmful=harmful)
+    return Feed(views=len(seen), posts=_posts(events, posts, listed, people), cards=cards, everyone=everyone,
+                visits=lists, harmful=harmful)
 
 
 def _posts(events: dict, posts: dict[str, dict], listed: Iterable[str], people: Counter) -> dict[str, Post]:

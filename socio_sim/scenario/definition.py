@@ -195,9 +195,10 @@ class AdCampaign(_Part):
         "Budget", 3, "Enter a budget, or 0 for no ads.", unit="money")]
     # None in these three: `feed.cards_of` fills them in.
     headline: Annotated[Upto40 | None, Control(
-        "Headline", 3, "Use at most 40 characters.", looks=True)] = None
+        "Headline", 3, "Use at most 40 characters.", looks=True,
+        help="Leave it empty to use the product name.")] = None
     text: Annotated[Upto125 | None, Control(
-        "Text", 3, "Use at most 125 characters.", looks=True)] = None
+        "Text", 3, "Use at most 125 characters.", looks=True, help="Optional.")] = None
     button: Annotated[Literal[tuple(BUTTONS)] | None, Control(
         "Button", 3, ONE_OF, looks=True, names=tuple(BUTTONS.values()))] = None
     budget_is: Annotated[Literal["total", "per_day"], Control(

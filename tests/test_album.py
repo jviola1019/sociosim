@@ -74,7 +74,7 @@ def opened(data_url):
 
 
 # -- drawing -----------------------------------------------------------------
-def test_one_try_is_drawn_and_shown(studio):
+def test_one_try_is_drawn_and_waits_until_somebody_looked_at_it(studio):
     assert studio.tries().model_dump() == {
         "tries": [], "show": None, "chosen": False, "drawing": None, "waiting": False, "error": None}
     studio.painter.go.clear()
@@ -84,7 +84,9 @@ def test_one_try_is_drawn_and_shown(studio):
     studio.painter.go.set()
     now = studio.drawn()
     [one] = now.tries
-    assert (one.made, one.letters, one.fine, one.earlier, now.show, now.chosen) == ("drawn", "", True, False, one.id, False)
+    assert (one.made, one.letters, one.fine, one.earlier, now.show, now.chosen) == ("drawn", "", True, False, None, False)
+    studio.album.choose("shoe", one.id)
+    assert (studio.tries().show, studio.tries().chosen) == (one.id, True)
     assert opened(studio.album.image(one.id)).size == (896, 1120)
     assert studio.album.image("none") is None
 
@@ -114,11 +116,11 @@ def test_three_tries_then_the_name(studio):
     assert [seed for _, seed in studio.painter.drawn] == [1, 2, 3]
 
 
-def test_the_first_fine_try_is_shown_and_ends_it(studio):
+def test_the_first_fine_try_ends_it(studio):
     studio.painter.letters = ["VAKA"]
     studio.album.draw_missing(cards()[:1])
     now = studio.drawn(ask=cards()[0].ask)
-    assert [t.fine for t in now.tries] == [False, True] and now.show == now.tries[1].id
+    assert [t.fine for t in now.tries] == [False, True] and now.show is None
 
 
 def test_draw_another_uses_the_next_seed_even_after_a_restart(studio):
@@ -176,11 +178,10 @@ def test_a_new_description_ends_the_drawing_of_the_old_one(studio):
     assert not only.earlier
 
 
-def test_a_choice_outlives_a_new_description_and_an_automatic_picture_does_not(studio):
+def test_a_choice_outlives_a_new_description(studio):
     studio.album.draw("shoe", SHOE)
     [gray] = studio.drawn().tries
-    changed = studio.tries(ask=RED)
-    assert changed.show is None and changed.tries[0].earlier
+    assert not gray.earlier and studio.tries(ask=RED).tries[0].earlier
     studio.album.choose("shoe", gray.id)
     assert (studio.tries(ask=RED).show, studio.tries(ask=RED).chosen) == (gray.id, True)
     studio.album.choose("shoe", None)
@@ -239,7 +240,7 @@ def test_the_photo_of_an_example_is_shown_while_it_fits(studio, tmp_path, monkey
     assert studio.tries(ask=RED).show == "trail-shoe" == studio.tries(ask=RED).tries[0].id
     studio.album.draw_missing(cards(looks="a gray shoe")[:1])
     own = studio.album.own("shoe", as_url(saved(Image.new("RGB", (40, 50), "red"), "PNG")))
-    assert studio.tries().show == own and not studio.painter.drawn
+    assert studio.tries().show == "trail-shoe" and studio.tries().tries[1].id == own and not studio.painter.drawn
 
 
 # -- own photos ----------------------------------------------------------------
@@ -258,13 +259,34 @@ def test_a_phone_photo_is_turned_upright_and_loses_its_place(studio):
     top, bottom = kept.convert("RGB").getpixel((448, 10)), kept.convert("RGB").getpixel((448, 1110))
     assert top[0] > 150 > top[2] and bottom[2] > 150 > bottom[0]
     now = studio.tries()
-    assert now.chosen and now.show == now.tries[0].id and now.tries[0].made == "own"
+    assert (now.show, now.chosen, [t.made for t in now.tries]) == (None, False, ["own"])       # kept, not used yet
 
 
-def test_a_small_photo_is_cut_and_not_blown_up_and_what_is_clear_turns_white(studio):
-    image = Image.new("RGBA", (300, 200), (0, 0, 0, 0))
+def test_a_small_photo_is_cut_and_not_blown_up(studio):
+    image = Image.effect_noise((300, 200), 90).convert("RGB")
     kept = opened(studio.album.image(studio.album.own("shoe", as_url(saved(image, "PNG"), "image/png"))))
-    assert kept.size == (160, 200) and min(kept.convert("RGB").getpixel((80, 100))) > 250
+    assert kept.size == (160, 200)
+
+
+@pytest.mark.parametrize("size, product, corner", [
+    ((3000, 1000), (100, 300, 2900, 700), (448, 5)), ((500, 2000), (100, 100, 400, 1900), (5, 560))])
+def test_a_product_on_a_plain_background_is_kept_whole(studio, size, product, corner):
+    """A shoe from the side is much wider than a post. What is see-through turns white."""
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    image.paste((200, 20, 20, 255), product)
+    kept = opened(studio.album.image(studio.album.own("shoe", as_url(saved(image, "PNG"), "image/png")))).convert("RGB")
+    assert kept.size == (896, 1120) and min(kept.getpixel(corner)) > 250
+    red = kept.getchannel("B").point(lambda v: 255 * (v < 128)).getbbox()
+    share = (red[2] - red[0]) / (red[3] - red[1])
+    assert share == pytest.approx((product[2] - product[0]) / (product[3] - product[1]), rel=.02)
+
+
+def test_empty_background_is_cut_so_that_the_product_stays_large(studio):
+    image = Image.new("RGB", (4200, 1400), "white")
+    image.paste((200, 20, 20), (1820, 420, 2380, 980))
+    kept = opened(studio.album.image(studio.album.own("shoe", as_url(saved(image, "PNG"))))).convert("RGB")
+    left, _, right, _ = kept.getchannel("B").point(lambda v: 255 * (v < 128)).getbbox()
+    assert kept.size == (896, 1120) and right - left == pytest.approx(448, abs=4)
 
 
 def huge_png():
@@ -304,22 +326,12 @@ def test_a_scene_is_shown_only_after_it_was_chosen(studio):
     [(asked, seed)], [given] = studio.painter.drawn, studio.painter.photos
     assert asked.startswith("Place this exact product on a mossy rock. Keep its shape") and seed == 1
     assert given.size == (400, 500) and given.getpixel((9, 9))[0] > 200
-    assert now.show == photo
+    assert now.show is None
     studio.album.choose("shoe", now.tries[1].id)
     assert studio.tries(ask=RED).show == now.tries[1].id
     studio.album.scene("shoe", photo, "on a mossy rock")
     studio.wait(lambda t: len(t.tries) == 3)
     assert [seed for _, seed in studio.painter.drawn] == [1, 2]             # another one of the same place
-
-
-def test_a_scene_alone_is_not_shown_by_itself(studio):
-    photo = studio.album.own("shoe", RED_PHOTO)
-    studio.album.scene("shoe", photo, "on a rock")
-    studio.drawn()
-    studio.store._change("DELETE FROM chosen")
-    assert studio.tries().show == photo
-    studio.store._change("DELETE FROM pictures WHERE made = 'own'")
-    assert studio.tries().show is None
 
 
 def test_a_scene_that_changed_the_lettering_says_what_differs(studio):

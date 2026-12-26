@@ -195,6 +195,7 @@ export interface Exposure {
 }
 
 export interface Feed {
+  views: number;
   posts: Record<string, Post>;
   cards: Card[];
   everyone: Shown[];
@@ -602,20 +603,6 @@ export interface Visit {
   hour: number;
   shown: number;
   ads_seen_in_run: number;
-  items: VisitItem[];
-}
-
-export interface VisitItem {
-  kind: "post" | "ad" | "rival";
-  id: string;
-  by: number;
-  topic: number | null;
-  media: string | null;
-  harm: string | null;
-  ai_made: boolean | null;
-  likes: number | null;
-  views: number | null;
-  hours_ago: number | null;
 }
 
 export interface WhatIf {

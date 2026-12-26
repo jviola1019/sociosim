@@ -41,10 +41,10 @@ def drawn(live, of="shoe", asked=ASKED):
 
 def test_draw_another_look_at_it_and_choose_it(live):
     live.ok("POST", "/api/pictures/of/shoe/draw", SHOE.model_dump())
-    first = drawn(live)
+    assert drawn(live)["show"] is None                                      # until somebody chose it
     live.ok("POST", "/api/pictures/of/shoe/draw", SHOE.model_dump())
     both = drawn(live)["tries"]
-    assert len(both) == 2 and first["show"] == both[0]["id"]
+    assert len(both) == 2
     live.ok("PUT", "/api/pictures/of/shoe", {"show": both[1]["id"]})
     assert (tries(live)["show"], tries(live)["chosen"]) == (both[1]["id"], True)
     assert live.ok("GET", f"/api/pictures/{both[1]['id']}")["image"].startswith("data:image/webp;base64,UklG")
@@ -70,10 +70,10 @@ def test_what_makes_no_sense_is_refused(live, method, path, body, status):
     assert answer[0] == status and answer[1]["error"]
 
 
-def test_own_photo_is_kept_and_shown(live):
+def test_own_photo_is_kept_until_somebody_uses_it(live):
     live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})
     [one] = tries(live)["tries"]
-    assert one["made"] == "own" and tries(live)["show"] == one["id"]
+    assert one["made"] == "own" and (tries(live)["show"], tries(live)["chosen"]) == (None, False)
     status, answer = live("POST", "/api/pictures/of/shoe/own", {"image": "data:image/jpeg;base64,aGVsbG8="})
     assert (status, answer) == (422, {"error": "Choose a JPEG, PNG or WebP picture."})
 
@@ -100,7 +100,7 @@ def test_a_scene_needs_a_photo_of_this_product(live):
     own = live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})["id"]
     live.ok("POST", "/api/pictures/of/shoe/scene", {"photo": own, "where": "on a rock"})
     now = drawn(live)
-    assert [t["made"] for t in now["tries"]] == ["drawn", "own", "scene"] and now["show"] == own
+    assert [t["made"] for t in now["tries"]] == ["drawn", "own", "scene"] and now["show"] is None
 
 
 def test_a_scene_without_its_parts_says_what_is_missing(start, tmp_path, monkeypatch):
@@ -117,7 +117,8 @@ def test_a_finished_run_draws_what_has_no_picture_yet(live):
     run = live.run(file)
     [yours, rival] = run["report"]["feed"]["cards"]
     for card in (yours, rival):
-        assert drawn(live, card["picture"], card["asked"])["show"]
+        [one] = drawn(live, card["picture"], card["asked"])["tries"]
+        assert one["made"] == "drawn" and one["fine"]
     assert [p.split(".")[0] for p, _ in live.painter.drawn] == ["Shoe", "a blue shoe"]
     live.run(run["plan"])                                                   # the same plan again: nothing to do
     time.sleep(.1)
@@ -155,8 +156,8 @@ def test_how_many_are_saved_and_delete_them(live):
 def test_delete_everything_deletes_pictures_and_keeps_the_parts(live, tmp_path):
     (tmp_path / "parts").mkdir()
     (tmp_path / "parts" / "model").write_text("large")
-    live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})
-    data = base64.b64decode(live.ok("GET", f"/api/pictures/{tries(live)['show']}")["image"].partition(",")[2])
+    own = live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})["id"]
+    data = base64.b64decode(live.ok("GET", f"/api/pictures/{own}")["image"].partition(",")[2])
     assert data in live.store.path.read_bytes()
     live.ok("POST", "/api/clear", {"confirm": "delete everything"})
     assert live.ok("GET", "/api/pictures")["count"] == 0 and data not in live.store.path.read_bytes()
@@ -164,8 +165,8 @@ def test_delete_everything_deletes_pictures_and_keeps_the_parts(live, tmp_path):
 
 
 def test_the_backup_has_the_pictures(live, tmp_path):
-    live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})
-    shown = tries(live)["show"]
+    shown = live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})["id"]
+    live.ok("PUT", "/api/pictures/of/shoe", {"show": shown})
     (tmp_path / "copy.db").write_bytes(live.raw("GET", "/api/backup", headers={})[1])
     copy = RunStore(tmp_path / "copy.db")
     assert copy.chosen_picture("shoe") == (True, shown) and copy.picture(shown) == live.store.picture(shown)

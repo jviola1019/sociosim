@@ -182,15 +182,23 @@ def test_a_harmful_post_has_no_words_and_only_photo_and_video_posts_have_a_photo
         assert (p.photo is not None) == (p.media != "text" and p.harm is None) == (p.alt is not None)
 
 
-def test_a_visit_lists_everything_in_the_order_seen(trail):
+def test_a_visit_lists_everything_in_the_order_seen(trail, trail_run):
+    seen = trail_run[1].result.log.by_kind("impression")
     assert len(trail.feed.visits) == len(trail.visits) == 3 and trail.feed.cards == cards_of(trail.scenario)
     for visit, shown in zip(trail.visits, trail.feed.visits, strict=True):
         assert len(shown) == min(visit.shown, 24)
-        for old, new in zip(visit.items, shown):
-            assert new.post == (old.id if old.kind == "post" else None)
-            assert new.card == (old.by if old.kind == "ad" else None)
-            if new.post:
-                assert (new.post in trail.feed.posts)
+        then = sorted((e for e in seen if (e["actor_id"], e["tick"]) == (visit.person, visit.hour)),
+                      key=lambda e: e["data"]["position"])
+        assert [x.post or "ad-c0" for x in shown] == [
+            e["content_id"] if e["content_id"] in trail.feed.posts else e["content_id"].rpartition("-")[0]
+            for e in then[:24]]
+        assert any(x.card == 0 for x in shown)
+
+
+def test_one_in_how_many_views_was_your_ad(trail, trail_run):
+    assert trail.feed.views == len(trail_run[1].result.log.by_kind("impression"))
+    yours = sum(trail.campaigns[0].exposure.seen)
+    assert yours / trail.feed.views == pytest.approx(trail.shares.ads) and round(trail.feed.views / yours) == 33
     listed = {x.post for part in (trail.feed.everyone, *trail.feed.visits) for x in part if x.post} | set(trail.feed.harmful)
     assert listed == set(trail.feed.posts)
 

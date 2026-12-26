@@ -67,15 +67,15 @@ function Locked({ refused, open }: { refused: boolean; open: () => Promise<void>
 function Shell({ settings, controls }: Opened) {
   const route = useRoute();
   const [preferences, change, unsaved, startAgain] = usePreferences(settings.preferences);
-  const [panel, setPanel] = useState(false);
+  const [panel, setPanel] = useState<boolean | "pictures">(false);      // open, and where
   const [emptied, setEmptied] = useState(0);      // how often everything was deleted
   const [message, setMessage] = useState<Message | null>(null);
   const [bar, setBar] = useState<HTMLElement | null>(null), [tabs, setTabs] = useState<HTMLElement | null>(null);
   const main = useRef<HTMLElement>(null);
   const say = useCallback((text: string, undo?: () => void) =>
     setMessage((last) => (text ? { text, undo, n: (last?.n ?? 0) + 1 } : null)), []);
-  const gone = useCallback(() => setMessage(null), []);
-  const studio = useMemo(() => ({ controls, preferences, change, say, bar, tabs }), [controls, preferences, change, say, bar, tabs]);
+  const gone = useCallback(() => setMessage(null), []), openPreferences = useCallback((at?: "pictures") => setPanel(at ?? true), []);
+  const studio = useMemo(() => ({ controls, preferences, change, openPreferences, say, bar, tabs }), [controls, preferences, change, openPreferences, say, bar, tabs]);
 
   const going = useGoing(route, say);
 
@@ -89,7 +89,7 @@ function Shell({ settings, controls }: Opened) {
           {going && <a href={`#/jobs/${going.id}`}>Running {percent(going.progress)}</a>}
           <a href="#/" aria-current={route.page === "runs" ? "page" : undefined}>Runs</a>
         </nav>
-        <button className="icon prefs" type="button" aria-haspopup="dialog" onClick={() => setPanel(true)}>
+        <button className="icon prefs" type="button" aria-haspopup="dialog" onClick={() => openPreferences()}>
           <Icon name="gear" /><span>Preferences</span>
         </button>
       </header>

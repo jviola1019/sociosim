@@ -68,7 +68,7 @@ class Files:
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
     def part(self, path, to, what="Program", **more) -> Part:
-        body = FILES[path]
+        body = self.content[path]
         return Part(what=what, name=path[1:], license="MIT", source="https://example.org", url=self.base + path,
                     sha256=hashlib.sha256(body).hexdigest(), bytes=len(body), disk=len(body), to=to, **more)
 

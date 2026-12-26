@@ -31,6 +31,8 @@ export const oneOf = (currency: string): string => money(10 ** decimals(currency
 
 export const count = (n: number, digits = 0): string => show(n, exactly(digits));
 
+export const size = (bytes: number): string => (bytes >= 1e9 ? `${count(bytes / 1e9, 1)} GB` : `${count(bytes / 1e6, bytes < 1e7 ? 1 : 0)} MB`);
+
 /** Two digits that count, for an "about": 9,690 is 9,700. */
 export const roughly = (n: number): number => Number(n.toPrecision(2));
 

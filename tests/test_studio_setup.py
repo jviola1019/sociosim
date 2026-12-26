@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from tests.studio import BLANK, FILE, accessible
+from tests.studio import BLANK, FILE, accessible, as_typed
 
 expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
 
@@ -19,6 +19,11 @@ def setup(studio, file=BLANK, step="product", **options):
     plan_id = studio.live.plan(file)["id"]
     page = studio.open(f"/plans/{plan_id}/{step}", **options)
     return page, lambda: studio.live.ok("GET", f"/api/plans/{plan_id}")["file"]
+
+
+def bare(plan):
+    """Without the names that its pictures are kept under."""
+    return plan | {"products": [{k: v for k, v in p.items() if k != "picture"} for p in plan["products"]]}
 
 
 def is_saved(page):
@@ -59,9 +64,9 @@ def test_first_plan_without_opening_an_advanced_section(studio):
     on_next(page)
     heading(page, "Check it, then run it")
     assert page.locator("details[open]").count() == 0
-    assert plan() == {"name": "Trail shoe", "currency": "USD",
-                      "products": [{"name": "Trail shoe", "price_minor": 12900, "unit_cost_minor": 5400}],
-                      "audience": {"people": 50000}, "campaigns": [{"budget_minor": 500000}]}
+    assert bare(plan()) == {"name": "Trail shoe", "currency": "USD",
+                            "products": [{"name": "Trail shoe", "price_minor": 12900, "unit_cost_minor": 5400}],
+                            "audience": {"people": 50000}, "campaigns": [{"budget_minor": 500000}]}
 
 
 def test_every_control_is_on_some_step(studio):
@@ -249,7 +254,7 @@ def test_changing_currency_asks_before_it_converts(studio):
     expect(currency).to_be_focused()
     expect(page.get_by_label("Price", exact=True)).to_have_value("25")
     is_saved(page)
-    assert (plan()["products"][0], plan()["campaigns"][0]["budget_minor"]) == (
+    assert (bare(plan())["products"][0], plan()["campaigns"][0]["budget_minor"]) == (
         {"name": "Shoe", "price_minor": 2500, "unit_cost_minor": 1000}, 12_500)
     currency.select_option("JPY")
     ask.get_by_role("button", name="Keep the numbers").click()
@@ -271,13 +276,14 @@ def test_imported_file_with_three_products_shows_and_keeps_all(studio):
     page.get_by_label("Runs for").fill("2")
     on_next(page)
     heading(page, "Check it, then run it")
-    kept = plan()
+    kept = bare(plan())
     assert kept["products"] == THREE["products"]
     assert kept["campaigns"] == [THREE["campaigns"][0], {**THREE["campaigns"][1], "weeks": 2}, THREE["campaigns"][2]]
 
 
 def test_removing_a_product_can_be_undone(studio):
     page, plan = setup(studio, THREE)
+    before = plan()
     page.get_by_role("radio", name="Sock").check()
     remove = page.get_by_role("button", name="Remove Sock")
     expect(remove).to_have_accessible_description("Its campaign goes with it.")
@@ -291,7 +297,7 @@ def test_removing_a_product_can_be_undone(studio):
     undo.click()
     expect(page.get_by_role("radio", name="Sock")).to_be_visible()
     is_saved(page)
-    assert plan() == THREE
+    assert plan() == before
 
 
 def test_removing_a_product_says_what_happens_to_its_campaigns(studio):
@@ -331,7 +337,7 @@ def test_adding_products_campaigns_and_rivals(studio):
     is_saved(page)
     kept = plan()
     assert kept["campaigns"][1] == {"product": 1, "budget_minor": 1000}
-    assert kept["rivals"] == [{"name": "Rival 1", "budget_minor": 2000}]
+    assert as_typed(kept)["rivals"] == [{"name": "Rival 1", "budget_minor": 2000}]
     page.get_by_role("button", name="Remove Rival 1").click()
     is_saved(page)
     assert plan()["rivals"] == []
@@ -408,7 +414,7 @@ def test_a_name_is_only_ever_text(studio):
     page, _ = setup(studio, {**THREE, "name": name, "products": [{"name": name, "price_minor": 1}, *THREE["products"][1:]]})
     expect(page.get_by_role("banner").get_by_text(name)).to_be_visible()
     expect(page.get_by_role("radio", name=name)).to_be_visible()
-    assert page.locator("main b", has_text="Shoe").count() == 0
+    assert page.locator("main b", has_text=re.compile("^Shoe$")).count() == 0
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
@@ -434,3 +440,60 @@ def test_says_how_the_low_and_high_guesses_are_read(studio):
     page.goto(page.url.replace("advertising", "review"))
     expect(page.locator("main")).to_contain_text(
         "A real rate lands between its low and high guess half of the time. This is our assumption.")
+
+
+def test_the_ad_changes_while_typing_and_the_estimate_does_not(studio):
+    page, plan = setup(studio, FILE, "advertising")
+    ad, buys = page.get_by_role("group", name="As people will see it"), page.locator(".aside")
+    expect(ad.locator(".post")).to_contain_text("ShoeSponsored")
+    expect(ad.locator(".offer")).to_have_text("Shoe$50Shop now")
+    expect(page.get_by_role("group", name="Button").get_by_role("radio", name="Shop now")).to_be_checked()
+    before = buys.inner_text()
+    page.get_by_label("Headline").press_sequentially("Made for mud")
+    expect(ad.locator(".offer")).to_have_text("Made for mud$50Shop now")
+    expect(page.get_by_text("Saving", exact=True)).to_be_attached()                 # not saved yet, and shown already
+    expect(page.get_by_label("Headline")).to_have_accessible_description("Leave it empty to use the product name. 12 of 40")
+    page.get_by_label("Text", exact=True).fill("Light, with a deep grip.")
+    expect(ad.locator(".says")).to_have_text("Light, with a deep grip.")
+    page.get_by_role("radio", name="Book now").check()
+    expect(ad.locator(".offer i")).to_have_text("Book now")
+    is_saved(page)
+    assert buys.inner_text() == before
+    kept = plan()["campaigns"][0]
+    assert (kept["headline"], kept["text"], kept["button"]) == ("Made for mud", "Light, with a deep grip.", "book")
+    page.get_by_label("Headline").fill(" ")
+    page.get_by_label("Headline").blur()
+    expect(ad.locator(".offer b")).to_have_text("Shoe")
+    is_saved(page)
+    assert "headline" not in plan()["campaigns"][0]                                 # emptied: taken out of the plan
+
+
+def test_a_headline_of_41_characters_says_what_to_do(studio):
+    page, plan = setup(studio, FILE, "advertising")
+    headline, long = page.get_by_label("Headline"), "x" * 41
+    headline.fill(long)
+    expect(page.get_by_text("41 of 40")).to_be_visible()
+    headline.blur()
+    expect(page.locator(".err", has_text="Use at most 40 characters.")).to_be_visible()
+    is_saved(page)
+    expect(headline).to_have_value(long)                                            # not cut
+    assert plan()["campaigns"][0]["headline"] == long
+    on_next(page)
+    expect(page.get_by_role("group", name="Fix 1 thing to continue")).to_be_visible()
+    headline.fill("Made for mud")
+    on_next(page)
+    heading(page, "Check it, then run it")
+    expect(page.get_by_role("region", name="How the ads look")).to_contain_text("HeadlineMade for mud")
+
+
+def test_an_app_needs_no_description_and_keeps_one_that_was_typed(studio):
+    page, plan = setup(studio, FILE)
+    looks, app = page.get_by_label("What does it look like?"), page.get_by_role("radio", name="App or website")
+    app.check()
+    expect(looks).to_have_count(0)
+    page.get_by_role("radio", name="Something you ship").check()
+    looks.fill("a gray shoe")
+    app.check()
+    expect(looks).to_have_value("a gray shoe")
+    is_saved(page)
+    assert plan()["products"][0]["looks"] == "a gray shoe"

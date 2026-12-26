@@ -19,6 +19,7 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
+import numpy as np
 from PIL import Image, ImageOps
 from pydantic import BaseModel
 
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
 
 SIZE = (896, 1120)
 MOST_PIXELS = 40_000_000
+PLAIN = 12                      # how much a plain background may vary along an edge, of 255
 AUTOMATIC_TRIES = 3
 PHOTOS = Path(__file__).parents[1] / "web" / "static" / "photos"
 _WORDS = Path(__file__).parents[1] / "data" / "post_words.json"
@@ -94,9 +96,9 @@ class Album:
                 for description, file in _ours().items() if description == asked or Path(file).stem == choice]
         kept = [Try(id=p["id"], made=p["made"], letters=p["letters"], fine=p["fine"],
                     earlier=p["made"] == "drawn" and p["asked"] != asked) for p in self._store.pictures(of)]
-        best = [*(t for t in kept if t.made == "own"), *ours,
-                *(t for t in kept if t.made == "drawn" and t.fine and not t.earlier)]
-        return Tries(tries=ours + kept, show=choice if chosen else best[0].id if best else None, chosen=chosen,
+        # All others wait until somebody looked at them: 14 of 50 had lettering the reader missed.
+        # docs/superpowers/specs/evidence/2026-12-26-pictures/trial.md
+        return Tries(tries=ours + kept, show=choice if chosen else ours[0].id if ours else None, chosen=chosen,
                      drawing=drawing, waiting=job is not None and drawing is None, error=error)
 
     def image(self, picture: str) -> str | None:
@@ -118,11 +120,9 @@ class Album:
         self._store.choose_picture(of, picture)
 
     def own(self, of: str, data_url: str) -> str:
-        """Keep a person's photo and show it. ValueError with a reason if it can't be used."""
-        picture = self._store.save_picture(of, asked="", made="own", seed=0, letters="", fine=True,
-                                           image=_as_webp(_upright(data_url)))
-        self._store.choose_picture(of, picture)
-        return picture
+        """Keep a person's photo. ValueError with a reason if it can't be used."""
+        return self._store.save_picture(of, asked="", made="own", seed=0, letters="", fine=True,
+                                        image=_as_webp(_upright(data_url)))
 
     # -- the line ----------------------------------------------------------
     def draw(self, of: str, ask: Ask) -> None:
@@ -131,8 +131,7 @@ class Album:
         self._first(_Job(of, fingerprint(ask), prompt(ask), 1, ask.words))
 
     def scene(self, of: str, photo: str, where: str) -> None:
-        """Draw a person's own photo of this product in another place. It is never shown before
-        somebody chose it. LookupError if `photo` is something else."""
+        """Draw a person's own photo of this product in another place. LookupError if `photo` is something else."""
         if not any(p["id"] == photo and p["made"] == "own" for p in self._store.pictures(of)):
             raise LookupError(photo)
         _need(self.installer, "pictures")
@@ -300,5 +299,28 @@ def _upright(data_url: str) -> Image.Image:
         raise ValueError("This picture is damaged. Choose another one.") from None
     flat = Image.new("RGBA", image.size, "white")
     flat.alpha_composite(image)
-    unit = min(image.width / SIZE[0], image.height / SIZE[1], 1)
-    return ImageOps.fit(flat.convert("RGB"), (max(1, round(SIZE[0] * unit)), max(1, round(SIZE[1] * unit))))
+    photo = _with_room(flat.convert("RGB"))
+    unit = min(photo.width / SIZE[0], photo.height / SIZE[1], 1)
+    return ImageOps.fit(photo, (max(1, round(SIZE[0] * unit)), max(1, round(SIZE[1] * unit))))
+
+
+def _plain(*parts: np.ndarray) -> bool:
+    return all(part.reshape(-1, 3).std(axis=0).max() <= PLAIN for part in parts)
+
+
+def _with_room(photo: Image.Image) -> Image.Image:
+    """A wide or tall photo whose product would be cut gets more of its background, if that is plain."""
+    small = photo.copy()
+    small.thumbnail(SIZE)
+    dots, wide, high = np.asarray(small), *small.size
+    above, beside = max(0, round(wide * SIZE[1] / SIZE[0]) - high), max(0, round(high * SIZE[0] / SIZE[1]) - wide)
+    if above:
+        cut = max(1, (wide - round(high * SIZE[0] / SIZE[1])) // 2)
+        edges, lost = (dots[0], dots[-1]), (dots[:, :cut], dots[:, wide - cut:])
+    else:
+        cut = max(1, (high - round(wide * SIZE[1] / SIZE[0])) // 2)
+        edges, lost = (dots[:, 0], dots[:, -1]), (dots[:cut], dots[high - cut:])
+    if _plain(*lost) or not _plain(*edges):
+        return photo
+    return Image.fromarray(np.pad(
+        dots, ((above // 2, above - above // 2), (beside // 2, beside - beside // 2), (0, 0)), mode="edge"))
