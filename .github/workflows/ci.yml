@@ -48,7 +48,9 @@ jobs:
       - name: Security scans
         run: |
           bandit -q -r socio_sim -ll
-          pip-audit --skip-editable
+          # CVE-2026-137940: Pillow's ImageMath can crash on a crafted TIFF file, and no release fixes it yet.
+          # SocioSim never uses ImageMath and opens no TIFF: tests/test_picture_drawing.py keeps that true.
+          pip-audit --skip-editable --ignore-vuln CVE-2026-137940
       - name: License inventory
         run: python scripts/license_inventory.py
       - name: Build wheel + deep wheel QA

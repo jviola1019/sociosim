@@ -17,6 +17,9 @@ dependencies = [
     "fastapi>=0.168,<1",
     "uvicorn>=0.58,<1",
     "pydantic>=2.14,<3",
+    "pillow>=12.2",
+    # Reads lettering in drawn pictures. SocioSim draws only on Windows for now.
+    "onnxruntime>=1.32; platform_system == 'Windows'",
 ]
 
 [project.optional-dependencies]

@@ -1058,5 +1058,25 @@
     "classification": "technical_constant",
     "value": "2_000_000_000",
     "justification": "disk space left free after the download; also holds an archive while it is unpacked. Changes no result"
+  },
+  "socio_sim/pictures/draw.py::LONGEST_S": {
+    "classification": "technical_constant",
+    "value": "600",
+    "justification": "seconds until a drawing is ended; one takes 29 to 41 on the PC it was tried on. Changes no result"
+  },
+  "socio_sim/pictures/draw.py::STEPS": {
+    "classification": "technical_constant",
+    "value": "8",
+    "justification": "steps the picture model Z-Image-Turbo is made for. Changes no result"
+  },
+  "socio_sim/pictures/read.py::MIN_LETTERS": {
+    "classification": "scenario_assumption",
+    "value": "3",
+    "justification": "our assumption: shorter finds are not taken for lettering. Chosen after looking at the first pictures, then counted on 50 new ones (docs/superpowers/specs/evidence/2026-12-26-pictures/trial.md). Changes no result"
+  },
+  "socio_sim/pictures/read.py::MIN_SCORE": {
+    "classification": "scenario_assumption",
+    "value": "0.6",
+    "justification": "our assumption: finds with a lower score are not taken for lettering. Chosen after looking at the first pictures, then counted on 50 new ones (docs/superpowers/specs/evidence/2026-12-26-pictures/trial.md). Changes no result"
   }
 }
