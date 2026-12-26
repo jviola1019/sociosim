@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from tests.studio import FILE, accessible, keep, trail, trail_report
+from tests.studio import FILE, accessible, as_typed, keep, trail, trail_report
 from tests.test_studio_feed import SEEN_BY
 from tests.test_studio_setup import heading
 from tests.test_studio_summary import NEVER, two_campaigns
@@ -263,7 +263,7 @@ def test_saved_everything_file_reopens_as_the_same_plan(studio):
     page.get_by_label("Open a file").set_input_files(saved.path())
     heading(page, "What are you selling?")
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
-    assert studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"] == trail_report()["scenario"]
+    assert as_typed(studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]) == trail_report()["scenario"]
 
 
 # -- on paper

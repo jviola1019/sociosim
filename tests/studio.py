@@ -15,7 +15,7 @@ JSON = {"Content-Type": "application/json"}
 HOME = "Plan an ad campaign before you pay for it"       # the heading of the Runs page
 BLANK = {"currency": "USD", "products": [{}], "audience": {}, "campaigns": [{}]}
 FILE = {"name": "Small", "currency": "USD",
-        "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000}],
+        "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000, "picture": "shoe"}],
         "audience": {"people": 10_000}, "campaigns": [{"budget_minor": 25_000, "weeks": 1}],
         "run": {"simulated_people": 100, "repeat_check": False}}
 #: The trail shoe starter with 300 people. tests/test_report.py keeps it up to date.
@@ -25,6 +25,12 @@ TRAIL_REPORT = Path(__file__).parent / "data" / "trail_report.json"
 def trail_report():
     """A finished run as the server sends it, without running it."""
     return json.loads(TRAIL_REPORT.read_text(encoding="utf-8"))
+
+
+def as_typed(file):
+    """A plan without the names SocioSim keeps its pictures under."""
+    return {part: [{k: v for k, v in x.items() if k != "picture"} for x in value]
+            if part in ("products", "rivals") else value for part, value in file.items()}
 
 
 def judged_again(report):

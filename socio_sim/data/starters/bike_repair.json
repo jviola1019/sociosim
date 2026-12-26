@@ -5,6 +5,8 @@
   "products": [
     {
       "name": "Full bike service",
+      "kind": "service",
+      "looks": "a bicycle in a repair stand in a small workshop",
       "price_minor": 6500,
       "unit_cost_minor": 2800,
       "weekly_sales": 25
@@ -17,6 +19,9 @@
   "campaigns": [
     {
       "product": 0,
+      "headline": "Ready for spring",
+      "text": "Brakes, gears, chain and tires. Drop it off in the morning, ride home in the evening.",
+      "button": "book",
       "budget_minor": 150000,
       "budget_is": "total",
       "weeks": 4

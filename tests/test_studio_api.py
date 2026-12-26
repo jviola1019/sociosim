@@ -18,7 +18,7 @@ from socio_sim.scenario.definition import check_file
 from socio_sim.scenario.launches import Against, WhatIf
 from socio_sim.scenario.report import Report
 from socio_sim.storage import RunStore
-from tests.studio import BLANK, FILE, JSON
+from tests.studio import BLANK, FILE, JSON, as_typed
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -225,7 +225,23 @@ def test_file_with_three_products_and_two_campaigns_comes_back_whole(live):
                    "campaigns": [{"product": 2, "budget_minor": 1}, {"product": 0, "budget_minor": 2}],
                    "rivals": [{"name": "Rival", "budget_minor": 3}]}
     new = live.plan(file)
-    assert new["check"]["problems"] == [] and new["file"] == file
+    assert new["check"]["problems"] == [] and as_typed(new["file"]) == file
+
+
+def test_a_new_plan_gets_picture_names_and_keeps_those_it_has(live):
+    file = FILE | {"products": [{"name": "Shoe", "price_minor": 1, "picture": "mine"}, {"name": "Boot", "price_minor": 1}],
+                   "rivals": [{"name": "Rival", "budget_minor": 3}]}
+    first, second = live.plan(file), live.plan(file)
+    names = [x["picture"] for f in (first, second) for x in (*f["file"]["products"], *f["file"]["rivals"])]
+    assert names[0] == names[3] == "mine" and len(set(names)) == 5
+    assert [c["picture"] for c in first["check"]["cards"]] == [names[0], names[2]]
+
+
+def test_a_check_has_the_ads_as_people_will_see_them(live):
+    new = live.plan(BLANK)["check"]["cards"]
+    assert [(c["by"], c["price_minor"], c["ask"]) for c in new] == [("Your product", None, None)]
+    card, = live.plan(FILE | {"campaigns": [{"budget_minor": 1, "headline": "Go far"}]})["check"]["cards"]
+    assert (card["headline"], card["button"], card["price_minor"]) == ("Go far", "Shop now", 5000)
 
 
 @pytest.mark.parametrize("change,reason", [

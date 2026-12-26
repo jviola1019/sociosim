@@ -25,7 +25,8 @@ from socio_sim.engine import RunResult
 from socio_sim.pipeline import REPLAY_AGENT_LIMIT, Analysis
 from socio_sim.scenario.compile import (MAX_WEEKS, CompiledRun, longest_weeks,
                                         total_budget_minor)
-from socio_sim.scenario.definition import Control, Scenario
+from socio_sim.scenario.definition import Control, Scenario, iter_controls
+from socio_sim.scenario.feed import Feed, build_feed, cards_of
 from socio_sim.scenario.judge import Verdict, judge, judge_plan
 from socio_sim.scenario.launches import launches
 from socio_sim.scenario.money import CURRENCIES
@@ -207,6 +208,7 @@ class Report(BaseModel):
     visits: list[Visit]
     shares: Shares
     evidence: Evidence
+    feed: Feed | None = None        # None: saved before SocioSim kept posts
 
     @field_serializer("scenario")
     def _only_what_was_entered(self, s: Scenario) -> dict:
@@ -214,9 +216,15 @@ class Report(BaseModel):
         return s.model_dump(mode="json", exclude_unset=True)
 
 
+_LOOKS = [path for path, c in iter_controls() if c.looks] + ["products[].picture", "rivals[].picture"]
+_NOT_THE_PLAN = {"name": True, "run": True} | {path: True for path in _LOOKS if "[]" not in path} | {
+    part: {"__all__": {p.partition("[].")[2] for p in _LOOKS if p.startswith(part)}}
+    for part in ("products", "campaigns", "rivals")}
+
+
 def plan_hash(s: Scenario) -> str:
-    """The same for two runs of one plan, whatever their name, size and seed."""
-    text = json.dumps(s.model_dump(mode="json", exclude={"name", "run"}), sort_keys=True)
+    """The same for two runs of one plan, whatever their name, size and seed, and however the ads look."""
+    text = json.dumps(s.model_dump(mode="json", exclude=_NOT_THE_PLAN), sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -283,13 +291,13 @@ def build_report(s: Scenario, c: CompiledRun, a: Analysis, figures: dict) -> Rep
                              ages, result.config.n_ticks // 24, c.people_scale, 10 ** CURRENCIES[s.currency])
         return _campaign(s, c, result, figures, i, seen[k.id], match[k.id], ad_free[k.id], beside, exposure)
 
+    visits = _visits(events, sum(seen.values(), Counter()), sum(clicked.values(), Counter()), ages, interests)
     return Report(
         scenario=s, weeks=longest_weeks(s), weeks_simulated=min(longest_weeks(s), MAX_WEEKS),
         simulated_people=len(people), people_each=c.people_scale, plan=judge_plan(s, figures), saw=figures["people_reached"],
         campaigns=[campaign(i, k) for i, k in enumerate(yours)],
         products=figures["products"], inputs=inputs(s), people=People(age=ages, interest=interests),
-        visits=_visits(events, sum(seen.values(), Counter()), sum(clicked.values(), Counter()), ages, interests),
-        shares=_shares(events),
+        visits=visits, shares=_shares(events), feed=build_feed(events, visits, cards_of(s)),
         evidence=Evidence(events=len(result.log.events), fingerprint=result.manifest.stream_hash,
                           repeat=_repeat(a), moderation=_moderation(events),
                           by_age=_by_age(events, ages), sample=_sample(events)))
@@ -393,7 +401,8 @@ def inputs(s: Scenario) -> list[Input]:
             for name, filled in assumed_rates(s, c).items()}       # value, source, note
     found = []
     for path, control, value, entered in _entries(s):
-        if control.step == 5:       # the name, the size and the seed are about the run
+        # The name, the size and the seed are about the run. How an ad looks changes nothing.
+        if control.step == 5 or control.looks:
             continue
         source, note = "entered" if entered else "assumption", ""
         if path in ours:

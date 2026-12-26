@@ -1,0 +1,686 @@
+{
+ "topics": {
+  "local news": {
+   "for": [
+    "The new bus line starts on Monday. Finally a direct one.",
+    "Library stays open late from this week. Good decision.",
+    "They fixed the street lamp. Two years, but they fixed it.",
+    "The playground is open again and the line for the slide is long.",
+    "Someone planted flowers at the roundabout. I approve.",
+    "Big turnout at the spring clean. Forty bags!",
+    "The bakery on the corner is open again. Smells like old times.",
+    "New benches by the river. Tested one for an hour.",
+    "The night market is back. See you at the dumplings.",
+    "The lost cat is home again. Thank you to everyone who looked."
+   ],
+   "against": [
+    "The main road is closed again. Third time this month.",
+    "Nobody told us about the road works. Again.",
+    "The bus did not come. The next one did not come either.",
+    "They cut down the old tree by the school. Nobody asked us.",
+    "Parking at the station is a joke now.",
+    "The pool stays closed all summer. All summer.",
+    "Loud music from the square until two. On a Tuesday.",
+    "Another corner shop gone. That was the last one on our street.",
+    "The elevator at the station has been broken since spring.",
+    "Trash pickup skipped our street again."
+   ],
+   "photos": [
+    {
+     "file": "local_news_1.webp",
+     "words": "Closed again. Time for the long way round.",
+     "alt": "A wet street closed by a red and white barrier",
+     "asked": {
+      "prompt": "A wet city street closed off by a red and white striped barrier. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "local_news_2.webp",
+     "words": "Market day. Came for apples, left with four bags.",
+     "alt": "Crates of apples under a striped awning",
+     "asked": {
+      "prompt": "Wooden crates of red and green apples under a striped market awning. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "local_news_3.webp",
+     "words": "They painted the old bridge. It looks happy now.",
+     "alt": "A green footbridge over a small stream",
+     "asked": {
+      "prompt": "A small footbridge freshly painted green over a stream. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "local_news_4.webp",
+     "words": "First snow on our street. Nobody has walked on it yet.",
+     "alt": "A quiet street of houses under fresh snow",
+     "asked": {
+      "prompt": "A quiet street of houses under fresh snow at dawn. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "local_news_5.webp",
+     "words": "The fountain is running again.",
+     "alt": "A stone fountain on a small square",
+     "asked": {
+      "prompt": "A round stone fountain on a small town square in summer. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "local_news_6.webp",
+     "words": "So that is where all the leaves went.",
+     "alt": "A large pile of autumn leaves beside a path",
+     "asked": {
+      "prompt": "A huge pile of autumn leaves beside a park path. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "sports": {
+   "for": [
+    "Personal best this morning. My legs disagree.",
+    "What a save in the last minute. I am still shaking.",
+    "Our under-tens won their first game. The cake was bigger than the cup.",
+    "Signed up for the ten kilometers. No way back now.",
+    "Four of us, one court, two hours. Best evening this week.",
+    "The new coach lets the young ones play. Love it.",
+    "Rain, mud, two goals. Perfect Sunday.",
+    "First time up the climbing wall without stopping.",
+    "Season tickets are in the mail. Counting days.",
+    "Learned to swim at forty. Ask me how proud I am."
+   ],
+   "against": [
+    "We gave that one away in the last five minutes.",
+    "Three injuries before the season even starts.",
+    "Paid for the stream and watched a loading circle.",
+    "That was never a foul. Never.",
+    "The game moved to Monday night. Who has time on a Monday night?",
+    "New shirts, same defense.",
+    "The gym is full by six. All of it.",
+    "My knee says the running season is over.",
+    "Ninety minutes without one shot on goal.",
+    "Lost the final to a team with seven players."
+   ],
+   "photos": [
+    {
+     "file": "sports_1.webp",
+     "words": "First one here. Kickoff in an hour.",
+     "alt": "A ball on the white line of an empty field",
+     "asked": {
+      "prompt": "A plain white soccer ball on the white line of an empty grass field in the morning. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "sports_2.webp",
+     "words": "Nets are up. Summer can start.",
+     "alt": "A volleyball net on an empty beach",
+     "asked": {
+      "prompt": "A volleyball net on an empty sandy beach. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "sports_3.webp",
+     "words": "Early lane, no splashing. Yet.",
+     "alt": "An empty outdoor pool with lane ropes at sunrise",
+     "asked": {
+      "prompt": "An empty outdoor swimming pool with lane ropes at sunrise. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "sports_4.webp",
+     "words": "The mountain won. We are having soup.",
+     "alt": "A climbing rope and a helmet beside a bowl of soup",
+     "asked": {
+      "prompt": "A coiled climbing rope and a plain helmet beside a bowl of soup on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "sports_5.webp",
+     "words": "Saturday morning at its best.",
+     "alt": "A basketball on an empty outdoor court",
+     "asked": {
+      "prompt": "A plain orange basketball on an empty outdoor court in morning light. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "sports_6.webp",
+     "words": "Swept the ice ourselves.",
+     "alt": "An empty outdoor ice rink with a shovel",
+     "asked": {
+      "prompt": "An empty outdoor ice rink with a snow shovel leaning on the wooden boards. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "technology": {
+   "for": [
+    "Took it apart and it works again. Did not expect that.",
+    "Batteries that last two days. More of this, please.",
+    "Wrote a tiny script. It saves me an hour every Friday.",
+    "Old laptop, new disk, feels like a new machine.",
+    "My phone found my keys. We live in the future.",
+    "Printed a spare part at home and it fits.",
+    "The update fixed the one thing that bothered me. Thank you.",
+    "Turned off all notifications. It is so quiet.",
+    "Grandma called me on video today, all by herself.",
+    "Finally sorted ten years of photos. Found some gems."
+   ],
+   "against": [
+    "Another update, another button in a new place.",
+    "Why does a lamp need an account?",
+    "My headphones want an update before they play music.",
+    "The printer works for everyone in this house but me.",
+    "One more password with a capital, a number and a tear.",
+    "The app forgot who I am. So did the help page.",
+    "Three remotes and none of them turns it on.",
+    "Talked to a chat robot for twenty minutes. It was sorry.",
+    "Dropped it once. Once.",
+    "The smart doorbell rang all night. Nobody was there."
+   ],
+   "photos": [
+    {
+     "file": "technology_1.webp",
+     "words": "Took it apart. Let's see if it goes back together.",
+     "alt": "An opened laptop with screws beside it",
+     "asked": {
+      "prompt": "An opened laptop with its back cover off and small screws beside it on a desk. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "technology_2.webp",
+     "words": "It moves! Mostly in the wrong direction.",
+     "alt": "A small robot arm on a workbench",
+     "asked": {
+      "prompt": "A small orange robot arm on a wooden workbench. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "technology_3.webp",
+     "words": "Cable day. One of these must be the right one.",
+     "alt": "A drawer full of tangled cables",
+     "asked": {
+      "prompt": "An open wooden drawer full of tangled black and white cables. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "technology_4.webp",
+     "words": "My first circuit. The light even turns on.",
+     "alt": "A small circuit with a glowing red light",
+     "asked": {
+      "prompt": "A small breadboard circuit with colored wires and one glowing red LED. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "technology_5.webp",
+     "words": "Found the old camera. There is still film in it.",
+     "alt": "An old film camera on a wooden table",
+     "asked": {
+      "prompt": "An old unbranded film camera with a leather strap on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "technology_6.webp",
+     "words": "It is up. It is also stuck in a tree.",
+     "alt": "A small drone caught in the branches of a tree",
+     "asked": {
+      "prompt": "A small white drone caught in the branches of a tree. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "health": {
+   "for": [
+    "Cooked at home all week. Day five and still going.",
+    "Slept eight hours. Who is this person?",
+    "Walked to work every day this month. My shoes noticed.",
+    "My back is better. I can tie my own laces again.",
+    "First swim after the cast came off.",
+    "The dentist said there is nothing to do. Best sentence of the year.",
+    "Took the stairs. All six floors. Twice.",
+    "Our walking group has a name now. Still very slow.",
+    "A whole weekend outside. I feel human again.",
+    "The nurse remembered my name. Small thing, made my day."
+   ],
+   "against": [
+    "Two hours in a waiting room for a five minute talk.",
+    "Every article says something else about coffee.",
+    "On hold for forty minutes. The music is not relaxing.",
+    "Everyone at home has a cold. Everyone.",
+    "The next free appointment is in four months.",
+    "Planned a run. Took a nap. Woke up tired.",
+    "My new chair was supposed to help. It does not.",
+    "Allergy season came early. I sound like a trumpet.",
+    "Tried the green smoothie. Never again.",
+    "Forms, forms and one more form for the same clinic."
+   ],
+   "photos": [
+    {
+     "file": "health_1.webp",
+     "words": "Chopped everything I could find. Soup for days.",
+     "alt": "Sliced vegetables and a knife on a board",
+     "asked": {
+      "prompt": "Sliced carrots, peppers and leeks with a kitchen knife on a wooden board. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "health_2.webp",
+     "words": "The mat is out. That counts, right?",
+     "alt": "A yoga mat on a living room floor",
+     "asked": {
+      "prompt": "A blue yoga mat rolled out on a living room floor. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "health_3.webp",
+     "words": "Long way home today. Worth it.",
+     "alt": "A forest path in morning light",
+     "asked": {
+      "prompt": "A forest path with morning light between the trees. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "health_4.webp",
+     "words": "Day one on crutches. I am already fast.",
+     "alt": "A pair of crutches leaning beside a door",
+     "asked": {
+      "prompt": "A pair of crutches leaning on the wall beside a wooden door. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "health_5.webp",
+     "words": "Somebody left fruit in the office. Somebody is nice.",
+     "alt": "A bowl of fruit on an office table",
+     "asked": {
+      "prompt": "A bowl of bananas, apples and grapes on a white office table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "health_6.webp",
+     "words": "Six in the morning. The lake is mine.",
+     "alt": "A still lake with a wooden pier at sunrise",
+     "asked": {
+      "prompt": "A still lake with a wooden pier at sunrise. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "politics": {
+   "for": [
+    "Council meets at seven. Plenty of seats left.",
+    "Good turnout at the town hall tonight.",
+    "Asked my question at the meeting and got a straight answer.",
+    "The line was long and everyone was in a good mood.",
+    "Counted chairs, made coffee, met half the town. Nice evening.",
+    "The minutes are online the next day now. Thank you.",
+    "First time I stayed to the end of a council meeting. Worth it.",
+    "They read every letter out loud. Took an hour. Good hour.",
+    "My neighbor and I disagree on everything and shared a ride there.",
+    "The new meeting room has working microphones. Progress."
+   ],
+   "against": [
+    "Another meeting, another decision put off.",
+    "They read the questions and answered other ones.",
+    "Two hours about the agenda. None about what was on it.",
+    "The form to complain about forms is a long form.",
+    "Speaking time: two minutes. Waiting time: three hours.",
+    "The live stream had no sound. Again.",
+    "Same speech as last year, new tie.",
+    "They moved the meeting to ten in the morning. We work, you know.",
+    "So many flyers in the mailbox that I missed a real letter.",
+    "Everyone talked at once and then it was over."
+   ],
+   "photos": [
+    {
+     "file": "politics_1.webp",
+     "words": "Doors open at seven. Sit wherever you like.",
+     "alt": "An empty meeting room with a lectern",
+     "asked": {
+      "prompt": "An empty town meeting room with rows of chairs and a wooden lectern. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "politics_2.webp",
+     "words": "Pens are out, come and ask your questions.",
+     "alt": "A table with paper and pens outside a brick building",
+     "asked": {
+      "prompt": "A folding table with blank paper and pens outside a brick building. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "politics_3.webp",
+     "words": "All set up before breakfast.",
+     "alt": "A row of empty voting booths in a hall",
+     "asked": {
+      "prompt": "A row of plain white empty voting booths in a school gym. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "politics_4.webp",
+     "words": "The line starts here. Bring a book.",
+     "alt": "Rope posts in front of a large stone entrance",
+     "asked": {
+      "prompt": "Brass posts with a red rope in front of a large stone building entrance. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "politics_5.webp",
+     "words": "Someone baked for the whole council.",
+     "alt": "A tray of cookies on a long meeting table",
+     "asked": {
+      "prompt": "A tray of cookies and water glasses on a long wooden meeting table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "politics_6.webp",
+     "words": "Two hundred chairs. My arms know every one of them.",
+     "alt": "Stacks of folding chairs in a hall",
+     "asked": {
+      "prompt": "Tall stacks of folding chairs in an empty hall. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "entertainment": {
+   "for": [
+    "Watched it twice. Still finding new details.",
+    "The whole room sang the last song. Goosebumps.",
+    "Free concert in the park and the rain waited.",
+    "That ending! I need someone to talk to.",
+    "Our theater group sold out. All forty seats.",
+    "New season tonight. Snacks are ready.",
+    "Found my old guitar. It forgives me.",
+    "A book so good that I missed my stop.",
+    "The kids wrote a play. Three hours long. Loved every minute.",
+    "Open mic night and nobody booed. Success."
+   ],
+   "against": [
+    "Two hours long and it needed one.",
+    "They changed the ending. Why would you change the ending?",
+    "Tickets were gone in a minute. Every time.",
+    "The trailer was the whole movie.",
+    "Someone behind me explained the plot. All of it.",
+    "Canceled after one season. Of course.",
+    "Half the songs were new ones. We came for the old ones.",
+    "The book was better. The book is always better.",
+    "Twenty minutes of previews. I am older now.",
+    "Stood behind the tallest person in town. Nice hat, though."
+   ],
+   "photos": [
+    {
+     "file": "entertainment_1.webp",
+     "words": "Soundcheck before the doors open.",
+     "alt": "A microphone on an empty stage",
+     "asked": {
+      "prompt": "A microphone on a stand on an empty stage in warm light. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "entertainment_2.webp",
+     "words": "Do not call. The last episode is on.",
+     "alt": "A bowl of popcorn on a sofa in front of a TV",
+     "asked": {
+      "prompt": "A bowl of popcorn on a sofa in a dim living room with a glowing TV in the background. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "entertainment_3.webp",
+     "words": "Curtain up in ten minutes.",
+     "alt": "A red theater curtain seen from empty seats",
+     "asked": {
+      "prompt": "A closed red theater curtain seen from the empty front rows. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "entertainment_4.webp",
+     "words": "Rainy day, old records.",
+     "alt": "A record player beside a rainy window",
+     "asked": {
+      "prompt": "A record player with a black record beside a rainy window. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "entertainment_5.webp",
+     "words": "The puppets are ready. The puppeteer is not.",
+     "alt": "Two hand puppets on a wooden box",
+     "asked": {
+      "prompt": "Two simple felt hand puppets lying on a wooden box. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "entertainment_6.webp",
+     "words": "Best seat in town is free tonight.",
+     "alt": "Empty deck chairs in front of an outdoor screen",
+     "asked": {
+      "prompt": "Empty deck chairs on grass in front of a blank white outdoor cinema screen at dusk. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "finance": {
+   "for": [
+    "Paid off the last bit today. Small dance in the kitchen.",
+    "Made a list before shopping and came home with the list.",
+    "Found a forgotten gift card in a winter coat.",
+    "The tax form took one evening. I expected a week.",
+    "Sold the old bike. It is going to a good home.",
+    "First paycheck from the new job. Pizza for everyone.",
+    "The deposit came back in full. I had already said goodbye to it.",
+    "Fixed the washing machine for the price of a belt.",
+    "Our savings jar has a label now: the sea.",
+    "The bank called back. The same day!"
+   ],
+   "against": [
+    "Same basket, same shop, higher bill.",
+    "Read the small print. Twice. Still not sure.",
+    "A fee for paying the fee. Sure.",
+    "The letter about the rent came. I am not opening it today.",
+    "Canceled three subscriptions and found a fourth.",
+    "The car needs new brakes and so does my spending.",
+    "The transfer takes three days. What year is this?",
+    "Splitting the dinner bill almost ended a friendship tonight.",
+    "The refund is on its way. It has been on its way since May.",
+    "Coins everywhere, and none that fits the machine."
+   ],
+   "photos": [
+    {
+     "file": "finance_1.webp",
+     "words": "The coin jar is finally full. Counting tonight.",
+     "alt": "A jar of coins beside a notebook",
+     "asked": {
+      "prompt": "A glass jar full of coins beside a closed notebook on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "finance_2.webp",
+     "words": "Envelope evening. Wish me luck.",
+     "alt": "Envelopes and a cup of tea on a table",
+     "asked": {
+      "prompt": "Blank envelopes, a pen and a cup of tea on a kitchen table in lamp light. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "finance_3.webp",
+     "words": "A shoebox full of papers. This is fine.",
+     "alt": "A shoebox full of folded papers on a table",
+     "asked": {
+      "prompt": "A plain shoebox full of folded blank papers on a wooden table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "finance_4.webp",
+     "words": "Market stall money. Smells like strawberries.",
+     "alt": "A small cash box beside strawberries",
+     "asked": {
+      "prompt": "A small metal cash box beside baskets of strawberries on a market stall. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "finance_5.webp",
+     "words": "The piggy bank had a good run.",
+     "alt": "A broken piggy bank with coins on the floor",
+     "asked": {
+      "prompt": "A broken pink ceramic piggy bank with coins on a wooden floor. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "finance_6.webp",
+     "words": "Keys! After two years of looking.",
+     "alt": "House keys on the floor of an empty sunny room",
+     "asked": {
+      "prompt": "A set of house keys on the wooden floor of an empty sunny apartment. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  },
+  "lifestyle": {
+   "for": [
+    "First tomatoes from the balcony. All four of them.",
+    "Baked bread. Nobody got hurt.",
+    "Moved the couch to the window. Why did I wait three years?",
+    "Friends, soup, board games. Nobody looked at a phone.",
+    "The dog learned to wait at the door. For two seconds.",
+    "Repainted the kitchen. Only one wall is crooked.",
+    "Packed light for once. One bag, four days.",
+    "The plant I gave up on has a new leaf.",
+    "Old recipe from my aunt. Tastes like Sundays.",
+    "Cleaned out the hall closet. Found my other glove."
+   ],
+   "against": [
+    "Moved all the furniture. Moved it all back.",
+    "Weekend plans: laundry. Again.",
+    "The shelf is up. The shelf is down.",
+    "Cut my own hair. Wearing a hat until June.",
+    "One sock. There is always one sock.",
+    "The neighbors got a drum kit.",
+    "Followed the recipe exactly. We ordered pizza.",
+    "The cat prefers the box. The box!",
+    "Rain on every day I took off.",
+    "Ironed one shirt. Burned one shirt."
+   ],
+   "photos": [
+    {
+     "file": "lifestyle_1.webp",
+     "words": "Slow breakfast, no phone. Well, one photo.",
+     "alt": "Coffee and toast by a window",
+     "asked": {
+      "prompt": "A cup of coffee and toast on a small table by a window. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "lifestyle_2.webp",
+     "words": "Tomatoes on the balcony. Any day now.",
+     "alt": "Tomato plants on a balcony",
+     "asked": {
+      "prompt": "Tomato plants in clay pots on a sunny balcony. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "lifestyle_3.webp",
+     "words": "The puppy has chosen. It is no longer my chair.",
+     "alt": "A puppy asleep in an armchair",
+     "asked": {
+      "prompt": "A brown puppy asleep in a gray armchair. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "lifestyle_4.webp",
+     "words": "Three hours of sanding. Look at that table.",
+     "alt": "A bare wooden table in a workshop",
+     "asked": {
+      "prompt": "A freshly sanded wooden table with sandpaper on it in a garage workshop. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "lifestyle_5.webp",
+     "words": "The tent is up. The tent is up!",
+     "alt": "A small tent beside a lake in the evening",
+     "asked": {
+      "prompt": "A small orange tent beside a lake in the evening. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    },
+    {
+     "file": "lifestyle_6.webp",
+     "words": "Somebody got flowers today. From me, to me.",
+     "alt": "Wildflowers in a vase on a kitchen table",
+     "asked": {
+      "prompt": "A glass vase of wildflowers on a kitchen table. Casual photo, natural light, sharp focus, nobody in view, plain surfaces.",
+      "seed": 1
+     }
+    }
+   ]
+  }
+ },
+ "starters": [
+  {
+   "file": "trail-shoe.webp",
+   "alt": "A gray and orange trail running shoe",
+   "asked": {
+    "prompt": "a gray and orange trail running shoe with a deep rubber sole. Smooth unbranded solid-color surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
+    "seed": 1
+   }
+  },
+  {
+   "file": "veg-box.webp",
+   "alt": "A crate full of fresh vegetables",
+   "asked": {
+    "prompt": "What one delivery contains: a wooden crate full of fresh vegetables. Smooth unbranded solid-color surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
+    "seed": 1
+   }
+  },
+  {
+   "file": "bike-repair.webp",
+   "alt": "A bicycle in a repair stand in a workshop",
+   "asked": {
+    "prompt": "A tidy place where this is done, without people: a bicycle in a repair stand in a small workshop. Plain and unbranded. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
+    "seed": 1
+   }
+  }
+ ]
+}

@@ -45,6 +45,7 @@ class Control:
     when: str = ""
     help: str = ""
     names: tuple[str, ...] = ()     # of the choices, in their order
+    looks: bool = False             # only how an ad looks; never changes a result
 
 
 T = TypeVar("T", bound=Hashable)
@@ -67,6 +68,15 @@ Price = Annotated[int, Field(gt=0, le=2**53 - 1)]
 Ages = Annotated[list[Literal[tuple(AGE_GROUPS.tolist())]], AfterValidator(_no_repeats)]
 Interests = Annotated[list[Literal[TOPICS]], AfterValidator(_no_repeats)]
 Places = Annotated[list[Literal["US", "EU", "CN"]], Field(min_length=1), AfterValidator(_no_repeats)]
+Upto40 = Annotated[str, Field(max_length=40)]
+Upto100 = Annotated[str, Field(max_length=100)]
+Upto125 = Annotated[str, Field(max_length=125)]
+Upto200 = Annotated[str, Field(max_length=200)]
+ProductKind = Literal["ship", "subscription", "service", "app"]
+#: The name a picture is kept under. It stays when the product is renamed or the plan is copied.
+Picture = Annotated[str, Field(pattern=r"^[a-z0-9-]{1,40}$")]
+BUTTONS = {"shop": "Shop now", "learn": "Learn more", "sign_up": "Sign up", "book": "Book now",
+           "get_app": "Get the app"}
 
 
 class _Part(BaseModel):
@@ -85,6 +95,16 @@ class Product(_Part):
     weekly_sales: Annotated[int, Field(ge=0), Control(
         "Normal weekly sales", 1, "Enter a whole number, or 0 if you don't sell yet.", unit="a week",
         help="What you sell in a week without ads. Enter 0 if it is new.")] = 0
+    kind: Annotated[ProductKind, Control(
+        "What kind of product?", 1, ONE_OF, looks=True,
+        names=("Something you ship", "Subscription", "Service", "App or website"))] = "ship"
+    looks: Annotated[Upto200 | None, Control(
+        "What does it look like?", 1, "Use at most 200 characters.", looks=True,
+        help="Optional. Used to draw the picture.")] = None
+    words: Annotated[Upto40 | None, Control(
+        "Words printed on it", 1, "Use at most 40 characters.", advanced=True, looks=True,
+        help="Only if it really has words on it, such as a label.")] = None
+    picture: Picture | None = None
 
 
 class Audience(_Part):
@@ -172,6 +192,13 @@ class AdCampaign(_Part):
     product: Annotated[int, Field(ge=0), Control("Product", 3, "Choose a product.")] = 0
     budget_minor: Annotated[Minor, Control(
         "Budget", 3, "Enter a budget, or 0 for no ads.", unit="money")]
+    # None in these three: `feed.cards_of` fills them in.
+    headline: Annotated[Upto40 | None, Control(
+        "Headline", 3, "Use at most 40 characters.", looks=True)] = None
+    text: Annotated[Upto125 | None, Control(
+        "Text", 3, "Use at most 125 characters.", looks=True)] = None
+    button: Annotated[Literal[tuple(BUTTONS)] | None, Control(
+        "Button", 3, ONE_OF, looks=True, names=tuple(BUTTONS.values()))] = None
     budget_is: Annotated[Literal["total", "per_day"], Control(
         "Budget is", 3, ONE_OF, names=("In total", "Per day"))] = "total"
     weeks: Annotated[int, Field(ge=1, le=52), Control(
@@ -229,6 +256,10 @@ class Rival(_Part):
     max_cpm_minor: Annotated[Price | None, Control(
         "Most the rival would pay for 1,000 views", 3, "Enter a price above 0, or leave it empty.",
         advanced=True, unit="money", help="Leave empty to pay the going price.")] = None
+    sells: Annotated[Upto200 | None, Control(
+        "What do they sell?", 3, "Use at most 200 characters.", advanced=True, looks=True,
+        help="Used to draw the rival's ad.")] = None
+    picture: Picture | None = None
 
 
 class RunSize(_Part):
@@ -253,6 +284,9 @@ class Scenario(_Part):
     schema_version: Literal[1] = 1
     name: Annotated[Text, Control("Name", 5, "Enter a name.")]
     currency: Annotated[Literal[tuple(CURRENCIES)], Control("Currency", 1, "Choose a currency.")]
+    business: Annotated[Upto100 | None, Control(
+        "Business name", 1, "Use at most 100 characters.", looks=True,
+        help="Shown above your ad. Leave it empty to use the product name.")] = None
     goal: Annotated[Literal["sales", "sign_ups", "known"], Control(
         "What do you want from the ads?", 1, ONE_OF,
         names=("Sell more", "Get sign-ups", "Get known"))] = "sales"

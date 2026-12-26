@@ -8,7 +8,7 @@ from functools import cache
 import pytest
 
 from socio_sim.scenario import Scenario
-from tests.studio import FILE, HOME, accessible, keep, trail, trail_report
+from tests.studio import FILE, HOME, accessible, as_typed, keep, trail, trail_report
 from tests.test_report import report
 from tests.test_studio_running import begin
 from tests.test_studio_setup import THREE, heading, is_saved
@@ -90,7 +90,7 @@ def test_starter_opens_a_filled_in_plan(studio, starter):
     given = next(s["file"] for s in studio.live.ok("GET", "/api/controls")["starters"] if s["id"] == starter)
     expect(page.get_by_label("Product name")).to_have_value(given["products"][0]["name"])
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
-    assert studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"] == given
+    assert as_typed(studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]) == given
 
 
 def test_pressing_twice_starts_one_plan(studio):
@@ -336,7 +336,7 @@ def test_plan_saved_to_a_file_opens_again_unchanged(studio, tmp_path):
     page.get_by_label("Open a file").set_input_files(path)
     heading(page, "What are you selling?")
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
-    assert studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"] == file
+    assert as_typed(studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]) == file
 
 
 @pytest.mark.parametrize(("content", "why"), [

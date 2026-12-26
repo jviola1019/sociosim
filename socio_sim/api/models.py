@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, Field
 
 from socio_sim.scenario.definition import Problem, Text
+from socio_sim.scenario.feed import Card
 from socio_sim.scenario.launches import Against as Against      # answers of their own, sent as they are
 from socio_sim.scenario.launches import WhatIf as WhatIf
 from socio_sim.scenario.money import CURRENCIES
@@ -40,6 +41,7 @@ class ControlInfo(BaseModel):
     multiple_of: int | None
     max_length: int | None
     required: bool
+    looks: bool                     # only how an ad looks; never changes a result
     default: bool | int | float | str | list[str] | dict[str, float] | None
 
 
@@ -83,6 +85,7 @@ class Check(BaseModel):
     size_minutes: list[float]       # the same for each of the offered run sizes
     can_repeat: bool                # large runs are not run twice
     assumed: list[Input]            # what we fill in where nothing is entered
+    cards: list[Card]               # the ads as people will see them
     updated_at: float
 
 

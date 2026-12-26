@@ -49,15 +49,19 @@ class Reader:
             box = image.crop((max(0, (xs.start - edge) * sx), max(0, (ys.start - edge) * sy),
                               min(image.width, (xs.stop + edge) * sx),
                               min(image.height, (ys.stop + edge) * sy)))
-            if box.height > 1.5 * box.width:
-                box = box.rotate(90, expand=True)
-            chance = _ask(self._read, box.resize((max(48, round(48 * box.width / box.height)), 48)))
-            best = chance.argmax(1)
-            keep = (best > 0) & np.r_[True, best[1:] != best[:-1]]
-            if keep.any():
-                found.append(Seen("".join(self._signs[j] for j in best[keep]),
-                                  round(float(chance.max(1)[keep].mean()), 2)))
+            # Lettering along a bottle runs up or down it.
+            ways = [box.rotate(a, expand=True) for a in (90, -90)] if box.height > 1.5 * box.width else [box]
+            best = max(map(self._line, ways), key=lambda s: s.score)
+            if best.text:
+                found.append(best)
         return found
+
+    def _line(self, box: Image.Image) -> Seen:
+        chance = _ask(self._read, box.resize((max(48, round(48 * box.width / box.height)), 48)))
+        best = chance.argmax(1)
+        keep = (best > 0) & np.r_[True, best[1:] != best[:-1]]
+        return Seen("".join(self._signs[j] for j in best[keep]),
+                    round(float(chance.max(1)[keep].mean()), 2) if keep.any() else 0.0)
 
 
 def _ask(session, image: Image.Image) -> np.ndarray:

@@ -50,16 +50,6 @@ def small(**changes):
 
 
 @pytest.fixture(scope="module")
-def trail_run():
-    return simulated(read_scenario(EXAMPLE), verify_replay=False)
-
-
-@pytest.fixture(scope="module")
-def trail(trail_run):
-    return told(read_scenario(EXAMPLE), trail_run)
-
-
-@pytest.fixture(scope="module")
 def two():
     """Two campaigns, one for each half of the ages, and a rival."""
     return report(small(

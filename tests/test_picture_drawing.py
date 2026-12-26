@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from socio_sim.pictures import draw
 from socio_sim.pictures.ask import Ask, fingerprint, prompt
@@ -31,21 +31,16 @@ def test_commands_in_a_name_reach_the_program_as_plain_words():
 
 def test_every_kind_has_its_own_wording():
     bike = prompt(Ask(kind="ship", name="Racer", looks="a red bicycle"))
-    assert bike.startswith("a red bicycle. ") and "unbranded" in bike and "Racer" not in bike
+    assert bike.startswith("a red bicycle. ") and "unprinted" in bike and "Racer" not in bike
     assert prompt(Ask(kind="ship", name="Racer")).startswith("Racer. ")
     assert "a box of vegetables" in prompt(Ask(kind="subscription", name="x", looks="a box of vegetables"))
-    assert "without people" in prompt(Ask(kind="service", name="Bike repair"))
+    assert "nobody in view" in prompt(Ask(kind="service", name="Bike repair"))
 
 
 def test_words_on_the_product_are_asked_for_in_quotes():
     text = prompt(Ask(kind="ship", name="Coffee", looks="a paper bag", words='Harbor "Roast"'))
     assert 'with the words "Harbor Roast" printed on it' in text
     assert '""' not in prompt(Ask(kind="ship", name="Coffee", words="  ()  "))
-
-
-def test_an_app_is_never_drawn():
-    with pytest.raises(ValueError):
-        prompt(Ask(kind="app", name="Notes"))
 
 
 def test_one_picture_for_the_same_request():
@@ -168,6 +163,12 @@ def test_reader_on_the_real_models():
     text = " ".join(s.text for s in reader(sheet) if s.score >= .6).upper()
     assert "HARBOR" in text and "ROAST" in text and "GREEN CRATE" in text
     assert judge(reader(Image.new("RGB", (896, 1120), "white")), None) == (True, "")
+    for turned in (0, 90, -90):         # along the product, up a bottle, down a bottle
+        label = Image.new("RGB", (700, 160), "white")
+        ImageDraw.Draw(label).text((40, 20), "Casa Verde", "black", ImageFont.load_default(100))
+        page = Image.new("RGB", (896, 1120), "gray")
+        page.paste(label.rotate(turned, expand=True), (90, 90))
+        assert judge(reader(page), "Casa Verde") == (True, "Casa Verde"), turned
 
 
 # -- why CVE-2026-137940 of Pillow can't be reached (.github/workflows/ci.yml) -----

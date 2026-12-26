@@ -1078,5 +1078,10 @@
     "classification": "scenario_assumption",
     "value": "0.6",
     "justification": "our assumption: finds with a lower score are not taken for lettering. Chosen after looking at the first pictures, then counted on 50 new ones (docs/superpowers/specs/evidence/2026-12-26-pictures/trial.md). Changes no result"
+  },
+  "socio_sim/scenario/feed.py::MOST_SHOWN": {
+    "classification": "ui_formatting",
+    "value": "24",
+    "justification": "posts in each list of the Posts page; a sample spread evenly over all views. Changes no result"
   }
 }

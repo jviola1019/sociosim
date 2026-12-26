@@ -16,6 +16,20 @@ def pytest_configure(config):
     os.environ["SOCIOSIM_DATA"] = tempfile.mkdtemp(prefix="sociosim_test_")
 
 
+@pytest.fixture(scope="session")
+def trail_run():
+    """The example plan, simulated."""
+    from tests.test_report import EXAMPLE, read_scenario, simulated
+    return simulated(read_scenario(EXAMPLE), verify_replay=False)
+
+
+@pytest.fixture(scope="session")
+def trail(trail_run):
+    """Its report."""
+    from tests.test_report import EXAMPLE, read_scenario, told
+    return told(read_scenario(EXAMPLE), trail_run)
+
+
 @pytest.fixture
 def start(tmp_path):
     """start(**server options) -> Studio"""

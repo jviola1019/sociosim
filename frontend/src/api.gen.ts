@@ -3,6 +3,9 @@
 export interface AdCampaign {
   product?: number;
   budget_minor: number;
+  headline?: string | null;
+  text?: string | null;
+  button?: "shop" | "learn" | "sign_up" | "book" | "get_app" | null;
   budget_is?: "total" | "per_day";
   weeks?: number;
   market_cpm_minor?: number | null;
@@ -49,6 +52,13 @@ export interface AgeModeration {
   missed: number | null;
 }
 
+export interface Ask {
+  kind: "ship" | "subscription" | "service";
+  name: string;
+  looks: string | null;
+  words: string | null;
+}
+
 export interface Audience {
   places?: ("US" | "EU" | "CN")[];
   people: number;
@@ -89,6 +99,21 @@ export interface CampaignReport {
   exposure: Exposure;
 }
 
+export interface Card {
+  whose: "yours" | "rival";
+  place: number;
+  by: string;
+  headline: string;
+  text: string;
+  button: string;
+  price_minor: number | null;
+  labeled: boolean;
+  kind: "ship" | "subscription" | "service" | "app";
+  picture: string;
+  ask: Ask | null;
+  asked: string;
+}
+
 export interface Check {
   problems: Problem[];
   minutes: number;
@@ -96,6 +121,7 @@ export interface Check {
   size_minutes: number[];
   can_repeat: boolean;
   assumed: Input[];
+  cards: Card[];
   updated_at: number;
 }
 
@@ -127,6 +153,7 @@ export interface ControlInfo {
   multiple_of: number | null;
   max_length: number | null;
   required: boolean;
+  looks: boolean;
   default: boolean | number | string | string[] | Record<string, number> | null;
 }
 
@@ -165,6 +192,14 @@ export interface Exposure {
   views_by_age: number[][];
   most_by_day: number | null;
   repeats_after: number | null;
+}
+
+export interface Feed {
+  posts: Record<string, Post>;
+  cards: Card[];
+  everyone: Shown[];
+  visits: Shown[][];
+  harmful: string[];
 }
 
 export interface Headline {
@@ -296,6 +331,23 @@ export interface Platform {
   posts_per_visit?: number;
 }
 
+export interface Post {
+  by: number;
+  hour: number;
+  topic: number;
+  media: "text" | "image" | "video";
+  ai_made: boolean;
+  harm: string | null;
+  removed: number | null;
+  likes: number;
+  shares: number;
+  saw: number;
+  of: number | null;
+  words: string | null;
+  photo: string | null;
+  alt: string | null;
+}
+
 export interface Preferences {
   new_currency: "USD" | "EUR" | "GBP" | "AUD" | "BRL" | "CAD" | "CHF" | "CNY" | "CZK" | "DKK" | "HKD" | "HUF" | "IDR" | "ILS" | "INR" | "MXN" | "MYR" | "NOK" | "NZD" | "PHP" | "PLN" | "RON" | "SEK" | "SGD" | "THB" | "TRY" | "ZAR" | "JPY" | "KRW" | "ISK" | "KWD" | "BHD" | "JOD" | "OMR" | "TND";
   also_show: "USD" | "EUR" | "GBP" | "AUD" | "BRL" | "CAD" | "CHF" | "CNY" | "CZK" | "DKK" | "HKD" | "HUF" | "IDR" | "ILS" | "INR" | "MXN" | "MYR" | "NOK" | "NZD" | "PHP" | "PLN" | "RON" | "SEK" | "SGD" | "THB" | "TRY" | "ZAR" | "JPY" | "KRW" | "ISK" | "KWD" | "BHD" | "JOD" | "OMR" | "TND" | null;
@@ -315,6 +367,10 @@ export interface Product {
   price_minor: number;
   unit_cost_minor?: number | null;
   weekly_sales?: number;
+  kind?: "ship" | "subscription" | "service" | "app";
+  looks?: string | null;
+  words?: string | null;
+  picture?: string | null;
 }
 
 export interface ProductReport {
@@ -359,12 +415,15 @@ export interface Report {
   visits: Visit[];
   shares: Shares;
   evidence: Evidence;
+  feed: Feed | null;
 }
 
 export interface Rival {
   name: string;
   budget_minor: number;
   max_cpm_minor?: number | null;
+  sells?: string | null;
+  picture?: string | null;
 }
 
 export interface RunDetail {
@@ -432,6 +491,7 @@ export interface Scenario {
   schema_version?: 1;
   name: string;
   currency: "USD" | "EUR" | "GBP" | "AUD" | "BRL" | "CAD" | "CHF" | "CNY" | "CZK" | "DKK" | "HKD" | "HUF" | "IDR" | "ILS" | "INR" | "MXN" | "MYR" | "NOK" | "NZD" | "PHP" | "PLN" | "RON" | "SEK" | "SGD" | "THB" | "TRY" | "ZAR" | "JPY" | "KRW" | "ISK" | "KWD" | "BHD" | "JOD" | "OMR" | "TND";
+  business?: string | null;
   goal?: "sales" | "sign_ups" | "known";
   worth_it_if?: "pays" | "target";
   target_cost_minor?: number | null;
@@ -453,6 +513,11 @@ export interface Shares {
   ads: number;
   harmful: number;
   ai_made: number;
+}
+
+export interface Shown {
+  post: string | null;
+  card: number | null;
 }
 
 export interface Starter {
