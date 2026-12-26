@@ -126,6 +126,10 @@ def test_a_rate_is_read_the_way_people_write_it_and_never_cleared(studio):
         expect(drawer.get_by_text("Enter a rate above 0, such as 0.93.")).to_be_visible()
         expect(rate).to_have_value(odd)
         assert rate.get_attribute("aria-invalid") == "true"
+    rate.fill("1.085")                          # a dot pasted from an English page: 1,085 or 1085?
+    rate.blur()
+    expect(drawer.get_by_text("This could be 1,085 or 1085. Type it one of these ways.")).to_be_visible()
+    assert studio.live.ok("GET", "/api/preferences")["preferences"]["rates"]["USD/EUR"]["value"] == "0.935"
     rate.fill("0,9")
     expect(rate).not_to_have_attribute("aria-invalid", "true")
 

@@ -42,12 +42,12 @@ export function filledIn(file: PlanFile, controls: ControlInfo[], assumed: { pat
   return full;
 }
 
-/** Takes the product's own campaigns with it. One is always left. */
+/** Takes the product's own campaigns with it. If none would be left, they stay for the first product. */
 export function removeProduct<T extends { products: unknown[]; campaigns: { product?: number }[] }>(file: T, index: number): T {
   const left = file.campaigns.filter((c) => (c.product ?? 0) !== index)
     .map((c) => ({ ...c, product: (c.product ?? 0) - ((c.product ?? 0) > index ? 1 : 0) }));
-  const last = { ...file.campaigns.at(-1), product: 0 };
-  return { ...file, products: file.products.filter((_, i) => i !== index), campaigns: left.length ? left : [last] };
+  return { ...file, products: file.products.filter((_, i) => i !== index),
+    campaigns: left.length ? left : file.campaigns.map((c) => ({ ...c, product: 0 })) };
 }
 
 /** The same plan in another currency: the same numbers, or converted. */

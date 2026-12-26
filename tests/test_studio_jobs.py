@@ -3,6 +3,7 @@
 import os
 import subprocess
 import sys
+import threading
 import time
 
 import pytest
@@ -107,6 +108,22 @@ def test_second_run_is_refused_and_names_the_first(jobs):
     jobs.stop(job)
     wait(jobs, job)
     assert jobs.start_plan(plan(), None) != job                # the place is free at once
+
+
+def test_the_old_page_and_the_studio_share_the_one_place(jobs, monkeypatch):
+    go = threading.Event()
+    monkeypatch.setattr(jobs, "_run", lambda job_id, body: go.wait(30))
+    old = jobs.start("run", {})
+    for start in (lambda: jobs.start_plan(plan(), None), lambda: jobs.start("compare", {})):
+        with pytest.raises(Busy) as refused:
+            start()
+        assert (refused.value.job_id, str(refused.value)) == (old, "A simulation is still running. One run at a time.")
+    go.set()
+    wait(jobs, old)
+    new = jobs.start_plan(plan(), None)
+    with pytest.raises(Busy, match="Small is still running"):
+        jobs.start("run", {})
+    jobs.stop(new)
 
 
 def test_a_crash_is_reported_in_plain_words_and_frees_the_slot(jobs, store, monkeypatch):

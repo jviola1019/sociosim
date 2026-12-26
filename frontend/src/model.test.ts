@@ -21,8 +21,8 @@ test("removing a product keeps campaigns on theirs", () => {
     [{ product: 1 }, { product: 0 }]);
   const file = { products: ["A", "B"], campaigns: [{ weeks: 1 }, { product: 1, weeks: 2 }] };      // no product: the first
   assert.deepEqual(removeProduct(file, 0), { products: ["B"], campaigns: [{ product: 0, weeks: 2 }] });
-  assert.deepEqual(removeProduct({ products: ["A", "B"], campaigns: [{ product: 1, weeks: 2 }] }, 1),
-    { products: ["A"], campaigns: [{ product: 0, weeks: 2 }] });
+  assert.deepEqual(removeProduct({ products: ["A", "B"], campaigns: [{ product: 1, weeks: 2 }, { product: 1, weeks: 3 }] }, 1),
+    { products: ["A"], campaigns: [{ product: 0, weeks: 2 }, { product: 0, weeks: 3 }] });          // none would be left: all stay
 });
 
 const crowd = ["18-24", "25-34"].flatMap((age) => ["sports", "health"].map((interest) => ({ age, interest })));

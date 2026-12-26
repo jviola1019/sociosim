@@ -279,7 +279,10 @@ def test_imported_file_with_three_products_shows_and_keeps_all(studio):
 def test_removing_a_product_can_be_undone(studio):
     page, plan = setup(studio, THREE)
     page.get_by_role("radio", name="Sock").check()
-    page.get_by_role("button", name="Remove Sock").click()
+    remove = page.get_by_role("button", name="Remove Sock")
+    expect(remove).to_have_accessible_description("Its campaign goes with it.")
+    remove.click()
+    expect(page.get_by_text("Sock and its campaign removed")).to_be_visible()
     expect(page.get_by_label("Product name")).to_have_value("Lace")
     is_saved(page)
     assert [c.get("product") for c in plan()["campaigns"]] == [1, 0]        # still Lace and Shoe
@@ -289,6 +292,24 @@ def test_removing_a_product_can_be_undone(studio):
     expect(page.get_by_role("radio", name="Sock")).to_be_visible()
     is_saved(page)
     assert plan() == THREE
+
+
+def test_removing_a_product_says_what_happens_to_its_campaigns(studio):
+    ads = [{"product": 1, "budget_minor": 100}, {"product": 1, "budget_minor": 200}]
+    page, plan = setup(studio, THREE | {"campaigns": [*ads, {"product": 0, "budget_minor": 300}]})
+    expect(page.get_by_role("button", name="Remove Shoe")).to_have_accessible_description("Its campaign goes with it.")
+    page.get_by_role("radio", name="Lace").check()
+    expect(page.get_by_role("button", name="Remove Lace")).to_have_accessible_description("")
+    page.get_by_role("radio", name="Sock").check()
+    expect(page.get_by_text("Its 2 campaigns go with it.")).to_be_visible()
+
+    page, plan = setup(studio, THREE | {"campaigns": ads})      # none would be left, so they stay
+    page.get_by_role("radio", name="Sock").check()
+    expect(page.get_by_text("Its 2 campaigns will advertise Shoe instead.")).to_be_visible()
+    page.get_by_role("button", name="Remove Sock").click()
+    expect(page.get_by_text("Sock removed. Its 2 campaigns now advertise Shoe.")).to_be_visible()
+    is_saved(page)
+    assert plan()["campaigns"] == [{"product": 0, "budget_minor": 100}, {"product": 0, "budget_minor": 200}]
 
 
 def test_adding_products_campaigns_and_rivals(studio):

@@ -3,6 +3,7 @@
 import copy
 import json
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -202,10 +203,21 @@ def test_second_run_gets_409_with_the_job_going(live):
     assert (status, answer["job"]["id"], answer["error"]) == (
         409, job["id"], "Small is still running. One run at a time.")
     assert live.ok("GET", "/api/runs")["running"]["id"] == job["id"]
+    assert live("POST", "/api/run", {"n_agents": 60, "n_ticks": 24}) == (
+        409, {"error": "Small is still running. One run at a time."})           # the old page shows it as it is
     assert live.ok("POST", f"/api/job/{job['id']}/stop") == {"stopping": True}
     assert live.finish(job)["status"] == "stopped"
     assert live.ok("POST", f"/api/job/{job['id']}/stop") == {"stopping": False}
     assert live("POST", "/api/job/none/stop") == (404, {"error": "unknown job"})
+
+
+def test_a_plan_waits_for_a_run_of_the_old_page(live, monkeypatch):
+    go = threading.Event()
+    monkeypatch.setattr(JobRunner, "_run", lambda self, job_id, body: go.wait(30))
+    live.ok("POST", "/api/run", {"n_agents": 60, "n_ticks": 24})
+    status, answer = live("POST", f"/api/plans/{live.plan(FILE)['id']}/run")
+    go.set()
+    assert (status, answer["job"], answer["error"]) == (409, None, "A simulation is still running. One run at a time.")
 
 
 def test_file_with_three_products_and_two_campaigns_comes_back_whole(live):

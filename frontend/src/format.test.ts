@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Preferences } from "./api.gen.ts";
-import { amountInField, clock, count, day, decimals, inField, money, percent, plain, range, readNumber, roughly, second, toMinor } from "./format.ts";
+import { amountInField, clock, count, day, decimals, inField, money, percent, plain, range, readNumber, readRate, roughly, second, toMinor } from "./format.ts";
 
 const withRate = (pair: string, value: string): Preferences => ({
   new_currency: "USD", also_show: "EUR", theme: "system", motion: "system",
@@ -55,6 +55,12 @@ const typed: [string, string, number | null][] = [
   ["0.500", "de-DE", 0.5], ["1234.567", "de-DE", 1234.567], [".5", "en-US", 0.5], ["5.", "en-US", 5], ["5 %", "en-US", 5],
   ["CA$1,290.00", "en-US", 1290], ["1,200 USD", "en-US", 1200], ["−$1.50", "en-US", -1.5], ["1e5", "en-US", null], [".", "en-US", null],
 ];
+test("a rate that could be read two ways is not guessed", () => {
+  for (const [text, locale] of [["1.085", "de-DE"], ["1,085", "en-US"], [" 1.712 ", "de-DE"]] as const) assert.equal(readRate(text, locale), null, text);
+  for (const [text, locale, value] of [["1,085", "de-DE", 1.085], ["1.085", "en-US", 1.085], ["1085", "de-DE", 1085], ["0.935", "de-DE", 0.935],
+    ["1.085,50", "de-DE", 1085.5], ["1,234,567", "en-US", 1234567], ["1.08", "de-DE", 1.08], ["x", "en-US", null]] as const) assert.equal(readRate(text, locale), value, text);
+});
+
 for (const [text, locale, value] of typed)
   test(`"${text}" typed by a reader of ${locale} is ${value}`, () => assert.equal(readNumber(text, locale), value));
 

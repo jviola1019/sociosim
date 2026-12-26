@@ -12,6 +12,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, Response
 
+from socio_sim.api.jobs import Busy
 from socio_sim.api.models import Against, Job, Rename, RunDetail, RunRow, Runs, WhatIf
 from socio_sim.api.run_request import build_config, normalize_campaign_specs
 from socio_sim.api.state import ServerState, State
@@ -39,7 +40,10 @@ def _start(state: ServerState, kind, body) -> JSONResponse:
         normalize_campaign_specs(body)  # validates custom campaign rows
     except Exception as exc:
         raise HTTPException(400, f"{type(exc).__name__}: {exc}") from exc
-    return JSONResponse({"job_id": state.jobs.start(kind, body)})
+    try:
+        return JSONResponse({"job_id": state.jobs.start(kind, body)})
+    except Busy as busy:
+        raise HTTPException(409, str(busy)) from None
 
 
 @router.post("/run")

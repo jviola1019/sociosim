@@ -25,9 +25,9 @@ from socio_sim.storage import RunStore
 class Busy(Exception):
     """Something is already running. Two at once would share this computer's memory."""
 
-    def __init__(self, job_id: str):
-        super().__init__(job_id)
-        self.job_id = job_id
+    def __init__(self, job_id: str, name: str):
+        super().__init__(f"{name} is still running. One run at a time.")
+        self.job_id, self.name = job_id, name
 
 
 class _Stopped(Exception):
@@ -42,13 +42,12 @@ class JobRunner:
         self._lock = threading.Lock()
 
     def start_plan(self, s: Scenario, plan_id: str | None) -> str:
-        """Run a plan and save the result. `Busy` while another plan runs."""
+        """Run a plan and save the result. `Busy` while anything else runs."""
         c = compile_scenario(s)
         plan = self.store.plan(plan_id) if plan_id else None
         job_id = uuid.uuid4().hex[:12]
         with self._lock:
-            if self._current:
-                raise Busy(self._current)
+            self._refuse_if_busy()
             self._current = job_id
             # Keys with an underscore stay in here.
             self._jobs[job_id] = {
@@ -59,6 +58,12 @@ class JobRunner:
                 "_started": time.monotonic(), "_stop": False}
         threading.Thread(target=self._run_plan, args=(job_id, s, c, plan), daemon=True).start()
         return job_id
+
+    def _refuse_if_busy(self) -> None:
+        """Call it with the lock held. Runs of the old page have no name."""
+        for job_id, job in self._jobs.items():
+            if job["status"] == "running":
+                raise Busy(job_id, job.get("name", "A simulation"))
 
     def stop(self, job_id: str) -> bool:
         """Ask a plan's run to stop. False if it is over, or already being saved."""
@@ -77,9 +82,7 @@ class JobRunner:
         """Delete everything. `Busy` while anything runs, which would be saved
         afterwards; and nothing can start until it is done."""
         with self._lock:
-            for job_id, job in self._jobs.items():
-                if job["status"] == "running":
-                    raise Busy(job_id)
+            self._refuse_if_busy()
             self.store.clear()
             self._jobs.clear()          # results of the old page
 
@@ -129,8 +132,10 @@ class JobRunner:
             self.store.plan_was_run(plan["id"], job_id, seen=plan["updated_at"])
 
     def start(self, kind: Literal["run", "compare"], body: dict) -> str:
+        """For the old page. `Busy` while anything else runs."""
         job_id = uuid.uuid4().hex[:12]
         with self._lock:
+            self._refuse_if_busy()
             self._jobs[job_id] = {"status": "running", "progress": 0.0,
                                   "tick": 0, "phase": "queued"}
         target = self._compare if kind == "compare" else self._run

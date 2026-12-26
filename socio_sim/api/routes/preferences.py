@@ -55,8 +55,7 @@ def clear(state: State, body: Clear) -> Cleared:
     try:
         state.jobs.clear()
     except Busy as busy:
-        going = state.jobs.snapshot(busy.job_id) or {}
-        raise HTTPException(409, f"{going.get('name', 'A simulation')} is still running. "
+        raise HTTPException(409, f"{busy.name} is still running. "
                                  "Stop it first, or wait until it is done.") from None
     path = state.store.path.resolve()
     return Cleared(still_there=[str(p) for p in path.parent.glob(f"{path.name}.before-studio*.bak")])

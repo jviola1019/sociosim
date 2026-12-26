@@ -30,7 +30,7 @@ const planOf = async (run: string): Promise<PlanFile> => {
 };
 const focus = (id: string) => window.setTimeout(() => document.getElementById(id)?.focus());
 
-export function RunsPage({ going }: { going: string | undefined }) {
+export function RunsPage({ going, folder }: { going: string | undefined; folder: string }) {
   const { controls, preferences, say } = useStudio();
   const { answer, problem, again } = useAnswer(
     () => Promise.all([get<Plans>("/api/plans"), get<Runs>("/api/runs")]), going);
@@ -129,6 +129,9 @@ export function RunsPage({ going }: { going: string | undefined }) {
             { text: "Delete", icon: "trash", bad: true, act: () => void remove("runs", run.id, run.name) },
           ]}
           rename={(id, name) => act(async () => { await send("PUT", `/api/runs/${id}`, { name }); await again(); focus(id); })} />
+      )}
+      {answer && !plans.length && !runs.length && (
+        <p className="note">Plans and runs are read from <span className="path">{folder}</span>. If yours are missing, start SocioSim from the folder you used before.</p>
       )}
     </>
   );

@@ -1,7 +1,7 @@
 import { type SubmitEvent, useState } from "react";
 import { download, getFile, send, told } from "../api.ts";
 import type { Cleared, Currency, Preferences, Rate, Settings } from "../api.gen.ts";
-import { LOCALE, day, decimals, money, plain, readNumber, second } from "../format.ts";
+import { LOCALE, day, decimals, money, plain, readNumber, readRate, second } from "../format.ts";
 import { type Change, Drawer, Field, Icon, Picks, Problem, currencyOptions } from "../ui.tsx";
 
 type Code = Preferences["new_currency"];
@@ -74,7 +74,7 @@ export function ExchangeRate({ base, quote, preferences: p, change }: {
     return { ...p, rates: now ? { ...others, [pair]: now } : others };
   });
   const read = (typed: string) => {
-    const n = readNumber(typed, LOCALE);
+    const n = readRate(typed, LOCALE);
     const value = n !== null && n > 0 && n < 1e12 ? plain(n) : "0";
     return value === "0" ? null : value;
   };
@@ -106,7 +106,11 @@ export function ExchangeRate({ base, quote, preferences: p, change }: {
           <div className="box">
             <span>1 {base} =</span>
             <input {...input} value={text} inputMode="decimal" autoComplete="off" onChange={(e) => type(e.target.value)}
-              onBlur={() => { if (text && !read(text)) setError("Enter a rate above 0, such as 0.93."); }} />
+              onBlur={() => {
+                if (!text || read(text)) return;
+                const n = readNumber(text, LOCALE);         // read as thousands, but it may be a decimal
+                setError(n && n > 0 && n < 1e12 ? `This could be ${plain(n / 1000, LOCALE)} or ${n}. Type it one of these ways.` : "Enter a rate above 0, such as 0.93.");
+              }} />
             <span>{quote}</span>
           </div>
         )}

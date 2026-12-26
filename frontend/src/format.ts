@@ -95,6 +95,12 @@ export function readNumber(text: string, locale: string): number | null {
   return Number(`${sign}${whole.replaceAll(other, "") || 0}.${digits.slice(at + 1) || 0}`);
 }
 
+/** An exchange rate. "1.085" is 1,085 to a German reader, or a rate copied from an English page: null. */
+export function readRate(text: string, locale: string): number | null {
+  const n = readNumber(text, locale);
+  return n !== null && n >= 1000 && /^\s*\d{1,3}[.,]\d{3}\s*$/.test(text) ? null : n;
+}
+
 /** Whole cents, yen or fils. Null with more decimals than the currency has. */
 export function toMinor(n: number, currency: string): number | null {
   const digits = decimals(currency);

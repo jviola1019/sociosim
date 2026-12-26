@@ -1,5 +1,5 @@
 // The guided setup of a plan, one step a page.
-import { type ReactNode, type SubmitEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, type SubmitEvent, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { get as ask, send, told } from "../api.ts";
 import type { Check, ControlInfo, Plan, Problem as Wrong } from "../api.gen.ts";
@@ -311,8 +311,11 @@ function AddOrRemove({ kind, draft, shown, setShown, fresh, first }: StepProps &
   fresh: () => PlanFile;
   first: string;                // the field to start with in a new one
 }) {
-  const { file } = useEditing(), { say } = useStudio();
+  const { file } = useEditing(), { say } = useStudio(), id = useId();
   const all = items(file, kind), at = shown[kind], name = itemName(file, kind, at);
+  const ads = items(file, "campaigns"), theirs = kind === "products" ? ads.filter((c) => (c.product ?? 0) === at).length : 0;
+  const one = theirs === 1, its = one ? "campaign" : `${theirs} campaigns`;
+  const heir = theirs === ads.length ? itemName(file, "products", at ? 0 : 1) : "";      // a plan keeps at least one campaign
   const open = (i: number) => flushSync(() => setShown((now) => ({ ...now, [kind]: i })));
   const add = () => {
     draft.set({ ...file, [kind]: [...all, fresh()] });
@@ -325,7 +328,8 @@ function AddOrRemove({ kind, draft, shown, setShown, fresh, first }: StepProps &
       ? removeProduct(file as PlanFile & { products: unknown[]; campaigns: { product?: number }[] }, at)
       : { ...file, campaigns: all.filter((_, i) => i !== at) }, 300);
     setShown((now) => ({ products: 0, campaigns: 0, [kind]: Math.min(now[kind], all.length - 2) }));
-    say(`${name} removed`, () => {
+    say(!theirs ? `${name} removed` : heir ? `${name} removed. Its ${its} now ${one ? "advertises" : "advertise"} ${heir}.`
+      : `${name} and its ${its} removed`, () => {
       draft.set({ ...draft.file, products, campaigns }, 300);
       setShown((now) => ({ ...now, [kind]: at }));
     });
@@ -333,7 +337,8 @@ function AddOrRemove({ kind, draft, shown, setShown, fresh, first }: StepProps &
   return (
     <div className="row">
       {all.length < MOST && <button className="btn" type="button" onClick={add}><Icon name="plus" />{NEW[kind]}</button>}
-      {all.length > 1 && <button className="btn quiet" type="button" onClick={remove}>Remove {name}</button>}
+      {all.length > 1 && <button className="btn quiet" type="button" onClick={remove} aria-describedby={theirs ? id : undefined}>Remove {name}</button>}
+      {all.length > 1 && theirs > 0 && <p className="note" id={id}>Its {its} {heir ? `will advertise ${heir} instead` : one ? "goes with it" : "go with it"}.</p>}
     </div>
   );
 }
