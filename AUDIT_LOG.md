@@ -11,9 +11,14 @@ Branch `feat/studio-04-build`. Decisions made on the way are listed in the pull 
 |----|-----|-------|-----|--------|
 | ST4-01 | P2 | Started from another folder, the studio showed no plans or runs (ST3-13 only explained it) | One fixed folder; what is in `out/` of the start folder is copied over once | **DONE** |
 | ST4-02 | P1 | Found while planning ST4-01: `--cleanup` dropped the history of every run whose folder it did not find. With one history for all start folders it would have dropped runs that still exist | It forgets only the folders it has just deleted, tested | **DONE** |
-| ST4-03 | P2 | Drawn pictures missed two of three marks set before the trial: 44 of 50 show the product rightly (45 needed), 14 of 50 have visible lettering (5 allowed), 10 of 10 requested words are right | No drawn picture is shown before a person has looked at it and pressed "Use this picture" | **DONE**, the marks stay missed |
+| ST4-03 | P2 | Drawn pictures missed two of three marks set before the trial: 44 of 50 show the product rightly (45 needed), 14 of 50 have visible lettering (5 allowed), 10 of 10 requested words are right | No picture drawn on the person's computer is shown before they have looked at it and pressed "Use this picture" | **DONE**, the marks stay missed |
 | ST4-04 | P2 | Found in the first browser run: "Use this picture", pressed while a photo was still being prepared, dropped the photo without a word | The button waits, tested | **DONE** |
 | ST4-05 | P3 | On a phone, the dialog's close button lay half on the picture; in the dark theme the dialog had no edge | A background and an edge, tested in both themes | **DONE** |
+| ST4-06 | P2 | Found in review: a scene waiting to be drawn, whose photo was deleted meanwhile, stayed first in the line forever, so nothing after it was drawn. One already being drawn was saved without its photo | It leaves the line and is not saved; two tests failed before the fix | **DONE** |
+| ST4-07 | P3 | Found in review: the documents said no drawn picture shows without a click. The 51 photos that come with SocioSim were drawn too, and they do show | The documents say which pictures wait for a person, and where the 51 come from | **DONE** |
+| ST4-08 | P3 | Found in review: nothing said that SocioSim's copy of a person's photo is deleted with the last plan or run that uses it | Said in `docs/usage.md` | **DONE** |
+| ST4-09 | P3 | Found in review: the drawing program is checked when it arrives, not before every drawing | Stays, and `SECURITY.md` says so: whoever can swap that file can change SocioSim itself | **ACCEPTED** |
+| ST4-10 | P3 | Found by the whole suite: two tests still asked the old page, one failed | One now tests the same on the studio, the other went with the page | **DONE** |
 
 **The owner's own data file, copied into a scratch folder:** 11 runs came over in 0.07 seconds, a second start copied
 nothing, and the original and its earlier copy kept their SHA-256.

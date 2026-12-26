@@ -363,6 +363,37 @@ def test_a_run_goes_before_a_scene(studio):
     assert studio.drawn().tries[1].made == "scene" and [seed for _, seed in studio.painter.drawn] == [1, 1]
 
 
+def delete_the_photo(studio):
+    """With the only plan that uses it."""
+    studio.store.delete_plan(studio.store.save_plan({"name": "Shoes", "products": [{"picture": "shoe"}]})["id"])
+    studio.store.purge(older_than_s=-1)
+    assert not [p for p in studio.store.pictures("shoe") if p["made"] == "own"]
+
+
+def test_a_scene_whose_photo_was_deleted_while_it_waited_leaves_the_line(studio, monkeypatch):
+    looked, look = [], studio.store.picture
+    monkeypatch.setattr(studio.store, "picture", lambda picture: looked.append(picture) or look(picture))
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.running.set()
+    studio.album.scene("shoe", photo, "on a rock")
+    delete_the_photo(studio)
+    studio.running.clear()
+    studio.album.draw("box", BOX)
+    assert studio.drawn("box", BOX).tries and not studio.drawn().tries
+    time.sleep(.1)
+    assert len(looked) == 1 and len(studio.painter.drawn) == 1      # the box; the photo was looked for once
+
+
+def test_a_scene_whose_photo_was_deleted_while_it_was_drawn_is_not_kept(studio):
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.painter.go.clear()
+    studio.album.scene("shoe", photo, "on a rock")
+    studio.painter.begun.wait(10)
+    delete_the_photo(studio)
+    studio.painter.go.set()
+    assert studio.drawn().tries == [] and studio.album.saved() == (0, 0)
+
+
 def test_a_scene_without_its_parts_says_what_is_missing(studio, tmp_path, monkeypatch):
     monkeypatch.setattr("socio_sim.pictures.parts.graphics_card", lambda: ("GeForce RTX 3070", 8192))
     monkeypatch.setattr("socio_sim.pictures.parts.platform.system", lambda: "Windows")

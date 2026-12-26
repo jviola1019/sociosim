@@ -85,8 +85,9 @@ every picture at full size. No person has counted them.
 | The same product, no difference a customer would notice | 17 | 17, met with nothing to spare |
 | The same, if every readable letter must be right | none | 14 |
 
-Because two marks were missed, no drawn picture appears in the feed before a person has pressed "Use this
-picture". Every picture and the reasons: [50 products](superpowers/specs/evidence/2026-12-26-pictures/trial.md),
+Because two marks were missed, no picture drawn on your computer appears in the feed before a person has pressed "Use
+this picture". The 51 photos that come with SocioSim were drawn with the same model, and Claude looked at each one
+before it went in; no person has. Every picture and the reasons: [50 products](superpowers/specs/evidence/2026-12-26-pictures/trial.md),
 [20 scenes](superpowers/specs/evidence/2026-12-26-pictures/own-photos.md).
 
 **Limits.** The lettering check misses small letters and can't notice a shape that looks like a known brand.

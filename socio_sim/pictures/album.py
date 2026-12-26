@@ -236,7 +236,7 @@ class Album:
         if job.photo:
             data = self._store.picture(job.photo)
             if data is None:                    # deleted while it waited
-                raise Stopped
+                return
             photo = Image.open(io.BytesIO(data), formats=("WEBP",)).convert("RGB")
 
         def step(done: float) -> None:
@@ -252,6 +252,8 @@ class Album:
             with self._change:
                 if self._now is not job:        # deleted while it was read
                     raise Stopped
+                if job.photo and self._store.picture(job.photo) is None:
+                    return
                 self._store.save_picture(job.of, asked=job.asked, made="scene" if photo else "drawn", seed=seed,
                                          letters=letters, fine=fine, image=data)
                 job.tries, job.done = 0 if fine else job.tries - 1, 0

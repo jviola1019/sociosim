@@ -91,7 +91,8 @@ had lettering that nobody had asked for, mostly small. In a new scene around you
 SocioSim checks for lettering, but it can miss some, and it can't notice a shape that looks like a known brand.
 
 Your photo is stored without the place and time your phone may have written into it. It stays in `sociosim.db`, with
-your plans.
+your plans. Once you have deleted every plan and run that uses it, SocioSim deletes its copy too, a minute later at the
+earliest. Your own file is never touched.
 
 ### Change the interface
 

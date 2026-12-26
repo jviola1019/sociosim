@@ -191,13 +191,11 @@ def test_a_backup_leaves_no_copy_on_the_computer(live, tmp_path, monkeypatch):
     assert set(tmp_path.rglob("*")) == before
 
 
-def test_clear_waits_for_a_run_of_the_old_page_too(live):
-    job = live.ok("POST", "/api/run", {"profile": "test", "n_agents": 60, "n_ticks": 48})["job_id"]
-    assert live("POST", "/api/clear", {"confirm": "delete everything"}) == (
-        409, {"error": "A simulation is still running. Stop it first, or wait until it is done."})
-    assert live.finish({"id": job})["status"] == "done"
+def test_clear_forgets_a_finished_run_that_was_still_in_memory(live):
+    job = live.ok("POST", f"/api/plans/{live.plan(FILE)['id']}/run")
+    live.finish(job)
     live.ok("POST", "/api/clear", {"confirm": "delete everything"})
-    assert live("GET", f"/api/job/{job}")[0] == 404             # its result was still in memory
+    assert live("GET", f"/api/job/{job['id']}")[0] == 404
 
 
 def test_no_run_starts_while_everything_is_being_deleted(tmp_path):

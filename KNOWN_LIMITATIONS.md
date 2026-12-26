@@ -48,8 +48,8 @@ This file tracks the evidence-first operating limits after the v4 remediation.
   feed. The simulation decides only who posted, about what, whether with a photo, the likes and who saw it.
 - **Drawn product pictures are often not right.** Of 50 counted, 44 showed the product without a flaw a customer would notice, and 14
   had lettering nobody had asked for. In a scene around your own photo, small print changes: 17 of 20 counted
-  as the same product, 14 of 20 if every readable letter must be right. Claude counted, no person has. So a drawn
-  picture is shown only after you press "Use this picture". Numbers: `docs/MODELS.md`.
+  as the same product, 14 of 20 if every readable letter must be right. Claude counted, no person has. So a
+  picture drawn on your computer is shown only after you press "Use this picture". Numbers: `docs/MODELS.md`.
 - Drawing needs Windows and an NVIDIA card with 8 GB of memory. It was tried on one computer.
 - Shown times come from one computer. Yours may be faster or slower.
 - Nobody who uses a screen reader has reviewed the studio. See `docs/ACCESSIBILITY.md`.

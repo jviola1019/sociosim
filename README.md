@@ -39,8 +39,8 @@ is made for people in marketing, finance and analysis who are not simulation exp
 
 The feed shows posts with words and photos, and each ad with a picture of the product: your own photo, or
 one that SocioSim draws on your computer. Drawing is optional. It needs Windows, an NVIDIA card with 8 GB of
-memory and a download of 7.7 GB. Without it, an ad shows the product's name. A drawn picture appears in the
-feed only after you have looked at it and pressed "Use this picture".
+memory and a download of 7.7 GB. Without it, an ad shows the product's name. A picture drawn on your
+computer appears in the feed only after you have looked at it and pressed "Use this picture".
 
 Your plans, runs and pictures stay on your computer. The guide is in [docs/usage.md](docs/usage.md); what the
 studio cannot tell you is in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md#the-studio).

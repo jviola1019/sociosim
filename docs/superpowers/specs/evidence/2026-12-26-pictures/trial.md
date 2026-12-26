@@ -1,7 +1,7 @@
 # 50 pictures counted, 2026-12-26
 
 Task 3 of [plan 4](../../../plans/2026-12-26-studio-04-pictures-and-feed.md). **Two of the three marks were missed**, so SocioSim
-shows no drawn picture until a person has looked at it and pressed "Use this picture". Until then the ad shows the product's name.
+shows no picture drawn on the person's computer until a person has looked at it and pressed "Use this picture". Until then the ad shows the product's name.
 
 | Mark, set before the first picture was drawn | Result | |
 |---|---|---|

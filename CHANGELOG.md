@@ -10,9 +10,10 @@ All notable changes to SocioSim. Format: Keep a Changelog. Branch: `feat/audit-p
 - **Your ad, as people see it.** A plan has a business name, and a headline, text and button for each campaign, with a preview.
 - **A picture for every product and rival:** your own photo, one drawn on your computer, a new scene drawn around your
   photo, or the name set large. Drawing is an optional download of 7.7 GB, scenes 4.6 GB more. It needs Windows and an
-  NVIDIA card with 8 GB. A drawn picture is shown only after you press "Use this picture".
+  NVIDIA card with 8 GB. A picture drawn on your computer is shown only after you press "Use this picture".
 - **Preferences, Pictures:** download, stop, carry on, remove the parts, delete the pictures. Backups include pictures.
-- 208 short lines and 51 photos for the posts, made for SocioSim.
+- 208 short lines and 51 photos for the posts, made for SocioSim. The photos were drawn with the same model; Claude
+  looked at each one before it went in.
 
 ### Removed (2026-12-26 pictures and feed, plan 4)
 - **BREAKING: the old page at `/old` is gone,** with its requests `/api/run`, `/api/compare`, `/api/creative` and

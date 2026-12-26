@@ -132,6 +132,9 @@ def test_a_run_ends_the_drawing_and_starts_at_once(live):
     began = time.monotonic()
     job = live.ok("POST", f"/api/plans/{live.plan(FILE)['id']}/run")
     assert time.monotonic() - began < 1
+    while not live.painter.stopped:
+        assert time.monotonic() - began < 2
+        time.sleep(.01)
     live.painter.go.set()
     assert live.finish(job)["status"] == "done" and live.painter.stopped == 1
     assert len(drawn(live)["tries"]) == 1
