@@ -14,7 +14,7 @@ on it.
 | [2 Engine and scenarios](2026-12-23-studio-02-engine-and-scenarios.md) | Fair ad pricing, even spending, summed sales, a scenario file you can run, the "no dead controls" test | 2 | Merged 2026-12-24 (PR #13) |
 | [2b Owner decisions](2026-12-24-studio-02b-owner-decisions.md) | Licence, sourced click rates, assumed numbers listed, stricter files, a folder and a time estimate per run | 2 | Merged 2026-12-24 (PR #14) |
 | [3 Interface](2026-12-24-studio-03-interface.md) | React guided setup, result tabs, a simple feed, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | [Mockup](../specs/mockups/2026-12-24-studio/README.md) approved 2026-12-24, [new look](../specs/2026-12-25-new-look-design.md) approved 2026-12-25. Merged 2026-12-26 (PR #16) |
-| [4 Pictures and feed](2026-12-26-studio-04-pictures-and-feed.md) | One fixed data folder first. Then a scrolling feed of post cards with text, a generated picture for every product and rival, a lettering check, ad cards | 4 | [Mockup](../specs/mockups/2026-12-26-feed/README.md) and plan written 2026-12-26, waiting for the owner; the old page at `/old` and its routes are deleted once this feed works |
+| [4 Pictures and feed](2026-12-26-studio-04-pictures-and-feed.md) | One fixed data folder first. Then a scrolling feed of post cards with text, a generated picture for every product and rival, a lettering check, ad cards | 4 | [Mockup](../specs/mockups/2026-12-26-feed/README.md) and plan approved 2026-12-26, being built on `feat/studio-04-build`; the old page at `/old` and its routes are deleted once this feed works |
 | 3b People, segments and positioning | Gender, income, education, job, family and area for each person; who buys more; "Who to target" with four checks; positioning | [Its own design](../specs/2026-12-24-people-segments-positioning-design.md) | Design approved 2026-12-24; plan written after 4 lands |
 | 5 Audience growth | Monthly model, behaviour and recovery tests, pre-registered history test | 5 | After 3b |
 | 6 Financials | Linked statements, viability, low, expected and high cases, spreadsheet export | 6 | After 5 |
@@ -43,10 +43,11 @@ statements (plan 6). This keeps the "no dead controls" test true at every step.
 | Plan | Decide with the owner |
 |---|---|
 | 3b | Nothing is open. A newer household file from the owner helps, but nothing waits for it |
-| 4 | The small lettering check of 31 MB, or Qwen3-VL 4B with about 3.3 GB. Plan 4 proposes the small one |
-| 4 | Deleting the old page with its 178 MB of stock pictures, and what goes with it. Plan 4 lists the parts |
 | 5 | How ads wear out, because today's engine gives a doubled budget slightly more than double the sales |
 | 5 | The three public companies, periods and pass threshold, committed before any result is computed |
+
+**Decided on 2026-12-26 for plan 4:** the small lettering check of 31 MB; the old page and its 178 MB of stock
+pictures are deleted at the end of plan 4; a new scene around the user's own photo is part of plan 4.
 
 **Decided on 2026-12-24 for plans 3 and 3b:** the mockup and the design for people,
 segments and positioning are approved. Run sizes are 300, 1,000 and 3,000 people, with

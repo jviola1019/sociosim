@@ -6,7 +6,7 @@
 
 **Architecture:** The run stays as it is. After it ends, Python picks a fair sample of posts from the event log, gives each its words and photo, and stores that in the report. Pictures of products live beside the runs in the same database and are drawn one at a time by a separate program, never while a simulation is running. The interface shows both and never works out a figure itself.
 
-**Tech Stack:** As in plan 3: Python 3.11+, FastAPI, pydantic 2, SQLite, React 19, TypeScript, Vite. New: Pillow (reads and re-encodes pictures), onnxruntime on Windows only (runs the lettering check). Downloaded on request, not a dependency: stable-diffusion.cpp, Z-Image-Turbo, PP-OCRv6.
+**Tech Stack:** As in plan 3: Python 3.11+, FastAPI, pydantic 2, SQLite, React 19, TypeScript, Vite. New: Pillow (reads and re-encodes pictures), onnxruntime on Windows only (runs the lettering check). Downloaded on request, not a dependency: stable-diffusion.cpp, Z-Image-Turbo, PP-OCRv6 and, only for scenes around a photo, FLUX.2 klein 4B.
 
 **Spec:** the [studio design](../specs/2026-12-23-studio-redesign-design.md), sections 7 and 8 with the changes of 2026-12-26 in section 18, and the [control catalogue](../specs/2026-12-23-control-catalogue.md). The [mockup of the feed](../specs/mockups/2026-12-26-feed/README.md) decides layout and wording. Measurements: [pictures and lettering](../specs/evidence/2026-12-26-pictures/README.md).
 
@@ -30,12 +30,15 @@
 
 1. **A run is started while a picture is being drawn.** The run starts at once, the drawing stops and is taken up again afterwards. (Task 7)
 2. **The download is cut off, the disk fills up, or a file arrives damaged.** It says which, keeps what is complete, and "Download and install" carries on from there. A damaged file is never run. (Task 2)
-3. **A product called `<lora:x:1>`, `=1+1`, or with 100 Chinese characters.** The drawing program gets plain words, and the card and the large name still fit. (Tasks 3 and 8)
+3. **A product called `<lora:x:1>`, `=1+1`, or with 100 Chinese characters.** The drawing program gets plain words, and the card and the large name still fit. (Tasks 3 and 9)
 4. **A photo from a phone:** 12 megapixels, turned sideways, with the place it was taken stored in it, or in Apple's HEIC format. It is turned upright and stored without the place, or refused with a reason. (Task 7)
-5. **A run from before this plan, a run in which nobody saw an ad, and one in which nobody posted a photo.** Each page says what applies and shows no empty card. (Tasks 6 and 8)
+5. **A run from before this plan, a run in which nobody saw an ad, and one in which nobody posted a photo.** Each page says what applies and shows no empty card. (Tasks 6 and 9)
 6. **SocioSim is started from another folder than last time.** The same plans and runs are there. (Task 1)
 
 ## Calls for the owner to check
+
+Accepted by the owner on 2026-12-26 with this plan. The owner chose the small lettering check, agreed to delete the old
+page at the end, and asked for one more thing in this plan: a new scene around a product photo (task 8).
 
 | Call | Why |
 |---|---|
@@ -53,9 +56,9 @@
 | **"Delete everything" also deletes pictures, but not the 8.1 GB drawing parts** | Those are a program, not your data. "Remove" is beside it |
 | **Printed reports show no posts or pictures** | They would add pages and no figures |
 
-**Left out until later:** a new scene around a product photo with FLUX.2 klein (another 4.6 GB; the photo itself can already be used); posts that fit each person's traits (3b); ads wearing out (5).
+**Left out until later:** posts that fit each person's traits (3b); ads wearing out (5).
 
-## What goes with the old page (task 11)
+## What goes with the old page (task 12)
 
 The page at `/old`, its routes, its 178 MB of stock pictures, and these parts that the studio does not have:
 
@@ -204,7 +207,7 @@ def test_every_part_has_a_pinned_address_a_checksum_and_a_known_license():
 
 ### Task 3: Ask, draw, read back, and a counted trial
 
-**Files:** Create `socio_sim/pictures/ask.py`, `draw.py`, `read.py`, `tests/test_picture_drawing.py`, `scripts/picture_trial.py`, `docs/superpowers/specs/evidence/2026-12-26-pictures/trial.md` with contact sheets. Modify `pyproject.toml` (`pillow>=12.2`, `onnxruntime>=1.32; platform_system == 'Windows'`; the `asset` extra goes in task 11), `.github/workflows/ci.yml` (see Decisions), `scripts/provenance_allowlist.json`.
+**Files:** Create `socio_sim/pictures/ask.py`, `draw.py`, `read.py`, `tests/test_picture_drawing.py`, `scripts/picture_trial.py`, `docs/superpowers/specs/evidence/2026-12-26-pictures/trial.md` with contact sheets. Modify `pyproject.toml` (`pillow>=12.2`, `onnxruntime>=1.32; platform_system == 'Windows'`; the `asset` extra goes in task 12), `.github/workflows/ci.yml` (see Decisions), `scripts/provenance_allowlist.json`.
 
 **Interfaces**
 - Consumes `Installer.folder` layout from task 2.
@@ -505,7 +508,54 @@ def test_nothing_is_drawn_after_closing(start): ...
 
 ---
 
-### Task 8: The posts
+### Task 8: A new scene around your own photo
+
+**Files:** Modify `socio_sim/data/picture_parts.json`, `socio_sim/pictures/{parts,ask,draw,read,album}.py`, `socio_sim/api/models.py`, `socio_sim/api/routes/pictures.py`, `scripts/picture_trial.py`. Create `docs/superpowers/specs/evidence/2026-12-26-pictures/own-photos.md` with contact sheets. Test `tests/test_picture_parts.py`, `tests/test_picture_drawing.py`, `tests/test_album.py`, `tests/test_studio_pictures_api.py`.
+
+**Interfaces**
+- Consumes everything of tasks 2, 3 and 7. The words of the photo's product are read by `Reader`.
+- Two more parts, marked `"photos": true`, 4.6 GB together:
+
+| `to` | Address | Bytes | SHA-256 | License |
+|---|---|---|---|---|
+| `flux-2-klein-4b-Q8_0.gguf` | `https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q8_0.gguf` | 4300629440 | `0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28` | Apache 2.0 |
+| `flux2-vae.safetensors` | `https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors` | 336211292 | `868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3` | Apache 2.0 |
+
+- Produces `Part.photos: bool = False`; `Installer.start(photos: bool = False)`, `Installer.remove(photos: bool = False)` (with `True`: these two parts only); `PartsState.photos_ready: bool`, `photos_bytes: int`; `scene_prompt(where: str) -> str`; `Drawer.__call__(..., photo: Image.Image | None = None)`; `judge_scene(photo: list[Seen], scene: list[Seen]) -> tuple[bool, str]`; `Album.scene(of: str, photo: str, where: str) -> None`; `Try.made` gains `"scene"`; `POST /api/pictures/of/{of}/scene` with `{"photo": id, "where": text}`, `where` 1 to 200 characters.
+
+**Decisions**
+- The wording: "Place this exact product {where}. Keep its shape, colors, materials and lettering exactly as in the photo. Realistic commercial product photography, soft light, sharp focus." `where` goes through `plain`. The program gets the photo with `-r`, 4 steps, `--cfg-scale 1.0`, 896 by 1120, and the text model that is already there.
+- Only from a photo the person added themselves. Each press draws one scene. A scene is never shown in the feed until the person presses "Use this picture", and the photo stays as it is.
+- `judge_scene`: fine when the same lettering counts in both, ignoring case and signs. Otherwise the page says what differs.
+- The drawing waits for a run like every other.
+
+**The trial.** Marks set before it starts: 10 photos of real products from Wikimedia Commons, CC0 or public domain, without people, each put in two places. I compare each scene with its photo at full size.
+- **Pass:** at least 17 of 20 show the same product: shape, colors, parts and lettering, with no difference a customer would notice in the feed.
+- **If missed,** the button is not offered in this plan, the two parts are not listed, and the owner hears the numbers. Sources, licenses and numbers go into `own-photos.md` either way.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+def test_photo_parts_are_installed_and_removed_on_their_own(files): ...      # ready stays "ready" with and without them
+def test_the_photo_reaches_the_program_and_its_folder_is_removed(fake_program): ...
+@pytest.mark.parametrize("photo, scene, fine", [
+    ([], [], True), ([Seen("ACME", .9)], [Seen("Acme", .8)], True),
+    ([Seen("ACME", .9)], [], False), ([], [Seen("VAKA", .9)], False)])
+def test_judge_scene(photo, scene, fine): assert judge_scene(photo, scene)[0] is fine
+def test_a_scene_is_shown_only_after_it_was_chosen(album): ...               # show stays the photo
+def test_a_scene_needs_a_photo_of_this_product(live): ...                    # a drawn picture or another product's photo: 422
+def test_a_scene_without_its_parts_says_what_is_missing(live): ...           # 409
+def test_a_run_goes_before_a_scene(album, busy): ...
+```
+
+- [ ] **Step 2:** FAIL, no `judge_scene`.
+- [ ] **Step 3:** Implement; `python scripts/build_types.py`.
+- [ ] **Step 4:** The four test files → PASS. Commit `feat: put your own product photo in a new scene`
+- [ ] **Step 5:** Run the trial on this PC, look at each scene, write `own-photos.md`. Commit `docs: 20 scenes around real photos counted`
+
+---
+
+### Task 9: The posts
 
 **Files:** Create `frontend/src/card.tsx`, `frontend/src/pages/posts.tsx`. Modify `socio_sim/scenario/report.py` (remove `VisitItem`, `VISIT_ITEMS` and `Visit.items`, which only today's page uses; reports that still have them must open), `frontend/src/pages/feed.tsx`, `run.tsx`, `style.css`, `ui.tsx` (icons), the built interface. Test `tests/test_studio_feed.py`.
 
@@ -544,7 +594,7 @@ def test_feed_is_accessible_by_keyboard_and_fits_every_width(page): ...   # axe 
 
 ---
 
-### Task 9: Setup fields, the live ad, and "Change picture"
+### Task 10: Setup fields, the live ad, and "Change picture"
 
 **Files:** Create `frontend/src/picture.tsx`. Modify `frontend/src/pages/setup.tsx`, `control.tsx`, `model.ts`, `pages/review.tsx`, `style.css`, the built interface. Test `tests/test_studio_setup.py`, `tests/test_studio_feed.py`, `frontend/src/model.test.ts`.
 
@@ -556,6 +606,7 @@ def test_feed_is_accessible_by_keyboard_and_fits_every_width(page): ...   # axe 
 - Step 1 gets business name, kind, looks and the picture; step 3 gets headline, text and button with a count such as "21 of 40", beside the ad as people will see it. Step 3 says: "These change the ad, not its results: SocioSim can't tell good wording from bad."
 - An emptied field is taken out of the plan. A text over its limit stays as typed and shows the problem.
 - The dialog is a native `<dialog>` with the wording of the mockup: tries as thumbnails, what the lettering check found, "Draw another", "Use my own photo", "Name only", "Use this picture". Without the parts, "Draw another" gives way to "Set up pictures", which opens Preferences.
+- With an own photo and its parts there: "Where should it be?" (200 characters) and "Draw a scene around it". The scene joins the tries as "Drawn around your photo", with what the lettering check found. Without the parts: "Set up scenes, 4.6 GB", which opens Preferences. Beside the photo field: "Best is a photo of the product alone, without people."
 - Clean result: "No lettering found. Look closely yourself: the check can miss small letters, and shapes that look like a brand."
 - Closing without "Use this picture" changes nothing. An own photo is made smaller in the browser before it is sent.
 - Compare lists differences in wording under "Ad", apart from those that change results.
@@ -568,6 +619,7 @@ def test_a_headline_of_41_characters_says_what_to_do(page): ...
 def test_change_picture_draw_another_use_it_and_see_it_in_the_feed(page): ...
 def test_own_photo_replaces_the_picture_everywhere(page): ...
 def test_a_heic_file_is_refused_with_a_reason(page): ...
+def test_draw_a_scene_around_a_photo_and_use_it(page): ...
 def test_closing_the_dialog_changes_nothing_and_gives_focus_back(page): ...
 def test_a_renamed_product_keeps_its_photo(page): ...
 def test_dialog_and_new_fields_pass_axe_in_both_themes(page): ...
@@ -579,25 +631,26 @@ def test_dialog_and_new_fields_pass_axe_in_both_themes(page): ...
 
 ---
 
-### Task 10: Pictures in Preferences
+### Task 11: Pictures in Preferences
 
 **Files:** Modify `frontend/src/pages/preferences.tsx`, `style.css`, the built interface. Test `tests/test_studio_shell.py`.
 
 **Decisions**
 - As in the mockup: three rows with license and size, what is needed and what was found, "Download and install, 7.7 GB", progress with "Stop", then "N pictures saved, X MB" with "Delete saved pictures" and "Remove, frees 8.1 GB". Both deletions ask first.
+- A fourth row, "Scenes around your photos", 4.6 GB, with its own "Download" and "Remove". It needs the first three.
 - If this computer can't draw, `why_not` stands in place of the button, with what works anyway: your own photo, or the name set large.
 - The download goes on when the panel is closed, and its progress is there when it opens again.
 - The line about what leaves the computer names both buttons.
 
-- [ ] **Step 1: Write the failing tests:** install to the end with small stand-in parts; stop and carry on; no graphics card; a damaged file; delete saved pictures; remove; axe in both themes.
+- [ ] **Step 1: Write the failing tests:** install to the end with small stand-in parts; the same for scenes alone; stop and carry on; no graphics card; a damaged file; delete saved pictures; remove; axe in both themes.
 - [ ] **Step 2:** FAIL. **Step 3:** Build it. **Step 4:** `pytest tests/test_studio_shell.py tests/test_preferences.py` → PASS
 - [ ] **Step 5:** Commit `feat: set up pictures in Preferences`
 
 ---
 
-### Task 11: Delete the old page
+### Task 12: Delete the old page
 
-Only if the owner agreed when approving this plan, and only after tasks 1 to 10 passed on this PC.
+Agreed by the owner on 2026-12-26. Only after tasks 1 to 11 passed on this PC.
 
 **Files:** Delete `socio_sim/web/static/{app.js,index.html,style.css,assets/v4}`, `socio_sim/api/{run_request,results}.py`, `scripts/generate_v4_assets.py`, `scripts/asset_qa.py`, `docs/ASSET_QA.md`, `tests/{test_web,test_e2e_playwright,test_persona_flows,test_a11y_axe,test_asset_v4}.py`. Modify `socio_sim/api/{app,guard,jobs,metadata}.py`, `routes/{files,meta,runs}.py`, `store.py` (the part "the old page, until it goes"), `pyproject.toml` (package data, `asset` extra), `scripts/{wheel_qa,build_types}.py`, `.github/workflows/ci.yml`, `tests/{test_presets,test_security,test_store}.py`, the link in `preferences.tsx`, `README.md`, `docs/{usage,DATA_MANIFEST,ACCESSIBILITY}.md`, `SECURITY.md`.
 
@@ -613,9 +666,9 @@ Only if the owner agreed when approving this plan, and only after tasks 1 to 10 
 
 ---
 
-### Task 12: Documents, final checks and review
+### Task 13: Documents, final checks and review
 
-- [ ] **Step 1:** Update `README.md`, `docs/usage.md` (pictures, data folder, what needs an NVIDIA card), `SECURITY.md` (a downloaded program, pinned files, photos), `docs/MODELS.md` (three models, their licenses, the trial's numbers), `docs/DATA_MANIFEST.md`, `docs/ACCESSIBILITY.md`, `CHANGELOG.md`, `AUDIT_LOG.md`, `HANDOFF.md`, the roadmap, and "as built" in the design.
+- [ ] **Step 1:** Update `README.md`, `docs/usage.md` (pictures, data folder, what needs an NVIDIA card), `SECURITY.md` (a downloaded program, pinned files, photos), `docs/MODELS.md` (four models, their licenses, the numbers of both trials), `docs/DATA_MANIFEST.md`, `docs/ACCESSIBILITY.md`, `CHANGELOG.md`, `AUDIT_LOG.md`, `HANDOFF.md`, the roadmap, and "as built" in the design.
 - [ ] **Step 2:** Whole suite, all scans, ruff, `npm test`, `python scripts/seed_protocol_eval.py --verify-committed`, a clean install from the wheel. Quote the output.
 - [ ] **Step 3:** From a new folder and an empty data folder: the trail shoe starter from first click to its feed, with and without the drawing parts.
 - [ ] **Step 4:** One fresh reviewer for the whole branch, with the Review Focus above. One fix pass, each fix with a test that failed first.
@@ -625,17 +678,18 @@ Only if the owner agreed when approving this plan, and only after tasks 1 to 10 
 
 | Spec | Task |
 |---|---|
-| 7: representative sample, moderated posts as a filter | 6, 8 |
-| 7: a picture for every product and rival, never unrelated art | 5, 7, 8 |
-| 7: text posts stay text; card types; real counts only | 6, 8 (several products on one card: left out, see the calls) |
-| 7: limits of 40 and 125 characters | 5, 9 |
+| 7: representative sample, moderated posts as a filter | 6, 9 |
+| 7: a picture for every product and rival, never unrelated art | 5, 7, 9 |
+| 7: text posts stay text; card types; real counts only | 6, 9 (several products on one card: left out, see the calls) |
+| 7: limits of 40 and 125 characters | 5, 10 |
 | 7: post text | 4 (the local language model: left out, see the calls) |
 | 8: runner, model, timing, install, repeatability, licenses | 2, 3, 7 |
-| 8: apps typeset | 5, 8 |
-| 8: check of lettering, three attempts, the person decides | 3, 7, 9 |
+| 8: apps typeset | 5, 9 |
+| 8: check of lettering, three attempts, the person decides | 3, 7, 10 |
 | 8: safety and uploads | 3, 7 |
 | 8: CI without a graphics card | 3, 7 (stand-ins) |
 | 8.1: at least 50 prompts, pass rate published | 3 |
-| Catalogue: business name, headline, text, button, picture actions, Pictures in Preferences | 5, 9, 10 |
+| 8: a new scene from the user's own photo | 8, 10, 11 |
+| Catalogue: business name, headline, text, button, picture actions, Pictures in Preferences | 5, 10, 11 |
 | Decision of 2026-12-26: one fixed data folder | 1 |
-| Decision of 2026-12-25: the old page goes once the feed works | 11 |
+| Decision of 2026-12-25: the old page goes once the feed works | 12 |

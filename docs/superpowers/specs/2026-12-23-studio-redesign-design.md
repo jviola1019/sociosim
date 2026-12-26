@@ -669,7 +669,7 @@ The five tabs stay.
 ## 18. Changes for phase 4, 2026-12-26
 
 Proposed with [plan 4](../plans/2026-12-26-studio-04-pictures-and-feed.md) and its
-[mockup](mockups/2026-12-26-feed/README.md). The owner decides on them by approving the plan.
+[mockup](mockups/2026-12-26-feed/README.md), and approved by the owner on 2026-12-26.
 The measurements are in [pictures and lettering](evidence/2026-12-26-pictures/README.md).
 
 | This design says | Phase 4 does | Why |
@@ -678,12 +678,12 @@ The measurements are in [pictures and lettering](evidence/2026-12-26-pictures/RE
 | A typeset app screen is placed into a drawn scene | A phone with real text, without a scene | A flat screen on a drawn table looks pasted, and drawn screens garble small text |
 | Post text from templates, or from the local language model | SocioSim's own words only | A language model adds several GB and text nobody has checked, and the words change no result |
 | A card with several products | Left out | One campaign advertises one product |
-| FLUX.2 klein draws a new scene around the user's photo | Later. The photo itself can be used now | Another 4.6 GB for one feature |
 | Runs anywhere stable-diffusion.cpp does | Windows with an NVIDIA card of 8 GB | The only computer tested. Without NVIDIA's libraries one picture took 3 minutes there. Everyone else gets their own photo or the name set large |
 | "Use typeset card" | "Name only" | Plain words |
 | Data in `out/` under the start folder | One fixed folder, `SocioSim` in the user's folder | Owner's decision of 2026-12-26. Existing plans and runs are copied over once |
 
-Not changed: products and rivals each get a picture, up to three tries, the person decides,
+Not changed: FLUX.2 klein draws a new scene around the user's own photo, as an optional download of 4.6 GB
+(the owner asked for it in this phase), products and rivals each get a picture, up to three tries, the person decides,
 checksums, 50 counted prompts, and no picture enters a run's hash.
 
 ## Sources

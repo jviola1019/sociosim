@@ -1,16 +1,17 @@
 # SocioSim Handoff
 
-## Context-Reset Packet — 2026-12-26 PICTURES AND FEED, PLAN (plan 4, branch feat/studio-04-plan, from main @ 5ec93ec)
+## Context-Reset Packet — 2026-12-26 PICTURES AND FEED (plan 4, branch feat/studio-04-build, from main @ 5ec93ec)
 
 - **Plan 3 is merged** (PR #16, owner's word of 2026-12-26). `main` now requires `test`, `controls`, `windows` and `interface`.
-- **Plan 4 is written and waits for the owner:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, 12 tasks.
-  Its section "Calls for the owner to check" lists what differs from the design. Nothing of it is built.
+- **Plan 4 is approved and being built:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, 13 tasks.
+  Done tasks are in the git log and in `.superpowers/sdd/2026-12-26-studio-04-pictures-and-feed/progress.md`.
 - **Done for it:** clickable mockup (`docs/superpowers/specs/mockups/2026-12-26-feed/`), and 36 pictures drawn on the owner's PC to
   settle model, wording and lettering check (`docs/superpowers/specs/evidence/2026-12-26-pictures/`). These settled the plan;
   the counted trial of 50 fresh prompts is part of task 3.
 - **Decided by the owner on 2026-12-26:** one fixed data folder, first in plan 4; plans and runs are copied over once, originals stay.
+  Small lettering check; the old page goes at the end of plan 4; scenes around the user's own photo are part of plan 4.
 - **On the owner's PC only:** the drawing parts are in `~/.cache/sociosim-image-test` (13 GB). Task 2 reuses them.
-- **Next:** build plan 4 task by task once the owner has approved it. Then 3b, 5, 6, 7.
+- **Next:** build plan 4 task by task, one fresh reviewer at the end, then ask the owner about the merge. Then 3b, 5, 6, 7.
 
 ## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
 
