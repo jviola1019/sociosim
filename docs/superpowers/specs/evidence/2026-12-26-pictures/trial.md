@@ -13,7 +13,7 @@ shows no drawn picture until a person has looked at it and pressed "Use this pic
 subscriptions, 15 services. None was drawn before the wording was final. 20 others were used to adjust the wording, twice. A third
 wording, meant to get rid of badges on cars, put vans into yoga studios and was taken back. One PC (Windows 11, RTX 3070 Laptop,
 8 GB), Z-Image-Turbo Q4_K in 8 steps, 896 by 1120 pixels, up to three tries for each, the first that passes the lettering check counts.
-One person, the author of the software, looked at each picture at full size. Nobody else has counted them.
+Claude, the AI that wrote this software, looked at each picture at full size. No person has counted them.
 
 **Time.** 52 drawings, 31.7 to 39.1 seconds each, 34.3 on average. The check refused two first tries: a smart watch with "FACTOR9" on
 it and a craft kit with "whsg". Both second tries passed.
