@@ -92,5 +92,5 @@ before it went in; no person has. Every picture and the reasons: [50 products](s
 
 **Limits.** The lettering check misses small letters and can't notice a shape that looks like a known brand.
 Apps and websites are never drawn, because drawn screens garble small text. The same request and seed gave the same
-file on this computer; another graphics card may draw something else. Pictures therefore stay out of a
+picture on this computer (a picture and a scene, each drawn twice on 2026-12-26); another graphics card may draw something else. Pictures therefore stay out of a
 run's fingerprint, and they change no result.

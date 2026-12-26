@@ -34,6 +34,22 @@ nothing, and the original and its earlier copy kept their SHA-256.
 | The interrupted picture begun again by itself, and done after | 27 s |
 | "Remove" right after a drawing | 0.1 s; Windows refused nothing, and the four pictures stayed |
 
+**Final checks, 2026-12-26:**
+
+| Check | Result |
+|---|---|
+| Every test, on commit `a618526` | 1,616 passed, 2 skipped, 2 failed (ST4-10); 95% of the code covered |
+| Every test again, after the review's fixes, `42cb7c3` | 1,619 passed, 2 skipped, none failed; 95% covered |
+| GitHub on `42cb7c3` | `test`, `controls`, `windows` and `interface` passed |
+| ruff, bandit, and the evidence, claim, secret and number scans | nothing found |
+| `seed_protocol_eval.py --verify-committed`; the three locked fingerprints | unchanged |
+| Known weaknesses in 22 packages | one, in a part of Pillow that SocioSim does not use; no release fixes it yet |
+| Package built from the commit, installed into an empty environment | 5.4 MB, 51 photos |
+| The installed studio, empty data folder, from the first click to the feed | first page after 0.4 s; no error; nothing asked from another address |
+| The same with the drawing program: draw, look, "Use this picture", run | drawn in 31 s; the run gave the same figures as the one without |
+| The same request and seed, drawn twice | the same picture, also for a scene around a photo |
+| The lettering check and the drawing tests with the real models | 33 passed |
+
 **The old page is deleted.** 178 MB of stock pictures, its page, routes and scripts, and 6 test files with it. What they covered, and
 where that is tested now:
 

@@ -4,7 +4,7 @@
 
 - **Plan 3 is merged** (PR #16, owner's word of 2026-12-26). `main` now requires `test`, `controls`, `windows` and `interface`.
 - **Plan 4 is built:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, all 13 tasks. Checks, measurements and the
-  independent review: `AUDIT_LOG.md`, session 2026-12-26. The owner decides on the merge.
+  independent review: `AUDIT_LOG.md`, session 2026-12-26. Every decision: PR #17. The owner decides on the merge.
 - **What is new:** one fixed data folder (`~/SocioSim`, or `SOCIOSIM_DATA`); a feed of posts with words and photos; headline, text
   and button of an ad; a picture for every product and rival (own photo, drawn, scene around a photo, or the name).
 - **The old page is gone,** with its routes, its tests and 178 MB of stock pictures. What each deleted test covered, and where that is tested
