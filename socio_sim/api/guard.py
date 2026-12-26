@@ -15,12 +15,14 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from socio_sim.api.security import SECURITY_HEADERS, host_allowed
+from socio_sim.api.security import OLD_PAGE_HEADERS, SECURITY_HEADERS, host_allowed
 from socio_sim.api.state import ServerState
 from socio_sim.security import LOOPBACK_HOSTS
 
-_RAW_HEADERS = [(k.lower().encode(), v.encode()) for k, v in SECURITY_HEADERS.items()]
-_PRIVATE_READS = ("/api/creative", "/api/job", "/api/runs")
+_HEADERS, _OLD_PAGE = ([(k.lower().encode(), v.encode()) for k, v in every.items()]
+                       for every in (SECURITY_HEADERS, OLD_PAGE_HEADERS))
+#: Everything else under /api/ needs the token on a shared server.
+_OPEN_READS = ("/api/health", "/api/ready", "/api/meta")
 _DISCARD_SECONDS = 2
 
 
@@ -59,7 +61,7 @@ class Guard:
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
                 await discard_upload()
-                message = {**message, "headers": [*message.get("headers", []), *_RAW_HEADERS]}
+                message = {**message, "headers": [*message.get("headers", []), *(_OLD_PAGE if scope["path"] == "/old" else _HEADERS)]}
             await send(message)
 
         refusal = self._refusal(scope["method"], scope["path"], Headers(scope=scope))
@@ -74,7 +76,7 @@ class Guard:
         if method in ("GET", "HEAD"):
             if not host_allowed(headers, s.allowed_hosts):
                 return 403, "host rejected"
-            if (not s.expose_token and path.startswith(_PRIVATE_READS)
+            if (not s.expose_token and path.startswith("/api/") and path not in _OPEN_READS
                     and not self._token_ok(headers)):
                 return 403, "missing or invalid access token"
             return None
@@ -83,7 +85,7 @@ class Guard:
             return 403, "cross-origin request rejected"     # CSRF / DNS-rebinding
         if not self._token_ok(headers):
             return 403, "missing or invalid access token"
-        if method != "POST":
+        if method not in ("POST", "PUT"):
             return None
         if s.rate_limiter is not None and not s.rate_limiter.allow():
             return 429, "rate limit exceeded; retry shortly"

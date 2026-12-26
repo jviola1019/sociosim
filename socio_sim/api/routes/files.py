@@ -1,4 +1,4 @@
-"""The console's own files and the registered ad pictures."""
+"""The studio's own files, the old page and the registered ad pictures."""
 
 from __future__ import annotations
 
@@ -25,6 +25,12 @@ def _file(path: Path | None) -> Response:
 @router.get("/")
 @router.get("/index.html")
 def index():
+    return _file(STATIC_DIR / "app" / "index.html")
+
+
+@router.get("/old")
+def old_page():
+    """Stays until the studio shows posts with pictures."""
     return _file(STATIC_DIR / "index.html")
 
 

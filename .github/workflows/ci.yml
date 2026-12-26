@@ -70,6 +70,8 @@ jobs:
           a = run_and_analyze(cfg, verify_replay=True)
           assert a.summary and a.replay["ok"]
           assert build_asgi(build_state("127.0.0.1"))
+          from socio_sim.api.routes.files import index
+          assert b"SocioSim Studio" in index().body
           print("installed wheel smoke OK")
           PY
 
@@ -86,6 +88,30 @@ jobs:
       - name: No dead controls
         run: pytest -q tests/test_controls_live.py
 
+  # The built page is committed, so nobody needs Node to use SocioSim.
+  interface:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Types
+        run: npx tsc
+      - name: Tests
+        run: node --test "src/**/*.test.ts"
+      - name: The committed page is this source, built
+        run: |
+          npx vite build
+          git add --intent-to-add ../socio_sim/web/static/app
+          git diff --exit-code --stat -- ../socio_sim/web/static/app
+      - name: Known weaknesses in packages
+        run: npm audit
+
   # Ports, Ctrl+C, file names, uploads and file locks work differently on Windows.
   windows:
     runs-on: windows-latest
@@ -99,6 +125,6 @@ jobs:
       - name: Tests that depend on the operating system
         run: >
           pytest -q tests/test_server_start.py tests/test_live_server.py
-          tests/test_api_guard.py tests/test_security.py tests/test_store.py
+          tests/test_api_guard.py tests/test_security.py tests/test_store.py tests/test_storage.py
           tests/test_ops.py tests/test_llm_cache.py
           tests/test_determinism_regression.py

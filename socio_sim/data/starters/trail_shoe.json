@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "Trail shoe launch",
+  "currency": "USD",
+  "products": [
+    {
+      "name": "Trail shoe",
+      "price_minor": 12900,
+      "unit_cost_minor": 5400,
+      "weekly_sales": 40
+    }
+  ],
+  "audience": {
+    "places": ["US"],
+    "people": 50000
+  },
+  "campaigns": [
+    {
+      "product": 0,
+      "budget_minor": 500000,
+      "budget_is": "total",
+      "weeks": 4
+    }
+  ]
+}

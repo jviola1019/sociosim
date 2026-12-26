@@ -63,7 +63,7 @@ def test_skip_link_charts_summaries_and_narrow_viewport():
                 context = browser.new_context(bypass_csp=True)
                 page = context.new_page()
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(server.base)
+                page.goto(server.base + "/old")
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
 
@@ -162,7 +162,7 @@ def test_dark_theme_scan_and_keyboard_interactions():
                 context = browser.new_context(bypass_csp=True)
                 page = context.new_page()
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(server.base)
+                page.goto(server.base + "/old")
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
 
@@ -218,7 +218,7 @@ def test_dashboard_has_no_serious_axe_violations():
                 # when axe samples colors, producing phantom contrast
                 # readings lighter than the real tokens.
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(server.base)
+                page.goto(server.base + "/old")
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
                 axe = Axe()

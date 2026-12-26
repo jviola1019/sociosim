@@ -7,7 +7,7 @@ import urllib.request
 
 import pytest
 
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 from tests.live_server import start_live_server
 
 

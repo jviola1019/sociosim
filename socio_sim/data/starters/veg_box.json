@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "name": "Veg box launch",
+  "currency": "USD",
+  "goal": "sign_ups",
+  "worth_it_if": "target",
+  "target_cost_minor": 4000,
+  "products": [
+    {
+      "name": "Weekly veg box",
+      "price_minor": 3200,
+      "unit_cost_minor": 1900
+    }
+  ],
+  "audience": {
+    "places": ["US"],
+    "people": 40000,
+    "ages": ["25-34", "35-49", "50-64"]
+  },
+  "campaigns": [
+    {
+      "product": 0,
+      "budget_minor": 300000,
+      "budget_is": "total",
+      "weeks": 4
+    }
+  ]
+}

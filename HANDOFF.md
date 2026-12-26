@@ -1,5 +1,20 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
+
+- **Done:** all 20 tasks of `docs/superpowers/plans/2026-12-24-studio-03-interface.md`. `python run.py --web`
+  opens SocioSim Studio: setup in four steps, runs, Compare, Summary, Feed, Marketing, Evidence, reports, Preferences.
+  Checks, measurements and the independent review: `AUDIT_LOG.md`, session 2026-12-25. The pull request waits for the owner's word.
+- **The old page is at `/old`** with its own routes (`/api/run`, `/api/compare`, `/api/creative`, `/api/runs/{id}` for old runs)
+  and its picture feed. Owner's decision of 2026-12-25: it goes when the picture feed of plan 4 works.
+- **Next:** plan 4, pictures and feed (design sections 7 and 8): a scrolling feed of post cards with text, and a picture for
+  every product and rival, made on the user's computer. Then 3b (people and segments), 5, 6, 7.
+- **Not to be lost:** ads never wear out in the engine (plan 5); the 5% purchase rate, the $8.00 price and "right half the time" are ours,
+  without a measured source; no screen reader review yet; `out/sociosim.db` holds people's plans, so never delete it.
+- **Working on it:** after a change in `frontend/src`, run `npm run build` in `frontend/` and commit the result; after a change in
+  `socio_sim/api/models.py`, run `python scripts/build_types.py`; after a change to the engine or the report, run
+  `python -m tests.test_report`. Look at GitHub's result after every push: Linux has found faults that Windows did not.
+
 ## Context-Reset Packet — 2026-12-24 STUDIO INTERFACE PLAN (plan 3, branch feat/studio-03-interface, from main @ 3832a82)
 
 - **Plan 3 is written and waits for the owner's review:**

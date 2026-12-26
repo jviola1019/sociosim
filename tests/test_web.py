@@ -203,7 +203,7 @@ def test_live_server_runs_simulation_end_to_end():
         assert "llm_available" in meta
 
         # index served
-        html = urllib.request.urlopen(f"{base}/").read().decode()
+        html = urllib.request.urlopen(f"{base}/old").read().decode()
         assert "SocioSim" in html
 
         body = json.dumps({
@@ -632,7 +632,7 @@ def test_c01_store_distinguishes_replay_skipped_vs_failed(tmp_path):
     Before the fix, both skipped (checked=False) and failed (checked=True,
     ok=False) were stored as replay_ok=0, making them indistinguishable.
     """
-    from socio_sim.web.store import RunStore
+    from socio_sim.storage import RunStore
 
     base_result = {
         "manifest": {"config_hash": "abc", "stream_hash": "def",

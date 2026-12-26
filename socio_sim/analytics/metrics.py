@@ -136,21 +136,28 @@ def harmful_exposure(log: EventLog) -> tuple:
 
 def brand_safety(log: EventLog) -> dict:
     """How often an ad sat directly before or after a harmful post in a feed.
-    A feed is what one person saw in one tick, in order. NaN without ads."""
+    NaN without ads."""
+    ads = ads_beside_harmful(log)
+    ad_views, beside = len(ads), sum(hit for _, hit in ads)
+    return {"ad_views": ad_views, "beside_harmful": beside,
+            "rate": beside / ad_views if ad_views else float("nan"),
+            "ci": wilson_interval(beside, ad_views)}
+
+
+def ads_beside_harmful(log: EventLog) -> list[tuple[str, bool]]:
+    """Each ad view, and whether a harmful post sat directly before or after it.
+    A feed is what one person saw in one tick, in order."""
     truth = _truth_map(log)
     feeds: dict = {}
     for e in log.by_kind("impression"):
         feeds.setdefault((e["actor_id"], e["tick"]), []).append(e)
-    ad_views = beside = 0
+    found = []
     for feed in feeds.values():
         harmful = [bool(truth.get(e["content_id"], set()) & HARMFUL) for e in feed]
         for i, e in enumerate(feed):
             if e["data"].get("strategy") == "ad":
-                ad_views += 1
-                beside += any(harmful[max(0, i - 1):i + 2])
-    return {"ad_views": ad_views, "beside_harmful": beside,
-            "rate": beside / ad_views if ad_views else float("nan"),
-            "ci": wilson_interval(beside, ad_views)}
+                found.append((e["content_id"], any(harmful[max(0, i - 1):i + 2])))
+    return found
 
 
 def appeal_stats(log: EventLog) -> dict:

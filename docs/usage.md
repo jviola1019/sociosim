@@ -3,11 +3,93 @@
 SocioSim runs synthetic scenarios under explicit assumptions. Outputs are not
 estimates of real-world performance.
 
-## Run
+## The studio
+
+```bash
+python run.py --web
+```
+
+This opens SocioSim Studio in your browser, at <http://127.0.0.1:8765>. Press
+Ctrl+C in the terminal to stop it. If another program uses that port, add
+`--port 8766`.
+
+### Make a plan
+
+Start from an example, a blank plan or a saved file. A plan has four steps. Each
+one asks only what you know about your business; everything else has a starting
+value under **Advanced**.
+
+| Step | You enter |
+|---|---|
+| Product | What you sell, its price and what one sale costs you |
+| Audience | How many people could see your ads, their ages and interests |
+| Advertising | The budget, how long it runs, and low, expected and high guesses for clicks and purchases |
+| Review and run | Nothing new: every choice in plain words, the size of the run and how long it takes |
+
+Your plan is saved after every change. You can stop a run, and you can close the
+page while it goes on: it continues as long as SocioSim runs. If SocioSim itself is closed,
+the run is lost and the plan is kept.
+
+**Enter your own click and purchase rates if you know them.** They move the result
+more than anything else. Choose the low and high guess so that you'd expect the real rate
+to land between them about half the time.
+
+### Read the results
+
+| Page | Answers |
+|---|---|
+| Summary | Is it worth it? Fifty possible launches, five figures, and sliders for what you are unsure about |
+| Feed | When did people see the ad, day by day, and what did one person see? |
+| Marketing | Who saw it, how often, and how many people would a real test need? |
+| Evidence | Where does each number come from, and how much is luck? |
+
+**Compare** puts two runs side by side. Choose them in the list of runs. If their currencies
+differ, it compares sales and leaves money out.
+
+**Save report** offers three files: a report to print or save as PDF, a spreadsheet
+of every figure (comma-separated), and everything for a check, which **Open a file** can
+read again.
+
+The people are simulated. Results follow from your numbers and from the ones
+SocioSim assumed, which Evidence lists. They are not a forecast.
+
+### Your data
+
+Plans, runs and preferences are in `out/sociosim.db`, in the folder you started SocioSim from.
+**Preferences** shows the full path. Nothing leaves your computer, with one
+exception: **Get today's rate** asks the European Central Bank for exchange rates.
+
+- **Back up:** Preferences, "Back up plans and runs". It saves one file.
+- **Go back to a backup:** close SocioSim, then put the file in that folder as `sociosim.db`.
+- **After an update:** if an update changes the file's format, SocioSim first makes a
+  copy beside it, named `sociosim.db.before-studio.bak`.
+
+### The old page
+
+The page from before the studio is at `/old`. It stays until the studio's own feed shows
+posts with pictures. Runs made there also appear in the studio's list, where you can read them but
+not run them again.
+
+### Change the interface
+
+The interface is written in React and TypeScript, in `frontend/`. The built page is committed
+to `socio_sim/web/static/app/`, so only people who change it need Node (22.18 or later).
+
+```bash
+cd frontend
+npm ci
+npm run dev        # with `python run.py --web --no-open` running beside it
+npm test
+npm run build      # writes socio_sim/web/static/app; commit it with the source
+```
+
+After a change to the server's data models, run `python scripts/build_types.py`. It writes
+`frontend/src/api.gen.ts`. Never edit that file by hand.
+
+## Command line
 
 ```bash
 python run.py
-python run.py --web
 python run.py --llm                     # bootstrap a free local Ollama model
 python run.py --profile aggregate_matched_prototype
 python run.py --classifier synthetic_template_classifier
@@ -64,8 +146,8 @@ Authoritative source: `python run.py -h`.
 
 | Flag | Meaning |
 |------|---------|
-| `--web` | Launch the local web console instead of a CLI run |
-| `--port` | Web console port (default 8765) |
+| `--web` | Start the studio in your browser instead of a command-line run |
+| `--port` | The studio's port (default 8765) |
 | `--bind` | Web bind address; non-loopback requires `SOCIOSIM_ACCESS_TOKEN` + `SOCIOSIM_ALLOWED_HOSTS` and sends the token over cleartext HTTP (see SECURITY.md) |
 | `--no-open` | Do not auto-open the browser with `--web` |
 | `--llm` | Bootstrap a free local Ollama server + model for content generation |
@@ -101,14 +183,14 @@ Classifier modes are synthetic mechanics modes:
 - `synthetic_noise_classifier`
 - `synthetic_template_classifier`
 
-Notes on output honesty gates shared by the CLI and web UI:
+Notes on output honesty gates shared by the command line and the old page:
 
 - Observed-vs-target comparison tables are suppressed on both surfaces while
   the bundled targets' evidence records are `unsupported`
   (`socio_sim.evidence.targets_metadata_complete`).
 - Replicate intervals are labeled "95%" only at 20+ replicates; below that
   the CLI prints "percentile range over N=<n> replicates".
-- A web run with ads enabled requires `holdout_fraction > 0` (rejected with
+- A run from the old page with ads enabled requires `holdout_fraction > 0` (rejected with
   a 400 otherwise): lift/p-value output needs a control group.
 
 ## Evidence
@@ -123,7 +205,7 @@ with valid and invalid uses.
 
 ## Assets
 
-The dashboard uses registered v4 assets under
+The old page uses registered v4 assets under
 `socio_sim/web/static/assets/v4/`. They are synthetic decorative artwork, not
 visual evidence.
 

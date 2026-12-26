@@ -1,23 +1,76 @@
-"""conftest.py: Patch RunStore default DB path to a Linux-writable tmp dir.
+"""Tests must never open the user's own runs in out/sociosim.db, so a store
+without a path gets a temporary one."""
 
-The production default (out/sociosim.db) sits on a Windows NTFS mount that
-sqlite3 cannot write to from the Linux sandbox, and holds the user's own runs.
-This hook redirects it before any test starts a server (which opens a RunStore).
-"""
-from pathlib import Path
+import socket
 import tempfile
+from pathlib import Path
+
+import pytest
+
+from socio_sim.storage import RunStore
+
+pytest.register_assert_rewrite("tests.studio")          # so a failed check there shows its values
 
 
-# Patch before any test module is imported.  conftest.py is executed first.
 def pytest_configure(config):
-    try:
-        import socio_sim.web.store as _store
-        _tmpdir = Path(tempfile.mkdtemp(prefix="sociosim_test_"))
-        _orig_init = _store.RunStore.__init__
+    folder = Path(tempfile.mkdtemp(prefix="sociosim_test_"))
+    original = RunStore.__init__
+    RunStore.__init__ = lambda self, path=None: original(self, path or folder / "test.db")
 
-        def _patched_init(self, path=None):
-            _orig_init(self, path or _tmpdir / "test.db")
 
-        _store.RunStore.__init__ = _patched_init
-    except Exception:
-        pass  # not a web test run; ignore
+@pytest.fixture
+def start(tmp_path):
+    """start(**server options) -> Studio"""
+    from tests.studio import Studio
+    going = []
+
+    def one(**options):
+        going.append(Studio(RunStore(tmp_path / "studio.db"), **options))
+        return going[-1]
+    yield one
+    for studio in going:
+        studio.server.stop()
+
+
+@pytest.fixture
+def live(start):
+    studio = start()
+    yield studio
+    if job := studio.ok("GET", "/api/runs")["running"]:
+        studio("POST", f"/api/job/{job['id']}/stop")
+        studio.finish(job)
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    """Every address looked up outside this computer, which then fails."""
+    outside, real = [], socket.getaddrinfo
+
+    def look_up(host, *args, **kwargs):
+        if host in ("127.0.0.1", "localhost", "::1"):
+            return real(host, *args, **kwargs)
+        outside.append(host)
+        raise OSError("no network")
+    monkeypatch.setattr(socket, "getaddrinfo", look_up)
+    return outside
+
+
+@pytest.fixture(scope="module")
+def chromium():
+    # Per module: the older browser tests start a Playwright of their own, and
+    # two cannot run at once.
+    playwright = pytest.importorskip("playwright.sync_api", reason="playwright not installed")
+    with playwright.sync_playwright() as p:
+        browser = p.chromium.launch()
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def studio(chromium, live):
+    """The page in a real browser. Any error in its console, or any request that
+    leaves this computer, fails the test."""
+    from tests.studio import Screen
+    screen = Screen(chromium, live)
+    yield screen
+    screen.close()

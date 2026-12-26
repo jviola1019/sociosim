@@ -79,8 +79,10 @@ ALLOW = (
 ALLOW_DIR_PREFIXES = ("docs/audits/",)
 
 # Context-aware layer: file extensions in scope, plus run.py for CLI help text.
-CONTEXT_LAYER_EXTENSIONS = {".md", ".html", ".js"}
+CONTEXT_LAYER_EXTENSIONS = {".md", ".html", ".js", ".ts", ".tsx"}
 CONTEXT_LAYER_EXTRA_FILES = {"run.py"}
+#: Built from frontend/src, which is scanned; it also holds React's own words.
+BUILT_FROM_SOURCE = {"socio_sim/web/static/app/app.js"}
 
 # Living retrospective documents / explanatory rename notes. Their voice is
 # "we built X" or "this used to be called Y", true statements about shipped
@@ -232,7 +234,7 @@ def main() -> int:
 
         in_scope = (path.suffix.lower() in CONTEXT_LAYER_EXTENSIONS
                     or path.name in CONTEXT_LAYER_EXTRA_FILES)
-        if (in_scope and rel not in CONTEXT_LAYER_FILE_EXEMPT
+        if (in_scope and rel not in CONTEXT_LAYER_FILE_EXEMPT | BUILT_FROM_SOURCE
                 and HISTORICAL_MARKER not in text[:2000]):
             errors.extend(_context_aware_errors(rel, text))
 

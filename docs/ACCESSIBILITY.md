@@ -1,5 +1,27 @@
 # Accessibility — WCAG 2.2 AA self-audit
 
+The first part is about the studio, the second about the old page at `/old`.
+
+## The studio
+
+**No conformance or ADA claim is made. Nobody who uses a screen reader has
+reviewed it.** The target is WCAG 2.2 AA. These checks run on every push:
+
+| What | How | Where |
+|---|---|---|
+| Every page and setup step, light and dark, 1280, 390 and 320 pixels wide | axe-core, rules for WCAG 2.0, 2.1 and 2.2 A and AA. Any violation fails, whatever its weight | `accessible()` in `tests/studio.py`, called by each `test_studio_*.py` |
+| No sideways scrolling | Same pages and widths | same |
+| Keyboard | A whole plan is made without a mouse; menus, panels and dialogs close with Escape and give the focus back | `tests/test_studio_setup.py`, `test_studio_shell.py`, `test_studio_runs.py` |
+| Pictures | Each has a sentence that says what it shows, and a table with its numbers | `test_studio_summary.py`, `test_studio_feed.py`, `test_studio_marketing.py`, `test_studio_evidence.py` |
+| Messages | Saved, stopped, problems and progress are announced; progress at most every ten seconds | `test_studio_running.py` |
+| Motion | None by itself, except one opening per page and visit. With "less motion", in the system or in Preferences, nothing moves | `test_studio_summary.py`, `test_studio_feed.py`, `test_studio_marketing.py` |
+| Color | Never the only sign: gains and losses also differ by side and words | design, section 6 |
+
+Not checked: how it sounds in a screen reader, use with voice control or a switch, and the printed
+report as a tagged PDF.
+
+## The old page
+
 **Status: automated + scripted conformance checks pass. This is a
 self-audit, not a certification.**
 

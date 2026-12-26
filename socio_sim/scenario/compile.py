@@ -10,8 +10,8 @@ from socio_sim.config import (CATEGORIES, HARMFUL_CATEGORIES, RunConfig,
                               _default_base_rates)
 from socio_sim.content.generate import TOPICS
 from socio_sim.scenario.click_rates import typical_click_rate
-from socio_sim.scenario.definition import (MARKET_CPM_USD_MINOR,
-                                           AdCampaign, Audience, Scenario)
+from socio_sim.scenario.definition import (MARKET_CPM_USD_MINOR, AdCampaign, Scenario,
+                                           rate_guesses, who_matches)
 from socio_sim.scenario.money import to_major
 
 MAX_WEEKS = 4                   # longer campaigns are simulated for this long, then scaled up
@@ -48,13 +48,7 @@ def market_cpm_minor(c: AdCampaign) -> int:
     return MARKET_CPM_USD_MINOR if c.market_cpm_minor is None else c.market_cpm_minor
 
 
-def _targeting(a: Audience, only_ages: list[str], only_interests: list[str]) -> dict:
-    ages = [x for x in a.ages if not only_ages or x in only_ages]
-    # No interests chosen means any interest.
-    interests = [x for x in TOPICS if (not a.interests or x in a.interests)
-                 and (not only_interests or x in only_interests)]
-    if not ages or not interests:
-        raise ValueError("No one matches both the audience and 'Show only to'")
+def _targeting(ages: list[str], interests: list[str]) -> dict:
     targeting = {"age_groups": ages}
     if len(interests) < len(TOPICS):
         targeting["topics"] = [TOPICS.index(x) for x in interests]
@@ -81,18 +75,19 @@ def compile_scenario(s: Scenario) -> CompiledRun:
     specs = []
     for i, c in enumerate(s.campaigns):
         product = s.products[c.product]
+        rates = rate_guesses(c, product.category)
         specs.append(spec(
             f"c{i}", product.name, total_budget_minor(c), c.weeks, market_cpm_minor(c),
-            c.max_cpm_minor, _targeting(a, c.only_ages, c.only_interests),
-            base_ctr=typical_click_rate(product.category) if c.click_rate is None else c.click_rate,
-            base_cvr=c.purchase_rate, conversion_value=major(product.price_minor),
+            c.max_cpm_minor, _targeting(*who_matches(a, c)),
+            base_ctr=rates["click_rate"][1], base_cvr=rates["purchase_rate"][1],
+            conversion_value=major(product.price_minor),
             baseline_daily_rate=product.weekly_sales / 7 / a.people))
     for i, r in enumerate(s.rivals):
         # A rival buys the same views at the same market price as your longest campaign,
         # and keeps nobody ad-free: the comparison is about your ads.
         specs.append(spec(
             f"r{i}", r.name, r.budget_minor, longest.weeks, market_cpm_minor(longest),
-            r.max_cpm_minor, _targeting(a, [], []),
+            r.max_cpm_minor, _targeting(a.ages, a.interests or TOPICS),
             base_ctr=typical_click_rate("other"), baseline_daily_rate=0.0, holdout_fraction=0.0))
 
     half = a.connections // 2

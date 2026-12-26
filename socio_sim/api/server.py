@@ -16,7 +16,7 @@ from socio_sim.api.jobs import JobRunner
 from socio_sim.api.security import RateLimiter
 from socio_sim.api.state import ServerState
 from socio_sim.security import LOOPBACK_HOSTS
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 
 
 def build_state(host: str) -> ServerState:

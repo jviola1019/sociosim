@@ -856,8 +856,8 @@
   },
   "socio_sim/scenario/run_size.py::SECONDS_PER_PERSON_WEEK": {
     "classification": "technical_constant",
-    "value": "0.02",
-    "justification": "Running time fitted to timed runs (AUDIT_LOG.md, OD-6); used only to warn before a long run."
+    "value": "0.017",
+    "justification": "Running time fitted to timed runs (AUDIT_LOG.md, OD-6 and session 2026-12-25); shown before a run and used to warn before a long one."
   },
   "socio_sim/scenario/run_size.py::MB_PER_PERSON_WEEK": {
     "classification": "technical_constant",
@@ -868,5 +868,190 @@
     "classification": "technical_constant",
     "value": "120",
     "justification": "Memory of a run before anyone is simulated (AUDIT_LOG.md, OD-6)."
+  },
+  "socio_sim/storage/store.py::SCHEMA_VERSION": {
+    "classification": "technical_constant",
+    "value": "1",
+    "justification": "version of the database layout, not a figure about the world"
+  },
+  "socio_sim/api/routes/plans.py::SAMPLE_PEOPLE": {
+    "classification": "technical_constant",
+    "value": "300",
+    "justification": "how many people the setup draws beside the audience settings; a run has its own size"
+  },
+  "socio_sim/scenario/report.py::VISIT_ITEMS": {
+    "classification": "technical_constant",
+    "value": "9",
+    "justification": "how much of one visit the results page shows"
+  },
+  "socio_sim/scenario/report.py::FEWEST_POSTS": {
+    "classification": "technical_constant",
+    "value": "10",
+    "justification": "below this many posts a share is replaced by 'too few to say'; the same floor as moderation_confusion"
+  },
+  "socio_sim/scenario/report.py::EVENTS_OF_EACH_KIND": {
+    "classification": "technical_constant",
+    "value": "3",
+    "justification": "how many example events the results page shows"
+  },
+  "socio_sim/scenario/report.py::Report.version": {
+    "classification": "technical_constant",
+    "value": "1",
+    "justification": "version of the report's layout, not a figure about the world"
+  },
+  "frontend/src/charts.tsx::DAY": {
+    "classification": "ui_formatting",
+    "value": "260",
+    "justification": "milliseconds of an animation; moves no figure and is off when the reader asks for less motion"
+  },
+  "frontend/src/charts.tsx::EDGES": {
+    "classification": "ui_formatting",
+    "value": "8",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/charts.tsx::FIRST": {
+    "classification": "ui_formatting",
+    "value": "700",
+    "justification": "milliseconds of an animation; moves no figure and is off when the reader asks for less motion"
+  },
+  "frontend/src/charts.tsx::LEFT": {
+    "classification": "ui_formatting",
+    "value": "16",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/charts.tsx::MOVE": {
+    "classification": "ui_formatting",
+    "value": "850",
+    "justification": "milliseconds of an animation; moves no figure and is off when the reader asks for less motion"
+  },
+  "frontend/src/charts.tsx::PAUSE": {
+    "classification": "ui_formatting",
+    "value": "500",
+    "justification": "milliseconds of an animation; moves no figure and is off when the reader asks for less motion"
+  },
+  "frontend/src/charts.tsx::TOP": {
+    "classification": "ui_formatting",
+    "value": "30",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/charts.tsx::UNDER": {
+    "classification": "ui_formatting",
+    "value": "62",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/control.tsx::high??": {
+    "classification": "technical_constant",
+    "value": "1",
+    "justification": "a share ends at 1 (100%) when the server names no other end for the slider"
+  },
+  "frontend/src/crowd.tsx::SIZE": {
+    "classification": "ui_formatting",
+    "value": "400",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/gather.ts::BESIDE": {
+    "classification": "ui_formatting",
+    "value": "30",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/gather.ts::BIG": {
+    "classification": "ui_formatting",
+    "value": "22",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/gather.ts::HEAD": {
+    "classification": "ui_formatting",
+    "value": "30",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/gather.ts::LETTER": {
+    "classification": "ui_formatting",
+    "value": "8.4",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/gather.ts::UNDER": {
+    "classification": "ui_formatting",
+    "value": "18",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/launches.ts::BIGGEST": {
+    "classification": "ui_formatting",
+    "value": "15",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/launches.ts::EDGE": {
+    "classification": "ui_formatting",
+    "value": "44",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/launches.ts::FAR": {
+    "classification": "scenario_assumption",
+    "value": "10",
+    "justification": "our own choice: guesses count as mattering 'far more' than luck when their range is ten times as wide; three runs alone can lie close by chance. Chooses a heading, moves no figure"
+  },
+  "frontend/src/launches.ts::NONE": {
+    "classification": "ui_formatting",
+    "value": "90",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/launches.ts::SMALLEST": {
+    "classification": "ui_formatting",
+    "value": "4",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/pages/evidence.tsx::ENOUGH": {
+    "classification": "scenario_assumption",
+    "value": "3",
+    "justification": "our own choice: three repeat runs before the page says anything about luck. Chooses a heading, moves no figure"
+  },
+  "frontend/src/pages/evidence.tsx::FEW": {
+    "classification": "scenario_assumption",
+    "value": "10",
+    "justification": "our own choice: under ten posts a share is not shown. The counts stay visible"
+  },
+  "frontend/src/pages/feed.tsx::FLOOR": {
+    "classification": "ui_formatting",
+    "value": "230",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/pages/feed.tsx::TALL": {
+    "classification": "ui_formatting",
+    "value": "256",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/pages/feed.tsx::TOP": {
+    "classification": "ui_formatting",
+    "value": "30",
+    "justification": "pixels in a picture; moves no figure"
+  },
+  "frontend/src/pages/marketing.tsx::FEW": {
+    "classification": "scenario_assumption",
+    "value": "30",
+    "justification": "our own choice: under 30 people in a group the page adds a caution about chance. Moves no figure"
+  },
+  "frontend/src/pages/review.tsx::LONG": {
+    "classification": "ui_formatting",
+    "value": "10",
+    "justification": "minutes from which Review warns that a run takes long. Changes no result"
+  },
+  "frontend/src/pages/runs.tsx::BIGGEST": {
+    "classification": "security_limit",
+    "value": "2_000_000",
+    "justification": "largest file 'Open a file' reads, in bytes: a little under the server's own limit (MAX_BODY_BYTES)"
+  },
+  "frontend/src/pages/runs.tsx::FEW": {
+    "classification": "ui_formatting",
+    "value": "5",
+    "justification": "plans listed before 'Show all'; nothing is left out"
+  },
+  "frontend/src/pages/setup.tsx::MOST": {
+    "classification": "security_limit",
+    "value": "20",
+    "justification": "most products, campaigns or rivals in one plan, the same as the server's own limit"
+  },
+  "frontend/src/ui.tsx::WIDEST": {
+    "classification": "ui_formatting",
+    "value": "262",
+    "justification": "pixels in a picture; moves no figure"
   }
 }

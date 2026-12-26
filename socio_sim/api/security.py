@@ -1,5 +1,5 @@
 """Request guards shared by every route: response headers, the Host allow-list,
-the POST rate limit and the body-size cap."""
+the upload rate limit and the body-size cap."""
 
 from __future__ import annotations
 
@@ -9,22 +9,24 @@ from collections.abc import Collection, Mapping
 
 from socio_sim.security import LOOPBACK_HOSTS
 
-#: Max JSON body accepted on POST (DoS guard; ASVS V5). 2 MB is ample for configs.
+#: Max JSON body accepted on POST and PUT (DoS guard; ASVS V5). 2 MB is ample for configs.
 MAX_BODY_BYTES = 2 * 1024 * 1024
 
 #: Response security headers set on EVERY response (OWASP Secure Headers; MDN).
-#: CSP allows the external app.js (script-src 'self') + inline styles the UI uses
-#: ('unsafe-inline' for style only) + data: images; frames denied (clickjacking).
+#: CSP allows only our own scripts and styles, and data: images; frames denied (clickjacking).
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self'; "
+        "style-src 'self'; script-src 'self'; "
         "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
         "object-src 'none'; form-action 'self'"),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
 }
+#: The old page has styles written in its HTML.
+OLD_PAGE_HEADERS = SECURITY_HEADERS | {"Content-Security-Policy": SECURITY_HEADERS[
+    "Content-Security-Policy"].replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")}
 
 
 class RateLimiter:

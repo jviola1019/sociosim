@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "Bike repair, spring",
+  "currency": "USD",
+  "products": [
+    {
+      "name": "Full bike service",
+      "price_minor": 6500,
+      "unit_cost_minor": 2800,
+      "weekly_sales": 25
+    }
+  ],
+  "audience": {
+    "places": ["US"],
+    "people": 30000
+  },
+  "campaigns": [
+    {
+      "product": 0,
+      "budget_minor": 150000,
+      "budget_is": "total",
+      "weeks": 4
+    }
+  ]
+}

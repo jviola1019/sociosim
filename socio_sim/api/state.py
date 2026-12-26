@@ -10,7 +10,7 @@ from fastapi import Depends, Request
 
 from socio_sim.api.jobs import JobRunner
 from socio_sim.api.security import MAX_BODY_BYTES, RateLimiter
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 
 
 @dataclass

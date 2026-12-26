@@ -54,7 +54,7 @@ def test_marketing_user_sandbox_flow(preset, vertical, market_idx):
             try:
                 page = browser.new_context(bypass_csp=True).new_page()
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(base)
+                page.goto(base + "/old")
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
                 # preset may not exist under this key; fall back to the first
@@ -128,7 +128,7 @@ def test_government_user_sandbox_flow(preset, jurisdictions):
             try:
                 page = browser.new_context(bypass_csp=True).new_page()
                 page.emulate_media(reduced_motion="reduce")
-                page.goto(base)
+                page.goto(base + "/old")
                 page.wait_for_function(
                     "document.querySelectorAll('#preset option').length > 0")
                 page.evaluate(f"""() => {{

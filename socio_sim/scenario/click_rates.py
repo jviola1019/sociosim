@@ -9,7 +9,7 @@ Large advertisers on one platform, years ago, and the paper does not say what
 counts as a click. A starting point for a scenario, not a forecast.
 """
 
-from statistics import median
+from statistics import median, quantiles
 
 #: Kind of business, ad views, clicks: the table's order.
 CAMPAIGNS = (
@@ -44,3 +44,9 @@ def study_rates(category: str) -> list[float]:
 def typical_click_rate(category: str) -> float:
     """The middle one of `study_rates`, to a hundredth of a percent."""
     return round(median(study_rates(category)), 4)
+
+
+def usual_click_rates(category: str) -> tuple[float, float]:
+    """Where the middle half of `study_rates` starts and ends, rounded the same way."""
+    low, _, high = quantiles(study_rates(category), n=4, method="inclusive")
+    return round(low, 4), round(high, 4)

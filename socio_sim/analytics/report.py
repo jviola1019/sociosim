@@ -91,7 +91,7 @@ def render(summary: dict, manifest: Manifest, mc: dict | None = None) -> str:
         f"descriptive resampling interval {_ci(summary['harmful_exposure']['ci'])}",
         "",
         "## Moderation quality",
-        f"- Precision {_num(mod['precision'])} diagnostic interval "
+        f"- Removed or shown lower automatically: precision {_num(mod['precision'])} diagnostic interval "
         f"{_ci(mod['precision_ci'])} | Recall {_num(mod['recall'])} "
         f"diagnostic interval {_ci(mod['recall_ci'])}",
         f"- FPR {_num(mod['fpr'], 4)} | FNR {_num(mod['fnr'])} "

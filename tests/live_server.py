@@ -10,16 +10,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from socio_sim.api.jobs import JobRunner
-from socio_sim.api.security import MAX_BODY_BYTES
+from socio_sim.api.security import MAX_BODY_BYTES, RateLimiter
 from socio_sim.api.server import make_server
 from socio_sim.api.state import ServerState
-from socio_sim.web.store import RunStore
+from socio_sim.storage import RunStore
 
 
 @dataclass
 class LiveServer:
     base: str
     port: int
+    jobs: JobRunner
     _close: Callable[[], None] | None
 
     def stop(self) -> None:
@@ -31,12 +32,16 @@ class LiveServer:
 
 def start_live_server(*, token: str | None = None, expose_token: bool = True,
                       store: RunStore | None = None,
-                      max_body_bytes: int | None = None) -> LiveServer:
+                      max_body_bytes: int | None = None,
+                      rate_limiter: RateLimiter | None = None,
+                      port: int = 0) -> LiveServer:
     store = store or RunStore()
+    jobs = JobRunner(store)
     server = make_server(ServerState(
-        store=store, jobs=JobRunner(store), access_token=token,
-        expose_token=expose_token, max_body_bytes=max_body_bytes or MAX_BODY_BYTES))
-    sock = socket.create_server(("127.0.0.1", 0))
+        store=store, jobs=jobs, access_token=token,
+        expose_token=expose_token, max_body_bytes=max_body_bytes or MAX_BODY_BYTES,
+        rate_limiter=rate_limiter))
+    sock = socket.create_server(("127.0.0.1", port))
     port = sock.getsockname()[1]
     thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
     thread.start()
@@ -51,4 +56,4 @@ def start_live_server(*, token: str | None = None, expose_token: bool = True,
         thread.join(timeout=10)
         sock.close()
 
-    return LiveServer(f"http://127.0.0.1:{port}", port, close)
+    return LiveServer(f"http://127.0.0.1:{port}", port, jobs, close)
