@@ -27,9 +27,6 @@ def test_scanner_actually_finds_the_known_decision_surfaces():
     assert "socio_sim/config.py::RunConfig.eu_optout_rate" in found
     assert "socio_sim/api/security.py::MAX_BODY_BYTES" in found
     assert "run.py::argparse.--seed" in found
-    assert "socio_sim/web/static/app.js::base_ctr??" in found
-    assert any(k.startswith("socio_sim/web/static/index.html::input#"
-                            "classifier_precision") for k in found)
     assert any("WEIGHTS[" in k for k in found)
     assert found["frontend/src/launches.ts::FAR"] == "10"
     assert found["frontend/src/charts.tsx::FIRST"] == "700"     # the second name of one line

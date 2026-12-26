@@ -24,9 +24,6 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
 }
-#: The old page has styles written in its HTML.
-OLD_PAGE_HEADERS = SECURITY_HEADERS | {"Content-Security-Policy": SECURITY_HEADERS[
-    "Content-Security-Policy"].replace("style-src 'self'", "style-src 'self' 'unsafe-inline'")}
 
 
 class RateLimiter:

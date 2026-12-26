@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import tempfile
 import threading
 import time
 import uuid
@@ -17,12 +18,11 @@ from contextlib import closing, contextmanager
 from itertools import count
 from pathlib import Path
 
-DEFAULT_DB = Path("out") / "sociosim.db"
-#: Kept in the file as `PRAGMA user_version`. Files from before the studio say 0.
-SCHEMA_VERSION = 1
+from socio_sim.storage.folder import default_db
 
-#: From version 0 to 1. A new file starts at 0 too, with no tables.
-_UPGRADE = (
+#: What each version adds to the one before. A new file starts at 0, with no tables,
+#: and so did files from before the studio.
+_UPGRADES = ((
     """CREATE TABLE IF NOT EXISTS runs (
     id            TEXT PRIMARY KEY,
     created_at    REAL NOT NULL,
@@ -57,7 +57,28 @@ _UPGRADE = (
     deleted_at REAL
 )""",
     "CREATE TABLE preferences (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL)",
-)
+), (
+    # Files whose plans and runs were copied into this one.
+    "CREATE TABLE imported (path TEXT PRIMARY KEY, at REAL NOT NULL)",
+), (
+    # `of` is the name a plan keeps the pictures of a product or rival under.
+    """CREATE TABLE pictures (
+    id         TEXT PRIMARY KEY,
+    of         TEXT NOT NULL,
+    asked      TEXT NOT NULL,
+    made       TEXT NOT NULL,
+    seed       INTEGER NOT NULL,
+    letters    TEXT NOT NULL,
+    fine       INTEGER NOT NULL,
+    image      BLOB NOT NULL,
+    created_at REAL NOT NULL
+)""",
+    "CREATE INDEX pictures_of ON pictures (of)",
+    # `picture` is NULL where a person wants the name instead.
+    "CREATE TABLE chosen (of TEXT PRIMARY KEY, picture TEXT)",
+))
+#: Kept in the file as `PRAGMA user_version`.
+SCHEMA_VERSION = len(_UPGRADES)
 # Only these fixed names are ever put into SQL text; every value is bound with "?".
 _RUN = "id, created_at, label AS name, scenario, plan_hash, headline, elapsed_s"
 _PLAN = "id, name, file, run_id, created_at, updated_at"
@@ -74,8 +95,8 @@ class Conflict(Exception):
 class RunStore:
     """Safe to share between threads; one writer at a time."""
 
-    def __init__(self, path: str | Path = DEFAULT_DB):
-        self.path = Path(path)
+    def __init__(self, path: str | Path | None = None):
+        self.path = Path(path) if path else default_db()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
         self._upgrade()
@@ -98,11 +119,13 @@ class RunStore:
             try:
                 # Again, now that nobody else can write: another window may
                 # have done the upgrade while this one waited.
-                if self._version(cx) < SCHEMA_VERSION:
+                version = self._version(cx)
+                if version == 0:        # later versions only add tables
                     copy = self._copy_before_upgrade(cx)
-                    for statement in _UPGRADE:
+                for upgrade in _UPGRADES[version:]:
+                    for statement in upgrade:
                         cx.execute(statement)
-                    cx.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                cx.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
                 cx.execute("COMMIT")
             except BaseException:
                 cx.execute("ROLLBACK")
@@ -135,6 +158,37 @@ class RunStore:
             except BaseException:       # a full disk, say: half a copy is worse than none
                 to.unlink()
                 raise
+
+    def bring_over(self, old: Path) -> int:
+        """Copy the plans, runs and preferences of another data file into this one, once.
+        Returns how many plans and runs came. `old` itself is only read, and what is
+        already here is kept."""
+        old = Path(old).resolve()
+        if not old.is_file() or old == self.path.resolve() or old in self.brought_from():
+            return 0
+        with tempfile.TemporaryDirectory(dir=self.path.parent) as folder:
+            copy = Path(folder) / "copy.db"
+            with closing(sqlite3.connect(old, timeout=10)) as cx, closing(sqlite3.connect(copy)) as to:
+                cx.backup(to)
+            RunStore(copy)              # brings the copy to today's version
+            with self._lock, closing(sqlite3.connect(self.path, timeout=10, isolation_level=None)) as cx:
+                cx.execute("ATTACH ? AS old", (str(copy),))
+                cx.execute("BEGIN IMMEDIATE")
+                try:
+                    came = sum(cx.execute(
+                        f"INSERT OR IGNORE INTO {table} SELECT * FROM old.{table} "  # nosec B608
+                        "WHERE deleted_at IS NULL").rowcount for table in ("runs", "plans"))
+                    cx.execute("INSERT OR IGNORE INTO preferences SELECT * FROM old.preferences")
+                    cx.execute("INSERT INTO imported VALUES (?, ?)", (str(old), time.time()))
+                    cx.execute("COMMIT")
+                except BaseException:
+                    cx.execute("ROLLBACK")
+                    raise
+        return came
+
+    def brought_from(self) -> list[Path]:
+        with self._connect() as cx:
+            return [Path(r["path"]) for r in cx.execute("SELECT path FROM imported ORDER BY at")]
 
     # -- runs --------------------------------------------------------------
     def save_run(self, run_id: str, *, name: str, scenario: dict, plan_hash: str,
@@ -239,6 +293,42 @@ class RunStore:
     def restore_plan(self, plan_id: str) -> bool:
         return self._show("plans", plan_id)
 
+    # -- pictures ----------------------------------------------------------
+    def save_picture(self, of: str, *, asked: str, made: str, seed: int, letters: str, fine: bool,
+                     image: bytes) -> str:
+        picture_id = uuid.uuid4().hex[:12]
+        self._change("INSERT INTO pictures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     picture_id, of, asked, made, seed, letters, fine, image, time.time())
+        return picture_id
+
+    def pictures(self, of: str) -> list[dict]:
+        """Oldest first, without the images."""
+        with self._connect() as cx:
+            return [dict(r) | {"fine": bool(r["fine"])} for r in cx.execute(
+                "SELECT id, asked, made, seed, letters, fine FROM pictures WHERE of = ? ORDER BY rowid", (of,))]
+
+    def picture(self, picture_id: str) -> bytes | None:
+        with self._connect() as cx:
+            r = cx.execute("SELECT image FROM pictures WHERE id = ?", (picture_id,)).fetchone()
+        return r and r["image"]
+
+    def pictures_saved(self) -> tuple[int, int]:
+        """How many, and their size in bytes."""
+        with self._connect() as cx:
+            return tuple(cx.execute("SELECT COUNT(*), COALESCE(SUM(LENGTH(image)), 0) FROM pictures").fetchone())
+
+    def choose_picture(self, of: str, picture_id: str | None) -> None:
+        self._change("INSERT OR REPLACE INTO chosen VALUES (?, ?)", of, picture_id)
+
+    def chosen_picture(self, of: str) -> tuple[bool, str | None]:
+        """Whether a person chose, and what: None is the name set large."""
+        with self._connect() as cx:
+            r = cx.execute("SELECT picture FROM chosen WHERE of = ?", (of,)).fetchone()
+        return r is not None, r and r["picture"]
+
+    def clear_pictures(self) -> None:
+        self._empty("pictures", "chosen")
+
     # -- everything --------------------------------------------------------
     def preferences(self) -> dict:
         with self._connect() as cx:
@@ -273,8 +363,11 @@ class RunStore:
         return Path(to)
 
     def clear(self) -> None:
+        self._empty("runs", "plans", "preferences", "pictures", "chosen")
+
+    def _empty(self, *tables: str) -> None:
         with self._lock, self._connect() as cx:
-            for table in ("runs", "plans", "preferences"):
+            for table in tables:
                 cx.execute(f"DELETE FROM {table}")  # nosec B608
         with self._lock, closing(sqlite3.connect(self.path, timeout=10)) as cx:
             cx.execute("VACUUM")        # deleted rows stay readable in the file until then
@@ -291,88 +384,16 @@ class RunStore:
         return self._change(f"UPDATE {table} SET deleted_at = NULL "  # nosec B608
                             "WHERE id = ? AND deleted_at IS NOT NULL", row_id)
 
-    # -- the old page, until it goes ---------------------------------------
-
-    def save(self, run_id: str, result: dict, label: str = "") -> dict:
-        """Persist a finished run's result payload + summary columns."""
-        s = result.get("summary", {})
-        cfg = result.get("config", {})
-        he = s.get("harmful_exposure", {})
-        mod = s.get("moderation", {})
-        row = {
-            "id": run_id,
-            "created_at": time.time(),
-            "label": label or self._auto_label(cfg, result),
-            "config_hash": result["manifest"]["config_hash"],
-            "stream_hash": result["manifest"]["stream_hash"],
-            "profile": cfg.get("profile") or _infer_profile(cfg),
-            "jurisdictions": ",".join(cfg.get("jurisdictions", [])),
-            "content_mode": result.get("content_mode", "template"),
-            "n_agents": cfg.get("n_agents"),
-            "n_ticks": cfg.get("n_ticks"),
-            "n_events": result.get("n_events"),
-            "elapsed_s": result.get("elapsed_s"),
-            "implausibility": result.get("implausibility"),
-            # C-01: NULL=skipped, 0=checked+failed, 1=checked+ok
-            "replay_ok": (
-                None if not (result.get("replay") or {}).get("checked")
-                else int(bool((result.get("replay") or {}).get("ok")))
-            ),
-            "harmful_rate": he.get("rate"),
-            "mod_precision": mod.get("precision"),
-            "mod_recall": mod.get("recall"),
-            "payload": json.dumps(result),
-        }
-        cols = ",".join(row)
-        ph = ",".join("?" for _ in row)
-        with self._lock, self._connect() as cx:
-            cx.execute(f"INSERT OR REPLACE INTO runs ({cols}) VALUES ({ph})",
-                       list(row.values()))
-        return self.meta(run_id)
-
-    @staticmethod
-    def _auto_label(cfg: dict, result: dict) -> str:
-        juris = "+".join(cfg.get("jurisdictions", []) or ["?"])
-        n = cfg.get("n_agents", "?")
-        return f"{juris} · {n} agents · {result.get('content_mode', 'template')}"
-
-    def list(self, limit: int = 100) -> list[dict]:
-        with self._connect() as cx:
-            rows = cx.execute(
-                "SELECT id,created_at,label,profile,jurisdictions,content_mode,"
-                "n_agents,n_ticks,n_events,elapsed_s,implausibility,replay_ok,"
-                "harmful_rate,mod_precision,mod_recall "
-                "FROM runs WHERE scenario IS NULL AND deleted_at IS NULL "
-                "ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
-        return [dict(r) for r in rows]
-
-    def meta(self, run_id: str) -> dict | None:
-        with self._connect() as cx:
-            r = cx.execute(
-                "SELECT id,created_at,label,profile,jurisdictions,content_mode,"
-                "n_agents,n_ticks,n_events,elapsed_s,implausibility,replay_ok,"
-                "harmful_rate,mod_precision,mod_recall "
-                "FROM runs WHERE id=?", (run_id,)).fetchone()
-        return dict(r) if r else None
-
-    def payload(self, run_id: str) -> dict | None:
-        with self._connect() as cx:
-            r = cx.execute("SELECT payload FROM runs WHERE id=?",
-                           (run_id,)).fetchone()
-        return json.loads(r["payload"]) if r else None
-
-    def delete(self, run_id: str) -> bool:
-        with self._lock, self._connect() as cx:
-            cur = cx.execute("DELETE FROM runs WHERE id=?", (run_id,))
-        return cur.rowcount > 0
-
-    def count(self) -> int:
-        with self._connect() as cx:
-            return cx.execute("SELECT COUNT(*) AS c FROM runs WHERE scenario IS NULL "
-                              "AND deleted_at IS NULL").fetchone()["c"]
-
 
 def _remove_deleted(cx: sqlite3.Connection, until: float) -> None:
+    # Pictures go with the last plan or run that names them.
+    every = "SELECT file AS text, deleted_at FROM plans UNION ALL SELECT scenario, deleted_at FROM runs"
+    names = "instr(text, '\"' || of || '\"')"
+    for table in ("pictures", "chosen"):
+        cx.execute(f"DELETE FROM {table} WHERE "  # nosec B608
+                   f"EXISTS (SELECT 1 FROM ({every}) WHERE deleted_at <= ? AND {names}) AND NOT "
+                   f"EXISTS (SELECT 1 FROM ({every}) WHERE (deleted_at IS NULL OR deleted_at > ?) AND {names})",
+                   (until, until))
     for table in ("runs", "plans"):
         cx.execute(f"DELETE FROM {table} WHERE deleted_at <= ?", (until,))  # nosec B608
 
@@ -383,15 +404,3 @@ def _read(row: sqlite3.Row) -> dict:
         if found.get(key) is not None:
             found[key] = json.loads(found[key])
     return found
-
-
-def _infer_profile(cfg: dict) -> str:
-    # Scale numbers derive from the RunConfig factories (A-05: same
-    # single-source rule as api/run_request.profile_scales -- the previous
-    # hand-copied {200,1000,10000} map could silently drift).
-    from socio_sim.config import RunConfig
-    n = cfg.get("n_agents")
-    for name in ("test", "quick", "standard"):
-        if n == getattr(RunConfig, name)().n_agents:
-            return name
-    return "custom"

@@ -5,6 +5,8 @@
   "products": [
     {
       "name": "Trail shoe",
+      "kind": "ship",
+      "looks": "a gray and orange trail running shoe with a deep rubber sole",
       "price_minor": 12900,
       "unit_cost_minor": 5400,
       "weekly_sales": 40
@@ -17,6 +19,9 @@
   "campaigns": [
     {
       "product": 0,
+      "headline": "Made for muddy trails",
+      "text": "A light shoe with deep grip, for paths that never quite dry out.",
+      "button": "shop",
       "budget_minor": 500000,
       "budget_is": "total",
       "weeks": 4

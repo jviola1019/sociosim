@@ -3,9 +3,14 @@ The fixtures `start` and `live` in conftest.py make one."""
 
 import http.client
 import json
+import threading
 import time
 from pathlib import Path
 
+from PIL import Image
+
+from socio_sim.pictures.draw import Stopped
+from socio_sim.pictures.read import Seen
 from socio_sim.scenario import Scenario
 from socio_sim.scenario.judge import guesses, judge, judge_plan
 from socio_sim.scenario.report import Report, headline, inputs
@@ -15,7 +20,7 @@ JSON = {"Content-Type": "application/json"}
 HOME = "Plan an ad campaign before you pay for it"       # the heading of the Runs page
 BLANK = {"currency": "USD", "products": [{}], "audience": {}, "campaigns": [{}]}
 FILE = {"name": "Small", "currency": "USD",
-        "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000}],
+        "products": [{"name": "Shoe", "price_minor": 5000, "unit_cost_minor": 2000, "picture": "shoe"}],
         "audience": {"people": 10_000}, "campaigns": [{"budget_minor": 25_000, "weeks": 1}],
         "run": {"simulated_people": 100, "repeat_check": False}}
 #: The trail shoe starter with 300 people. tests/test_report.py keeps it up to date.
@@ -25,6 +30,12 @@ TRAIL_REPORT = Path(__file__).parent / "data" / "trail_report.json"
 def trail_report():
     """A finished run as the server sends it, without running it."""
     return json.loads(TRAIL_REPORT.read_text(encoding="utf-8"))
+
+
+def as_typed(file):
+    """A plan without the names SocioSim keeps its pictures under."""
+    return {part: [{k: v for k, v in x.items() if k != "picture"} for x in value]
+            if part in ("products", "rivals") else value for part, value in file.items()}
 
 
 def judged_again(report):
@@ -60,9 +71,35 @@ def keep(store, report, run_id="trail", seed=42):
                    report=report, headline=headline(whole).model_dump(mode="json") | {"random_seed": seed})
 
 
+class Painter:
+    """Stands in for the drawing program and for the lettering check. Each picture is one color,
+    made from its seed. `letters` is what is read on the next ones; after that, nothing."""
+
+    def __init__(self, *letters):
+        self.letters, self.drawn = list(letters), []        # (prompt, seed) of every picture begun
+        self.photos = []                                    # the photo each was made from
+        self.stopped = 0
+        self.go, self.begun = threading.Event(), threading.Event()
+        self.go.set()           # clear it, and a picture stays at 3 of 8 steps
+
+    def __call__(self, prompt, seed, stop, step, photo=None):
+        self.drawn.append((prompt, seed))
+        self.photos.append(photo)
+        step(3 / 8)
+        self.begun.set()
+        while not self.go.wait(.01):
+            if stop():
+                self.stopped += 1
+                raise Stopped
+        return Image.new("RGB", (896, 1120), (seed * 40 % 256, 90, 90))
+
+    def read(self, image):
+        return [Seen(text, .9) for text in filter(None, [self.letters.pop(0) if self.letters else ""])]
+
+
 class Studio:
     def __init__(self, store, **options):
-        self.store = store
+        self.store, self.painter = store, options.get("painter")
         self.server = start_live_server(store=store, **options)
 
     def raw(self, method, path, body=None, headers=JSON):

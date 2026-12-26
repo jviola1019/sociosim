@@ -1,15 +1,12 @@
 """The simulation core must stay usable without any server code."""
 
 import ast
-import json
-import time
+import subprocess
 from pathlib import Path
 
 import pytest
 
 import socio_sim
-from socio_sim.api.jobs import JobRunner
-from socio_sim.storage import RunStore
 
 
 def _imported_modules(path: Path) -> set[str]:
@@ -31,29 +28,19 @@ def test_core_does_not_import_the_server():
     assert files and bad == {}
 
 
-def _wait_until_done(jobs: JobRunner, job_id: str, timeout_s: float = 60) -> dict:
-    deadline = time.monotonic() + timeout_s
-    while time.monotonic() < deadline:
-        job = jobs.snapshot(job_id)
-        if job["status"] != "running":
-            return job
-        time.sleep(0.05)
-    pytest.fail("job did not finish")
+@pytest.mark.parametrize("method, path", [
+    ("GET", "/old"), ("POST", "/api/run"), ("POST", "/api/compare"), ("GET", "/api/creative"),
+    ("GET", "/api/runs/x/export"), ("GET", "/static/app.js"), ("GET", "/static/assets/v4/registry.json")])
+def test_the_old_page_is_gone(method, path, start):
+    assert start()(method, path, {} if method == "POST" else None) == (404, {"error": "not found"})
 
 
-def test_job_runner_reports_unknown_jobs_and_finishes_a_run(tmp_path):
-    jobs = JobRunner(RunStore(tmp_path / "db.sqlite"))
-    assert jobs.snapshot("nope") is None
-    job_id = jobs.start("run", {"profile": "test", "n_agents": 40, "n_ticks": 6,
-                                "verify_replay": False, "label": "mine"})
-    job = _wait_until_done(jobs, job_id)
-    assert job["status"] == "done" and job["result"]["n_events"] > 0
-    assert json.dumps(job, allow_nan=False)
-    assert [r["label"] for r in jobs.store.list()] == ["mine"]
-
-
-def test_job_runner_reports_a_failed_run_instead_of_hanging(tmp_path):
-    jobs = JobRunner(RunStore(tmp_path / "db.sqlite"))
-    job = _wait_until_done(jobs, jobs.start("run", {"profile": "made_up"}))
-    assert job["status"] == "error" and "made_up" not in job.get("phase", "")
-    assert job["error"].startswith("ValueError: profile")
+def test_nothing_still_points_to_the_old_page():
+    """Only what was written about it at the time may name it."""
+    root = Path(__file__).parents[1]
+    named = subprocess.run(
+        ["git", "grep", "-l", "-I", "-E", "assets/v4|[^a-z]/old[^a-z_-]|run_request|asset_qa"],
+        cwd=root, capture_output=True, text=True).stdout.split()
+    history = ("docs/superpowers/", "docs/audits/", "AUDIT_", "CHANGELOG.md", "HANDOFF.md", "SOURCE_LEDGER.md",
+               "FABLE_AUDIT_LOG.md", "BASELINE_AUDIT_SNAPSHOT.md", "tests/test_api_layout.py")
+    assert [f for f in named if not f.startswith(history)] == []

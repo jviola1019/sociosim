@@ -50,16 +50,6 @@ def small(**changes):
 
 
 @pytest.fixture(scope="module")
-def trail_run():
-    return simulated(read_scenario(EXAMPLE), verify_replay=False)
-
-
-@pytest.fixture(scope="module")
-def trail(trail_run):
-    return told(read_scenario(EXAMPLE), trail_run)
-
-
-@pytest.fixture(scope="module")
 def two():
     """Two campaigns, one for each half of the ages, and a rival."""
     return report(small(
@@ -95,19 +85,18 @@ def test_trail_shoe_visits_are_the_mockups(trail):
     seen = trail.campaigns[0].exposure.seen
     assert most.person == seen.index(112)
     for v in trail.visits:
-        assert 0 < len(v.items) <= 9 and v.shown >= len(v.items)
-        assert any(i.kind == "ad" for i in v.items)
-        assert v.ads_seen_in_run == seen[v.person]
+        assert v.shown > 0 and v.ads_seen_in_run == seen[v.person]
     # The mockup's own copy of the buyer's visit.
     text = (ROOT / "docs/superpowers/specs/mockups/2026-12-24-studio/data.js").read_text(encoding="utf-8")
     copied = json.loads(re.search(r"window\.RUN=(.*);", text)[1])["visits"][0]
     assert copied["person"] == 97 and copied["shown"] == bought.shown
-    assert [i.get("id") for i in copied["items"]] == [
-        None if i.kind == "ad" else i.id for i in bought.items]
-    for old, new in zip(copied["items"], bought.items, strict=True):
-        if new.kind == "post":
-            assert (old["by"], old["topic"], old["media"], old["likes"], old["views"], old["ago"]) == (
-                new.by, new.topic, new.media, new.likes, new.views, new.hours_ago)
+    items = trail.feed.visits[trail.visits.index(bought)][:9]
+    assert [i.get("id") for i in copied["items"]] == [i.post for i in items]
+    for old, new in zip(copied["items"], items, strict=True):
+        if new.post:
+            p = trail.feed.posts[new.post]
+            assert (old["by"], old["topic"], old["likes"], old["ago"]) == (p.by, p.topic, p.likes, bought.hour - p.hour)
+            assert p.of is not None or old["media"] == p.media      # someone else's post is shown as it was
 
 
 # Every person and every day
@@ -257,8 +246,10 @@ def test_two_campaigns_are_counted_apart(two):
 
 
 def test_rival_ads_are_shown_as_rivals_and_never_counted_as_yours(two):
-    kinds = Counter(i.kind for v in two.visits for i in v.items)
-    assert set(kinds) <= {"post", "ad", "rival"}
+    ads = [two.feed.cards[x.card] for v in two.feed.visits for x in v if x.card is not None]
+    assert ads and {(c.whose, c.by) for c in ads} <= {("yours", "Shoe"), ("yours", "Sock"), ("rival", "Rival")}
+    yours = sum(sum(c.exposure.seen) for c in two.campaigns)
+    assert yours < two.feed.views * two.shares.ads          # the rest were the rival's
     assert any(i.path == "" and i.label == "Rivals" and i.source == "assumption" for i in two.inputs)
 
 

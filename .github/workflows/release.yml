@@ -70,12 +70,6 @@ jobs:
           python scripts/numeric_provenance_scan.py
       - name: Tests + coverage gate
         run: pytest -q --cov=socio_sim --cov-report=term-missing --cov-fail-under=85
-      - name: E2E browser smoke
-        run: pytest -q tests/test_e2e_playwright.py
-      - name: Accessibility gate (axe-core)
-        run: pytest -q tests/test_a11y_axe.py
-      - name: Asset QA
-        run: python scripts/asset_qa.py
       - name: Security scans
         run: |
           bandit -q -r socio_sim -ll
@@ -183,7 +177,7 @@ jobs:
               },
               "gates": ["ruff", "evidence_gate", "claim_scan", "secret_scan",
                         "numeric_provenance_scan", "pytest+coverage>=85",
-                        "e2e", "axe-a11y", "asset_qa", "bandit", "pip-audit",
+                        "bandit", "pip-audit",
                         "wheel_qa", "installed-wheel-smoke",
                         "evidence-derivations-offline",
                         "seed-protocol-artifact-verify",

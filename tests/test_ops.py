@@ -9,6 +9,7 @@ import pytest
 
 from socio_sim import ops
 from tests.live_server import start_live_server
+from tests.old_run import save_old_run
 
 
 def _make_run(out: str, name: str, age_days: float = 0.0):
@@ -97,7 +98,7 @@ def test_disk_status_and_db_health(tmp_path):
     assert health["ok"] is False and "RELEASE.md" in health["detail"]
 
 
-def test_prune_orphan_history_removes_rows_for_deleted_run_dirs(tmp_path):
+def test_history_of_deleted_run_folders_goes_too(tmp_path):
     """Deleting run directories must not leave the history DB pointing at
     runs that can no longer be opened (and VACUUM reclaiming nothing)."""
     from socio_sim.storage import RunStore
@@ -109,46 +110,28 @@ def test_prune_orphan_history_removes_rows_for_deleted_run_dirs(tmp_path):
 
     db = tmp_path / "s.db"
     store = RunStore(db)
-    base = {"summary": {}, "config": {"n_agents": 200, "n_ticks": 24,
-                                      "jurisdictions": ["EU"]},
-            "manifest": {"config_hash": "a", "stream_hash": "b"},
-            "content_mode": "template",
-            "replay": {"checked": False, "ok": None, "msg": ""}}
-    store.save("keep1", {**base, "out_dir": str(kept_dir)})
-    store.save("drop1", {**base, "out_dir": str(gone_dir)})
-    import shutil
-    shutil.rmtree(gone_dir)
-
-    res = ops.prune_orphan_history(db, out)
-    assert res["pruned"] == 1
-    assert store.payload("keep1") is not None
-    assert store.payload("drop1") is None
+    save_old_run(store, "keep1", {"out_dir": str(kept_dir)})
+    save_old_run(store, "drop1", {"out_dir": str(gone_dir)})
+    assert ops.forget_runs(db, [gone_dir]) == 1
+    assert store.run("keep1") is not None
+    assert store.run("drop1") is None
 
 
-def test_prune_never_drops_a_row_whose_run_still_exists_under_out(tmp_path):
-    """CWD-proofing: out_dir is recorded CWD-relative, so a cleanup run from
-    a different working directory must NOT prune history for a run that is
-    still on disk. Matching by name against the live inventory prevents it."""
+def test_cleaning_up_one_folder_keeps_the_history_of_another(tmp_path):
+    """One history serves every folder SocioSim was started from, and it keeps the
+    run's folder as a relative path. Only what was just deleted may go."""
     from socio_sim.storage import RunStore
     out = tmp_path / "out"
     _make_run(out, "still-here")
     db = tmp_path / "s.db"
     store = RunStore(db)
-    store.save("r1", {
-        "summary": {}, "config": {"n_agents": 200, "n_ticks": 24,
-                                  "jurisdictions": ["EU"]},
-        "manifest": {"config_hash": "a", "stream_hash": "b"},
-        "content_mode": "template",
-        "replay": {"checked": False, "ok": None, "msg": ""},
-        # A relative path that does NOT resolve from this process's CWD:
-        "out_dir": "out/still-here",
-    })
-    res = ops.prune_orphan_history(db, out)
-    assert res["pruned"] == 0
-    assert store.payload("r1") is not None
+    # A relative path that does NOT resolve from this process's CWD:
+    save_old_run(store, "r1", {"out_dir": "out/still-here"})
+    assert ops.forget_runs(db, [out / "another"]) == 0
+    assert store.run("r1") is not None
 
 
-def test_prune_keeps_what_the_studio_saved(tmp_path):
+def test_clean_up_keeps_what_the_studio_saved(tmp_path):
     """Runs of the studio have no folder of their own under out/. They live only in the database."""
     from socio_sim.storage import RunStore
     from tests.studio import keep, trail
@@ -156,7 +139,7 @@ def test_prune_keeps_what_the_studio_saved(tmp_path):
     _make_run(out, "another")
     store = RunStore(db)
     keep(store, trail())
-    assert ops.prune_orphan_history(db, out)["pruned"] == 0
+    assert ops.forget_runs(db, [out / "another"]) == 0
     assert store.run("trail") is not None
 
 

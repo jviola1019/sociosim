@@ -1,5 +1,5 @@
 // The results of one run: four pages with the same name, tabs and actions.
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { download, get, send, told } from "../api.ts";
 import type { Job, Plan, Report, RunDetail } from "../api.gen.ts";
 import { figureRows, toCsv } from "../export.ts";
@@ -16,6 +16,8 @@ import { Summary, wording } from "./summary.tsx";
 type Tab = (typeof TABS)[number];
 const NAMES: [Tab, string][] = [["summary", "Summary"], ["feed", "Feed"], ["marketing", "Marketing"], ["evidence", "Evidence"]];
 
+type View = "posts" | "days";
+
 export interface ResultProps {
   run: RunDetail;
   report: Report;
@@ -24,6 +26,8 @@ export interface ResultProps {
   edit: (field?: string) => void;
   /** Run the same plan with a seed that no saved run of it has. */
   another: () => void;
+  /** What Feed shows. It stays while the run is open. */
+  view: [View, (view: View) => void];
   /** Show only this one. The report has a part for each. */
   campaign?: number;
 }
@@ -45,6 +49,7 @@ export function Run({ id, tab }: { id: string; tab: Tab }) {
 
 function Result({ run, report, tab }: { run: RunDetail; report: Report; tab: Tab }) {
   const { controls, preferences, say } = useStudio(), busy = useRef(false), file = { ...run.plan, name: run.name };
+  const view = useState<View>("posts");
   /** A new plan from this run. A second press while it is being made does nothing. */
   const make = async (from: typeof file, then: (plan: Plan) => Promise<void> | void) => {
     if (busy.current) return;
@@ -84,7 +89,7 @@ function Result({ run, report, tab }: { run: RunDetail; report: Report; tab: Tab
       ]}>Save report<Icon name="down" /></Menu>
     </div>
   );
-  const page: ResultProps = { run, report, actions, edit: (field) => void edit(field), another: () => void another() };
+  const page: ResultProps = { run, report, actions, view, edit: (field) => void edit(field), another: () => void another() };
   const Shown = { summary: Summary, feed: Feed, marketing: Marketing, evidence: Evidence, report: Printed }[tab];
   return (
     <>

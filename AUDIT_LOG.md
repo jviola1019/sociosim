@@ -3,6 +3,73 @@
 Branch: `feat/audit-p0-p1`. Severity: P0 blocking · P1 serious · P2 important · P3 polish.
 Status: OPEN / IN-PROGRESS / DONE (with commit) / DEFERRED (-> HANDOFF.md).
 
+## Session 2026-12-26: pictures and feed, plan 4
+
+Branch `feat/studio-04-build`. Decisions made on the way are listed in the pull request.
+
+| ID | Sev | Issue | Fix | Status |
+|----|-----|-------|-----|--------|
+| ST4-01 | P2 | Started from another folder, the studio showed no plans or runs (ST3-13 only explained it) | One fixed folder; what is in `out/` of the start folder is copied over once | **DONE** |
+| ST4-02 | P1 | Found while planning ST4-01: `--cleanup` dropped the history of every run whose folder it did not find. With one history for all start folders it would have dropped runs that still exist | It forgets only the folders it has just deleted, tested | **DONE** |
+| ST4-03 | P2 | Drawn pictures missed two of three marks set before the trial: 44 of 50 show the product rightly (45 needed), 14 of 50 have visible lettering (5 allowed), 10 of 10 requested words are right | No picture drawn on the person's computer is shown before they have looked at it and pressed "Use this picture" | **DONE**, the marks stay missed |
+| ST4-04 | P2 | Found in the first browser run: "Use this picture", pressed while a photo was still being prepared, dropped the photo without a word | The button waits, tested | **DONE** |
+| ST4-05 | P3 | On a phone, the dialog's close button lay half on the picture; in the dark theme the dialog had no edge | A background and an edge, tested in both themes | **DONE** |
+| ST4-06 | P2 | Found in review: a scene waiting to be drawn, whose photo was deleted meanwhile, stayed first in the line forever, so nothing after it was drawn. One already being drawn was saved without its photo | It leaves the line and is not saved; two tests failed before the fix | **DONE** |
+| ST4-07 | P3 | Found in review: the documents said no drawn picture shows without a click. The 51 photos that come with SocioSim were drawn too, and they do show | The documents say which pictures wait for a person, and where the 51 come from | **DONE** |
+| ST4-08 | P3 | Found in review: nothing said that SocioSim's copy of a person's photo is deleted with the last plan or run that uses it | Said in `docs/usage.md` | **DONE** |
+| ST4-09 | P3 | Found in review: the drawing program is checked when it arrives, not before every drawing | Stays, and `SECURITY.md` says so: whoever can swap that file can change SocioSim itself | **ACCEPTED** |
+| ST4-10 | P3 | Found by the whole suite: two tests still asked the old page, one failed | One now tests the same on the studio, the other went with the page | **DONE** |
+
+**The owner's own data file, copied into a scratch folder:** 11 runs came over in 0.07 seconds, a second start copied
+nothing, and the original and its earlier copy kept their SHA-256.
+
+**The real drawing program, 2026-12-26** (RTX 3070 Laptop, 8 GB; a bottle and a rival's bottle, 300 people, two weeks):
+
+| | Measured |
+|---|---|
+| The run alone | 20.9 s |
+| Both products drawn, by themselves, after the run | 88 s, three drawings: lettering was found on the first |
+| A run started while a picture was at 3 of 8 steps: first progress after | 0.21 s |
+| That run | 18.1 s |
+| The interrupted picture begun again by itself, and done after | 27 s |
+| "Remove" right after a drawing | 0.1 s; Windows refused nothing, and the four pictures stayed |
+
+**Final checks, 2026-12-26:**
+
+| Check | Result |
+|---|---|
+| Every test, on commit `a618526` | 1,616 passed, 2 skipped, 2 failed (ST4-10); 95% of the code covered |
+| Every test again, after the review's fixes, `42cb7c3` | 1,619 passed, 2 skipped, none failed; 95% covered |
+| GitHub on `42cb7c3` | `test`, `controls`, `windows` and `interface` passed |
+| ruff, bandit, and the evidence, claim, secret and number scans | nothing found |
+| `seed_protocol_eval.py --verify-committed`; the three locked fingerprints | unchanged |
+| Known weaknesses in 22 packages | one, in a part of Pillow that SocioSim does not use; no release fixes it yet |
+| Package built from the commit, installed into an empty environment | 5.4 MB, 51 photos |
+| The installed studio, empty data folder, from the first click to the feed | first page after 0.4 s; no error; nothing asked from another address |
+| The same with the drawing program: draw, look, "Use this picture", run | drawn in 31 s; the run gave the same figures as the one without |
+| The same request and seed, drawn twice | the same picture, also for a scene around a photo |
+| The lettering check and the drawing tests with the real models | 33 passed |
+
+**The old page is deleted.** 178 MB of stock pictures, its page, routes and scripts, and 6 test files with it. What they covered, and
+where that is tested now:
+
+| Subject of the deleted tests | Now |
+|---|---|
+| Too many requests are stopped | `test_security.py`, and the answer 429 in `test_studio_api.py` |
+| Host names written as IPv6; paths that lead out of the static folder; file types | `test_security.py` |
+| A preset gives a working configuration | `test_presets.py` |
+| Graphs that change during a run, and the block-model graph | `test_analytics.py`, `test_engine.py`, `test_graph.py`, `test_config.py`, `test_settings_sweep.py` |
+| Each run gets a folder of its own | `test_run_cli.py` |
+| Saving, listing, deleting runs; jobs; ids that don't exist | `test_storage.py`, `test_studio_api.py`, `test_studio_running.py` |
+| The page in a browser, by keyboard, in both themes, with axe | every `test_studio_*.py` that opens a page |
+| Every picture a page names is there | `test_post_words.py`, `scripts/wheel_qa.py` |
+| Campaign editor, market presets, ad texts, research mode, comparing two runs side by side in one request, replay column, zero hold-out | nowhere: they went with the page. The studio has its own plan, ads and Compare |
+
+A comparison with published targets stays in the command line. The stress settings stay in `presets.py` and are tested there.
+
+The counts of 50 drawn pictures and 20 scenes around real photos are in
+`docs/superpowers/specs/evidence/2026-12-26-pictures/`. Claude counted them; no person has.
+
 ## Session 2026-12-25: SocioSim Studio, plan 3
 
 Branch `feat/studio-03-build`. 20 tasks; every decision made on the way is listed in the pull request.

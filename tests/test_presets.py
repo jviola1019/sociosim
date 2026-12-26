@@ -8,15 +8,14 @@ from socio_sim.analytics.metrics import summarize_run
 from socio_sim.analytics.report import render
 from socio_sim.config import ADVERSARIES
 from socio_sim.engine import Simulation
-from socio_sim.presets import PRESETS
-from socio_sim.api.run_request import build_config
+from socio_sim.config import RunConfig
+from socio_sim.presets import PRESETS, preset_config
 
 
 @pytest.mark.parametrize("name", list(PRESETS))
 def test_preset_builds_runs_and_applies_fields(name):
     p = PRESETS[name]
-    body = {"profile": "test", "n_agents": 80, "n_ticks": 24, **p["fields"]}
-    cfg = build_config(body)            # raises if any field is invalid
+    cfg = preset_config(name, RunConfig.test, n_agents=80, n_ticks=24)      # raises if any field is invalid
     result = Simulation(cfg).run()
     assert result.log.events
     summary = summarize_run(result)
@@ -57,9 +56,7 @@ def test_every_preset_has_label_and_description():
             assert p.get("sources"), name
 
 
-def test_every_preset_field_has_lens_and_frontend_mapping():
-    frontend_special = {"jurisdictions", "red_team"}
+def test_every_preset_field_has_a_lens():
     for name, p in PRESETS.items():
         for key in p["fields"]:
             assert key in SETTING_LENS, f"{name}.{key} has no lens tag"
-            assert key in frontend_special or key.startswith("rate_") or key in SETTING_LENS

@@ -12,7 +12,7 @@ from starlette.types import ASGIApp
 
 from socio_sim import __version__
 from socio_sim.api.guard import Guard
-from socio_sim.api.routes import files, meta, plans, preferences, runs
+from socio_sim.api.routes import files, meta, pictures, plans, preferences, runs
 from socio_sim.api.state import ServerState
 
 
@@ -42,7 +42,7 @@ def create_app(state: ServerState) -> FastAPI:
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(RequestValidationError, _bad_request)
     app.add_exception_handler(Exception, _crash)
-    for module in (meta, plans, runs, preferences, files):
+    for module in (meta, plans, runs, pictures, preferences, files):
         app.include_router(module.router)
     return app
 

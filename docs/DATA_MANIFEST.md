@@ -34,13 +34,28 @@ backtest seals, operational decisions, or real-platform prediction.
 These samples diagnose benchmark algorithms and protocols. They do not make any
 runtime classifier mode real-deployable and do not validate SocioSim outputs.
 
-## Bundled V4 Assets
+## Words And Photos Of The Posts
 
-| Asset Set | Path | Status | Valid Use |
+| Data | Path | Source | Valid Use |
 |---|---|---|---|
-| v4 feed/ad/editorial PNGs | `socio_sim/web/static/assets/v4/` | deterministic project-owned synthetic decorative assets with registry hashes and QA status | UI decoration only |
+| 208 short lines for posts, 26 for each of the 8 topics | `socio_sim/data/post_words.json` | written for SocioSim by Claude, the AI that wrote this software; no person, brand, place or number is named | what a simulated post says on the page |
+| 51 photos: 48 for the topics, 3 for the example plans | `socio_sim/web/static/photos/` | drawn with Z-Image-Turbo (Apache 2.0) on one computer by `scripts/draw_photos.py`; the request and the seed of each are in `post_words.json` | pictures beside simulated posts and ads |
 
-v4 assets do not depict real people, brands, or KPIs and are not evidence.
+The words and photos change no result: the simulation decides who sees which
+topic before either is chosen. Claude looked at every photo at full size; those
+with a face, readable lettering or an odd object were drawn again. The photos
+show no real person, product or place. They are not evidence of how real posts
+look or perform.
+
+## Downloaded Only On Request
+
+Nothing below comes with SocioSim. Preferences, Pictures downloads it after a person asks, from the fixed addresses and
+with the checksums in `socio_sim/data/picture_parts.json`. What it is and how well it works: `docs/MODELS.md`.
+
+| Parts | Size | Licenses |
+|---|---|---|
+| To draw pictures: stable-diffusion.cpp, CUDA runtime, Z-Image-Turbo, Qwen3 4B, Z-Image autoencoder, PP-OCRv6 | 7.7 GB | MIT, NVIDIA CUDA, Apache 2.0 |
+| To draw scenes around a photo: FLUX.2 klein 4B, FLUX.2 image decoder | 4.6 GB | Apache 2.0 |
 
 ## Active Validation-Ladder Labels
 
