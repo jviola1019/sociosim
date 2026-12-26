@@ -343,6 +343,7 @@ they differ.
 > **Since 2026-12-25** the [new look](2026-12-25-new-look-design.md) decides the Feed page of plan 3: a replay by day and
 > three visits, without post wording. This section describes the feed of plan 4.
 > The owner moved plan 4 ahead of 3b the same day, and the old page stays until this feed works.
+> **Since 2026-12-26** section 18 changes some points below.
 
 - **Representative by default.** Posts are sampled in proportion to what
   simulated people actually saw. "Show moderated posts" is a filter.
@@ -360,6 +361,8 @@ they differ.
   the project already supports.
 
 ## 8. Offline images
+
+> **Since 2026-12-26** section 18 changes some points below.
 
 **How it works:** product details become a prompt; a local model draws the
 scene; prices, names and buttons are typeset in the page as real text; a local
@@ -662,6 +665,26 @@ The five tabs stay.
 | Five tabs | Four, without Financials | Section 16, point 2 |
 | Sliders for the "what if" | Built into the Summary, with 50 possible launches | [New look](2026-12-25-new-look-design.md) |
 | The old page is deleted in phase 3 | It stays at `/old` until phase 4 | It has the only feed with pictures |
+
+## 18. Changes for phase 4, 2026-12-26
+
+Proposed with [plan 4](../plans/2026-12-26-studio-04-pictures-and-feed.md) and its
+[mockup](mockups/2026-12-26-feed/README.md). The owner decides on them by approving the plan.
+The measurements are in [pictures and lettering](evidence/2026-12-26-pictures/README.md).
+
+| This design says | Phase 4 does | Why |
+|---|---|---|
+| A local vision model of 3.3 GB reads the lettering back | PP-OCRv6 does, 31 MB, Apache 2.0 | It read all words asked for and stopped the readable fake names in the trial, in about 0.7 seconds a picture. It misses tiny lettering, so the page asks people to look themselves |
+| A typeset app screen is placed into a drawn scene | A phone with real text, without a scene | A flat screen on a drawn table looks pasted, and drawn screens garble small text |
+| Post text from templates, or from the local language model | SocioSim's own words only | A language model adds several GB and text nobody has checked, and the words change no result |
+| A card with several products | Left out | One campaign advertises one product |
+| FLUX.2 klein draws a new scene around the user's photo | Later. The photo itself can be used now | Another 4.6 GB for one feature |
+| Runs anywhere stable-diffusion.cpp does | Windows with an NVIDIA card of 8 GB | The only computer tested. Without NVIDIA's libraries one picture took 3 minutes there. Everyone else gets their own photo or the name set large |
+| "Use typeset card" | "Name only" | Plain words |
+| Data in `out/` under the start folder | One fixed folder, `SocioSim` in the user's folder | Owner's decision of 2026-12-26. Existing plans and runs are copied over once |
+
+Not changed: products and rivals each get a picture, up to three tries, the person decides,
+checksums, 50 counted prompts, and no picture enters a run's hash.
 
 ## Sources
 

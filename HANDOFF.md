@@ -1,10 +1,22 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-26 PICTURES AND FEED, PLAN (plan 4, branch feat/studio-04-plan, from main @ 5ec93ec)
+
+- **Plan 3 is merged** (PR #16, owner's word of 2026-12-26). `main` now requires `test`, `controls`, `windows` and `interface`.
+- **Plan 4 is written and waits for the owner:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, 12 tasks.
+  Its section "Calls for the owner to check" lists what differs from the design. Nothing of it is built.
+- **Done for it:** clickable mockup (`docs/superpowers/specs/mockups/2026-12-26-feed/`), and 36 pictures drawn on the owner's PC to
+  settle model, wording and lettering check (`docs/superpowers/specs/evidence/2026-12-26-pictures/`). These settled the plan;
+  the counted trial of 50 fresh prompts is part of task 3.
+- **Decided by the owner on 2026-12-26:** one fixed data folder, first in plan 4; plans and runs are copied over once, originals stay.
+- **On the owner's PC only:** the drawing parts are in `~/.cache/sociosim-image-test` (13 GB). Task 2 reuses them.
+- **Next:** build plan 4 task by task once the owner has approved it. Then 3b, 5, 6, 7.
+
 ## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
 
 - **Done:** all 20 tasks of `docs/superpowers/plans/2026-12-24-studio-03-interface.md`. `python run.py --web`
   opens SocioSim Studio: setup in four steps, runs, Compare, Summary, Feed, Marketing, Evidence, reports, Preferences.
-  Checks, measurements and the independent review: `AUDIT_LOG.md`, session 2026-12-25. The pull request waits for the owner's word.
+  Checks, measurements and the independent review: `AUDIT_LOG.md`, session 2026-12-25. Merged 2026-12-26 as PR #16.
 - **The old page is at `/old`** with its own routes (`/api/run`, `/api/compare`, `/api/creative`, `/api/runs/{id}` for old runs)
   and its picture feed. Owner's decision of 2026-12-25: it goes when the picture feed of plan 4 works.
 - **Next:** plan 4, pictures and feed (design sections 7 and 8): a scrolling feed of post cards with text, and a picture for

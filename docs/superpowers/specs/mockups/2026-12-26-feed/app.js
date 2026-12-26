@@ -108,12 +108,12 @@ function yourAd() {
 /* ---- Preferences: Pictures ---- */
 let have = 0;
 function pictures() {
-  const PARTS = [["Drawing program", "stable-diffusion.cpp, MIT license", "1.0 GB"], ["Picture model", "Z-Image-Turbo, Apache 2.0 license", "6.7 GB"], ["Lettering check", "PP-OCR, Apache 2.0 license", "31 MB"]];
+  const PARTS = [["Drawing program", "stable-diffusion.cpp (MIT license) with NVIDIA's runtime (NVIDIA license)", "1.4 GB"], ["Picture model", "Z-Image-Turbo and Qwen3 4B, Apache 2.0 license", "6.7 GB"], ["Lettering check", "PP-OCR, Apache 2.0 license", "31 MB"]];
   main.innerHTML = `<div class="pics-page"><h1 tabindex="-1">Pictures</h1><p class="lede" style="margin:0">This section joins Preferences. ${have === 1 ? "SocioSim can draw pictures of your products." : "SocioSim can draw a picture of each product on this computer. Nothing about your plan leaves it."}</p>
     <ul class="have">${PARTS.map(([a, b, c]) => `<li><b>${a}</b><small>${b}</small><span class="size">${have === 1 ? "Installed" : c}</span></li>`).join("")}</ul>
-    ${have === 0 ? `<p class="note">Needs 7.7 GB of disk space and an NVIDIA graphics card with 8 GB of memory. Found: GeForce RTX 3070 Laptop, 8 GB.</p><p class="row"><button class="btn main" type="button" data-get>Download and install, 7.7 GB</button></p><p class="note">Without it, products show their name set large, or your own photo.</p>`
+    ${have === 0 ? `<p class="note">Takes 8.1 GB of disk space. Needs an NVIDIA graphics card with 8 GB of memory. Found: GeForce RTX 3070 Laptop, 8 GB.</p><p class="row"><button class="btn main" type="button" data-get>Download and install, 7.7 GB</button></p><p class="note">Without it, products show their name set large, or your own photo.</p>`
       : have < 1 ? `<div><p class="small" style="margin-bottom:8px">Downloading the picture model, ${(have * 7.7).toFixed(1)} of 7.7 GB</p><div class="meter"><i style="transform:scaleX(${have})"></i></div></div><p class="row"><button class="btn" type="button" data-stop>Stop</button></p>`
-        : `<p class="note">14 pictures saved, 1.6 MB. They are in your backup.</p><p class="row"><button class="btn" type="button">Delete saved pictures</button><button class="btn no" type="button" data-remove>Remove, frees 7.7 GB</button></p>`}</div>`;
+        : `<p class="note">14 pictures saved, 1.6 MB. They are in your backup.</p><p class="row"><button class="btn" type="button">Delete saved pictures</button><button class="btn no" type="button" data-remove>Remove, frees 8.1 GB</button></p>`}</div>`;
   main.onchange = main.oninput = null;
   main.onclick = (e) => {
     if (e.target.closest("[data-get]")) { have = 0.02; pictures(); const go = setInterval(() => { if (location.hash !== "#pictures" || !have) return clearInterval(go); have = Math.min(1, have + 0.07); if (have > 0.99) { have = 1; clearInterval(go); } pictures(); }, 250); }

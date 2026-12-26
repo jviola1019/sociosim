@@ -4,7 +4,7 @@
 [control catalogue](../specs/2026-12-23-control-catalogue.md), approved 2026-12-23.
 
 The spec covers seven parts that can each ship alone, so each gets its own plan,
-branch and pull request. Plans 1, 2, 2b and 3 are written in full. The others are
+branch and pull request. Plans 1, 2, 2b, 3 and 4 are written in full. The others are
 written when the plan before them lands, because their exact interfaces depend
 on it.
 
@@ -13,8 +13,8 @@ on it.
 | [1 Foundation](2026-12-23-studio-01-foundation.md) | Existing fixes committed; FastAPI server with today's behaviour | 0, 1 | Merged 2026-12-24 (PR #11) |
 | [2 Engine and scenarios](2026-12-23-studio-02-engine-and-scenarios.md) | Fair ad pricing, even spending, summed sales, a scenario file you can run, the "no dead controls" test | 2 | Merged 2026-12-24 (PR #13) |
 | [2b Owner decisions](2026-12-24-studio-02b-owner-decisions.md) | Licence, sourced click rates, assumed numbers listed, stricter files, a folder and a time estimate per run | 2 | Merged 2026-12-24 (PR #14) |
-| [3 Interface](2026-12-24-studio-03-interface.md) | React guided setup, result tabs, a simple feed, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | [Mockup](../specs/mockups/2026-12-24-studio/README.md) approved 2026-12-24, [new look](../specs/2026-12-25-new-look-design.md) approved 2026-12-25; all 20 tasks built on `feat/studio-03-build` |
-| 4 Pictures and feed | A scrolling feed of post cards with text, a generated picture for every product and rival, a lettering check, ad cards | 4 | Right after 3, decided 2026-12-25; the old page at `/old` and its routes are deleted once this feed works |
+| [3 Interface](2026-12-24-studio-03-interface.md) | React guided setup, result tabs, a simple feed, Preferences and currency, stop, drafts, edit and run again, storage migration | 3 | [Mockup](../specs/mockups/2026-12-24-studio/README.md) approved 2026-12-24, [new look](../specs/2026-12-25-new-look-design.md) approved 2026-12-25. Merged 2026-12-26 (PR #16) |
+| [4 Pictures and feed](2026-12-26-studio-04-pictures-and-feed.md) | One fixed data folder first. Then a scrolling feed of post cards with text, a generated picture for every product and rival, a lettering check, ad cards | 4 | [Mockup](../specs/mockups/2026-12-26-feed/README.md) and plan written 2026-12-26, waiting for the owner; the old page at `/old` and its routes are deleted once this feed works |
 | 3b People, segments and positioning | Gender, income, education, job, family and area for each person; who buys more; "Who to target" with four checks; positioning | [Its own design](../specs/2026-12-24-people-segments-positioning-design.md) | Design approved 2026-12-24; plan written after 4 lands |
 | 5 Audience growth | Monthly model, behaviour and recovery tests, pre-registered history test | 5 | After 3b |
 | 6 Financials | Linked statements, viability, low, expected and high cases, spreadsheet export | 6 | After 5 |
@@ -27,12 +27,13 @@ on it.
 | 1 | `create_app(state)` and its routers; `tests/live_server.py` | 3, 4 |
 | 2 | `Scenario` (one definition per control), `compile_scenario`, `real_size_results` | 3 builds the form from it; 5 projects from it |
 | 3 | TypeScript types from the server's models; scenario, draft and preference storage | 4, 5, 6 |
-| 3b | One purchase multiplier per person; the four checks | 4 writes posts that fit each person; 5 grows the audience by group |
+| 4 | The feed in the report; pictures for each product and rival; the data folder | 3b fits posts to each person's traits |
+| 3b | One purchase multiplier per person; the four checks | 5 grows the audience by group |
 | 5 | Monthly people and sales per product | 6 |
 
 **A control is added to `Scenario` in the same commit as the result it changes.**
 So product cost, the goal, "Worth it if", run sizes and the repeat check arrive
-with the screens that show them (plan 3), campaign text and the text generator
+with the screens that show them (plan 3), campaign text
 with the feed (plan 4), start month and season with the
 monthly model (plan 5), and start-up costs, loans, tax and payment days with the
 statements (plan 6). This keeps the "no dead controls" test true at every step.
@@ -42,15 +43,15 @@ statements (plan 6). This keeps the "no dead controls" test true at every step.
 | Plan | Decide with the owner |
 |---|---|
 | 3b | Nothing is open. A newer household file from the owner helps, but nothing waits for it |
-| 4 | Download of Qwen3-VL 4B, and its lettering test against the 50-prompt set |
-| 4 | Whether to delete the 178 MB of stock pictures, which only the old page uses |
+| 4 | The small lettering check of 31 MB, or Qwen3-VL 4B with about 3.3 GB. Plan 4 proposes the small one |
+| 4 | Deleting the old page with its 178 MB of stock pictures, and what goes with it. Plan 4 lists the parts |
 | 5 | How ads wear out, because today's engine gives a doubled budget slightly more than double the sales |
 | 5 | The three public companies, periods and pass threshold, committed before any result is computed |
 
 **Decided on 2026-12-24 for plans 3 and 3b:** the mockup and the design for people,
 segments and positioning are approved. Run sizes are 300, 1,000 and 3,000 people, with
 1,000 as the default. All three changes in section 16 of the design are accepted. Plan 3b
-comes right after the interface.
+was to come right after the interface; on 2026-12-25 the owner put plan 4 before it.
 
 ## What plan 3 must add on the server
 
