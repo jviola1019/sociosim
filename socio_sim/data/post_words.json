@@ -660,25 +660,28 @@
  "starters": [
   {
    "file": "trail-shoe.webp",
+   "of": "6bf3db0367268ee1",
    "alt": "A gray and orange trail running shoe",
    "asked": {
-    "prompt": "a gray and orange trail running shoe with a deep rubber sole. Smooth unbranded solid-color surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
+    "prompt": "a gray and orange trail running shoe with a deep rubber sole. An original design by a small maker, in its usual colors, with plain unprinted surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
     "seed": 1
    }
   },
   {
    "file": "veg-box.webp",
+   "of": "ecf8d47eeadf581a",
    "alt": "A crate full of fresh vegetables",
    "asked": {
-    "prompt": "What one delivery contains: a wooden crate full of fresh vegetables. Smooth unbranded solid-color surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
+    "prompt": "What one delivery contains: a wooden crate full of fresh vegetables. In its usual colors, with plain unprinted surfaces. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
     "seed": 1
    }
   },
   {
    "file": "bike-repair.webp",
+   "of": "10968a0d9057108a",
    "alt": "A bicycle in a repair stand in a workshop",
    "asked": {
-    "prompt": "A tidy place where this is done, without people: a bicycle in a repair stand in a small workshop. Plain and unbranded. The clear main subject, shown whole. Realistic commercial product photography, soft light, sharp focus.",
+    "prompt": "The place where this is done, ready for the next customer, nobody in view: a bicycle in a repair stand in a small workshop. In its usual colors, with plain unprinted walls and tools. A wide view of the whole scene, with what is used for it. Realistic commercial photography, natural light, sharp focus.",
     "seed": 1
    }
   }

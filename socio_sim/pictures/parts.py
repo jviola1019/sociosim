@@ -118,6 +118,9 @@ class Installer:
             card=self._card and f"{self._card[0]}, {self._card[1] / 1024:.0f} GB",
             why_not=self._why_not(), error=self._error)
 
+    def ready(self) -> bool:
+        return all(map(self._there, self._parts))
+
     def _why_not(self) -> str | None:
         if platform.system() != "Windows":
             return "SocioSim can draw pictures only on Windows for now."

@@ -3,9 +3,14 @@ The fixtures `start` and `live` in conftest.py make one."""
 
 import http.client
 import json
+import threading
 import time
 from pathlib import Path
 
+from PIL import Image
+
+from socio_sim.pictures.draw import Stopped
+from socio_sim.pictures.read import Seen
 from socio_sim.scenario import Scenario
 from socio_sim.scenario.judge import guesses, judge, judge_plan
 from socio_sim.scenario.report import Report, headline, inputs
@@ -66,9 +71,33 @@ def keep(store, report, run_id="trail", seed=42):
                    report=report, headline=headline(whole).model_dump(mode="json") | {"random_seed": seed})
 
 
+class Painter:
+    """Stands in for the drawing program and for the lettering check. Each picture is one color,
+    made from its seed. `letters` is what is read on the next ones; after that, nothing."""
+
+    def __init__(self, *letters):
+        self.letters, self.drawn = list(letters), []        # (prompt, seed) of every picture begun
+        self.stopped = 0
+        self.go, self.begun = threading.Event(), threading.Event()
+        self.go.set()           # clear it, and a picture stays at 3 of 8 steps
+
+    def __call__(self, prompt, seed, stop, step):
+        self.drawn.append((prompt, seed))
+        step(3 / 8)
+        self.begun.set()
+        while not self.go.wait(.01):
+            if stop():
+                self.stopped += 1
+                raise Stopped
+        return Image.new("RGB", (896, 1120), (seed * 40 % 256, 90, 90))
+
+    def read(self, image):
+        return [Seen(text, .9) for text in filter(None, [self.letters.pop(0) if self.letters else ""])]
+
+
 class Studio:
     def __init__(self, store, **options):
-        self.store = store
+        self.store, self.painter = store, options.get("painter")
         self.server = start_live_server(store=store, **options)
 
     def raw(self, method, path, body=None, headers=JSON):

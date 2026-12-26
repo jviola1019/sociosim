@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from typing import Literal
 
 from socio_sim.api.results import build_payload, jsonable
@@ -16,7 +17,7 @@ from socio_sim.llm_bootstrap import (DEFAULT_HOST, ensure_model,
 from socio_sim.pipeline import _headline_metrics, run_and_analyze
 from socio_sim.scenario.compile import CompiledRun, compile_scenario
 from socio_sim.scenario.definition import Scenario
-from socio_sim.scenario.report import build_report, headline, plan_hash
+from socio_sim.scenario.report import Report, build_report, headline, plan_hash
 from socio_sim.scenario.results import real_size_results
 from socio_sim.scenario.run_size import expected_load, is_repeated
 from socio_sim.storage import RunStore
@@ -37,6 +38,7 @@ class _Stopped(Exception):
 class JobRunner:
     def __init__(self, store: RunStore):
         self.store = store
+        self.on_saved: Callable[[Report], None] = lambda report: None       # told of each finished plan
         self._jobs: dict[str, dict] = {}
         self._current: str | None = None        # the plan being run
         self._lock = threading.Lock()
@@ -74,6 +76,10 @@ class JobRunner:
             job["_stop"] = True
             return True
 
+    def busy(self) -> bool:
+        with self._lock:
+            return any(job["status"] == "running" for job in self._jobs.values())
+
     def current(self) -> dict | None:
         """The plan being run."""
         return self.snapshot(self._current) if self._current else None
@@ -87,9 +93,9 @@ class JobRunner:
             self._jobs.clear()          # results of the old page
 
     def _run_plan(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> None:
-        end = {"status": "done", "run_id": job_id, "progress": 1.0}
+        end, report = {"status": "done", "run_id": job_id, "progress": 1.0}, None
         try:
-            self._simulate_and_save(job_id, s, c, plan)
+            report = self._simulate_and_save(job_id, s, c, plan)
         except _Stopped:
             end = {"status": "stopped"}
         except MemoryError:
@@ -104,8 +110,10 @@ class JobRunner:
             job = self._jobs[job_id]
             job.update(end, elapsed_s=time.monotonic() - job.pop("_started"))
             self._current = None
+        if report:
+            self.on_saved(report)
 
-    def _simulate_and_save(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> None:
+    def _simulate_and_save(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> Report:
         job, repeat = self._jobs[job_id], is_repeated(c.config, s.run.repeat_check)
 
         def step(**fields) -> None:
@@ -130,6 +138,7 @@ class JobRunner:
             report=report.model_dump(mode="json"), elapsed_s=time.monotonic() - job["_started"])
         if plan:
             self.store.plan_was_run(plan["id"], job_id, seen=plan["updated_at"])
+        return report
 
     def start(self, kind: Literal["run", "compare"], body: dict) -> str:
         """For the old page. `Busy` while anything else runs."""

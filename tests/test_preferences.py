@@ -103,7 +103,7 @@ def test_only_the_button_goes_online(live, no_network):
     reads = [path for path, does in create_app(None).openapi()["paths"].items() if "get" in does]
     assert "/api/preferences" in reads and "/api/backup" in reads
     for path in reads:
-        status, _ = live.raw("GET", path.replace("{run_id}", run) + "?campaign=0&click=0&buy=0", headers={})
+        status, _ = live.raw("GET", path.replace("{run_id}", run).replace("{of}", "shoe") + "?campaign=0&click=0&buy=0", headers={})
         assert status in (200, 404), path           # 404: made-up plan, job or file name
     live.ok("PUT", "/api/preferences", {"theme": "dark"})
     assert no_network == []

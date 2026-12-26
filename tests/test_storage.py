@@ -240,6 +240,33 @@ def test_backup_holds_everything_and_clear_leaves_nothing(store, tmp_path):
     assert b"in the report" not in store.path.read_bytes()
 
 
+def picture_of(of, picture):
+    return {"name": "A", "products": [{"name": of, "picture": picture}]}
+
+
+def test_pictures_go_with_the_last_plan_or_run_that_names_them(store):
+    def keep(of):
+        store.choose_picture(of, store.save_picture(of, asked="", made="own", seed=0, letters="", fine=True, image=b"x"))
+    for of in ("shared", "gone", "in-a-run", "named-nowhere"):
+        keep(of)
+    first = store.save_plan(picture_of("Shoe", "shared"))
+    store.save_plan(picture_of("Shoe", "shared"))
+    gone = store.save_plan(picture_of("Hat", "gone"))
+    kept = store.save_plan(picture_of("Bag", "in-a-run"))
+    save_run(store, scenario=picture_of("Bag", "in-a-run"))
+    for plan in (first, gone, kept):
+        store.delete_plan(plan["id"])
+    store.purge()                                   # can still be undone
+    assert store.pictures("gone")
+    store.purge(0)
+    assert [bool(store.pictures(of)) for of in ("shared", "gone", "in-a-run", "named-nowhere")] == [True, False, True, True]
+    assert store.chosen_picture("gone") == (False, None) and store.chosen_picture("shared")[0]
+    store.delete_run("r1")
+    assert b"in-a-run" not in store.export() and store.pictures("in-a-run")
+    store.purge(0)
+    assert not store.pictures("in-a-run")
+
+
 def test_old_history_hides_studio_runs_and_deleted_ones(old_db):
     """The old page reads fields that studio runs do not have."""
     store = RunStore(old_db)

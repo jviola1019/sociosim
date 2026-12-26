@@ -17,6 +17,8 @@ from socio_sim.api.app import build_asgi
 from socio_sim.api.jobs import JobRunner
 from socio_sim.api.security import RateLimiter
 from socio_sim.api.state import ServerState
+from socio_sim.pictures.album import Album
+from socio_sim.pictures.parts import Installer
 from socio_sim.security import LOOPBACK_HOSTS
 from socio_sim.storage import NewerDatabase, RunStore
 
@@ -41,9 +43,11 @@ def build_state(host: str) -> ServerState:
             "Non-loopback bind requires explicit SOCIOSIM_ALLOWED_HOSTS "
             "(comma-separated hostnames or IPs clients will use).")
     store = RunStore()
+    jobs = JobRunner(store)
     return ServerState(
         store=store,
-        jobs=JobRunner(store),
+        jobs=jobs,
+        album=Album(store, Installer(store.path.parent / "parts"), jobs.busy),
         # Defends state-changing requests against browser CSRF / DNS-rebinding
         # even on loopback: other sites cannot read /api/meta, which carries it.
         access_token=configured_token or secrets.token_urlsafe(32),
@@ -122,5 +126,7 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = True) 
         make_server(state).run(sockets=[sock])
     except KeyboardInterrupt:
         pass        # uvicorn has already shut down; it passes Ctrl+C on
+    finally:
+        state.album.close()
     print("\nStopped.")
     return 0

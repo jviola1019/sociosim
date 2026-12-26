@@ -57,6 +57,7 @@ def clear(state: State, body: Clear) -> Cleared:
     except Busy as busy:
         raise HTTPException(409, f"{busy.name} is still running. "
                                  "Stop it first, or wait until it is done.") from None
+    state.album.clear()             # one that was being drawn is not saved any more
     path = state.store.path.resolve()
     left = [*path.parent.glob(f"{path.name}.before-studio*.bak"),
             *(p for p in state.store.brought_from() if p.exists())]

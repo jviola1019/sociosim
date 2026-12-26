@@ -7,7 +7,7 @@ import json
 import unicodedata
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 _START = {
     "ship": "{it}",
@@ -29,9 +29,9 @@ _SIGNS = ("Cc", "Cf", "Ps", "Pe", "Pi", "Pf")       # control characters, bracke
 
 class Ask(BaseModel):
     kind: Literal["ship", "subscription", "service"]
-    name: str
-    looks: str | None = None
-    words: str | None = None            # to be printed on it
+    name: str = Field(max_length=200)
+    looks: str | None = Field(None, max_length=200)
+    words: str | None = Field(None, max_length=40)      # to be printed on it
 
 
 def plain(text: str | None) -> str:

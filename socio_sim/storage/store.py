@@ -60,6 +60,22 @@ _UPGRADES = ((
 ), (
     # Files whose plans and runs were copied into this one.
     "CREATE TABLE imported (path TEXT PRIMARY KEY, at REAL NOT NULL)",
+), (
+    # `of` is the name a plan keeps the pictures of a product or rival under.
+    """CREATE TABLE pictures (
+    id         TEXT PRIMARY KEY,
+    of         TEXT NOT NULL,
+    asked      TEXT NOT NULL,
+    made       TEXT NOT NULL,
+    seed       INTEGER NOT NULL,
+    letters    TEXT NOT NULL,
+    fine       INTEGER NOT NULL,
+    image      BLOB NOT NULL,
+    created_at REAL NOT NULL
+)""",
+    "CREATE INDEX pictures_of ON pictures (of)",
+    # `picture` is NULL where a person wants the name instead.
+    "CREATE TABLE chosen (of TEXT PRIMARY KEY, picture TEXT)",
 ))
 #: Kept in the file as `PRAGMA user_version`.
 SCHEMA_VERSION = len(_UPGRADES)
@@ -277,6 +293,42 @@ class RunStore:
     def restore_plan(self, plan_id: str) -> bool:
         return self._show("plans", plan_id)
 
+    # -- pictures ----------------------------------------------------------
+    def save_picture(self, of: str, *, asked: str, made: str, seed: int, letters: str, fine: bool,
+                     image: bytes) -> str:
+        picture_id = uuid.uuid4().hex[:12]
+        self._change("INSERT INTO pictures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     picture_id, of, asked, made, seed, letters, fine, image, time.time())
+        return picture_id
+
+    def pictures(self, of: str) -> list[dict]:
+        """Oldest first, without the images."""
+        with self._connect() as cx:
+            return [dict(r) | {"fine": bool(r["fine"])} for r in cx.execute(
+                "SELECT id, asked, made, seed, letters, fine FROM pictures WHERE of = ? ORDER BY rowid", (of,))]
+
+    def picture(self, picture_id: str) -> bytes | None:
+        with self._connect() as cx:
+            r = cx.execute("SELECT image FROM pictures WHERE id = ?", (picture_id,)).fetchone()
+        return r and r["image"]
+
+    def pictures_saved(self) -> tuple[int, int]:
+        """How many, and their size in bytes."""
+        with self._connect() as cx:
+            return tuple(cx.execute("SELECT COUNT(*), COALESCE(SUM(LENGTH(image)), 0) FROM pictures").fetchone())
+
+    def choose_picture(self, of: str, picture_id: str | None) -> None:
+        self._change("INSERT OR REPLACE INTO chosen VALUES (?, ?)", of, picture_id)
+
+    def chosen_picture(self, of: str) -> tuple[bool, str | None]:
+        """Whether a person chose, and what: None is the name set large."""
+        with self._connect() as cx:
+            r = cx.execute("SELECT picture FROM chosen WHERE of = ?", (of,)).fetchone()
+        return r is not None, r and r["picture"]
+
+    def clear_pictures(self) -> None:
+        self._empty("pictures", "chosen")
+
     # -- everything --------------------------------------------------------
     def preferences(self) -> dict:
         with self._connect() as cx:
@@ -311,8 +363,11 @@ class RunStore:
         return Path(to)
 
     def clear(self) -> None:
+        self._empty("runs", "plans", "preferences", "pictures", "chosen")
+
+    def _empty(self, *tables: str) -> None:
         with self._lock, self._connect() as cx:
-            for table in ("runs", "plans", "preferences"):
+            for table in tables:
                 cx.execute(f"DELETE FROM {table}")  # nosec B608
         with self._lock, closing(sqlite3.connect(self.path, timeout=10)) as cx:
             cx.execute("VACUUM")        # deleted rows stay readable in the file until then
@@ -411,6 +466,14 @@ class RunStore:
 
 
 def _remove_deleted(cx: sqlite3.Connection, until: float) -> None:
+    # Pictures go with the last plan or run that names them.
+    every = "SELECT file AS text, deleted_at FROM plans UNION ALL SELECT scenario, deleted_at FROM runs"
+    names = "instr(text, '\"' || of || '\"')"
+    for table in ("pictures", "chosen"):
+        cx.execute(f"DELETE FROM {table} WHERE "  # nosec B608
+                   f"EXISTS (SELECT 1 FROM ({every}) WHERE deleted_at <= ? AND {names}) AND NOT "
+                   f"EXISTS (SELECT 1 FROM ({every}) WHERE (deleted_at IS NULL OR deleted_at > ?) AND {names})",
+                   (until, until))
     for table in ("runs", "plans"):
         cx.execute(f"DELETE FROM {table} WHERE deleted_at <= ?", (until,))  # nosec B608
 

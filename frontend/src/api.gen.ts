@@ -296,9 +296,40 @@ export interface Outcome {
   cost_per_sale_minor: number | null;
 }
 
+export interface OwnPhoto {
+  image: string;
+}
+
+export interface PartInfo {
+  what: string;
+  made_of: string;
+  bytes: number;
+  there: boolean;
+}
+
+export interface PartsState {
+  parts: PartInfo[];
+  download_bytes: number;
+  disk_bytes: number;
+  done_bytes: number;
+  status: "none" | "installing" | "ready";
+  card: string | null;
+  why_not: string | null;
+  error: string | null;
+}
+
 export interface People {
   age: number[];
   interest: number[];
+}
+
+export interface PictureData {
+  image: string;
+}
+
+export interface PicturesSaved {
+  count: number;
+  bytes: number;
 }
 
 export interface Plan {
@@ -515,6 +546,10 @@ export interface Shares {
   ai_made: number;
 }
 
+export interface Show {
+  show: string | null;
+}
+
 export interface Shown {
   post: string | null;
   card: number | null;
@@ -525,6 +560,23 @@ export interface Starter {
   name: string;
   help: string;
   file: Record<string, unknown>;
+}
+
+export interface Tries {
+  tries: Try[];
+  show: string | null;
+  chosen: boolean;
+  drawing: number | null;
+  waiting: boolean;
+  error: string | null;
+}
+
+export interface Try {
+  id: string;
+  made: "drawn" | "own" | "ours";
+  letters: string;
+  fine: boolean;
+  earlier: boolean;
 }
 
 export interface Verdict {

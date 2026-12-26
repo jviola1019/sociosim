@@ -74,7 +74,8 @@ Upto125 = Annotated[str, Field(max_length=125)]
 Upto200 = Annotated[str, Field(max_length=200)]
 ProductKind = Literal["ship", "subscription", "service", "app"]
 #: The name a picture is kept under. It stays when the product is renamed or the plan is copied.
-Picture = Annotated[str, Field(pattern=r"^[a-z0-9-]{1,40}$")]
+PICTURE = r"^[a-z0-9-]{1,40}$"
+Picture = Annotated[str, Field(pattern=PICTURE)]
 BUTTONS = {"shop": "Shop now", "learn": "Learn more", "sign_up": "Sign up", "book": "Book now",
            "get_app": "Get the app"}
 

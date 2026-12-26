@@ -9,9 +9,11 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
+from socio_sim.pictures.album import Tries as Tries             # answers of their own, sent as they are
+from socio_sim.pictures.parts import PartsState as PartsState
 from socio_sim.scenario.definition import Problem, Text
 from socio_sim.scenario.feed import Card
-from socio_sim.scenario.launches import Against as Against      # answers of their own, sent as they are
+from socio_sim.scenario.launches import Against as Against
 from socio_sim.scenario.launches import WhatIf as WhatIf
 from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.report import Headline, Input, Report
@@ -159,6 +161,25 @@ class RunDetail(RunRow):
 
 class Rename(BaseModel):
     name: Text
+
+
+# -- pictures
+
+class Show(BaseModel):
+    show: str | None                # None: the name set large
+
+
+class OwnPhoto(BaseModel):
+    image: str                      # a data: address
+
+
+class PictureData(BaseModel):
+    image: str                      # a data: address
+
+
+class PicturesSaved(BaseModel):
+    count: int
+    bytes: int
 
 
 # -- preferences

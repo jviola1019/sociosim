@@ -1083,5 +1083,15 @@
     "classification": "ui_formatting",
     "value": "24",
     "justification": "posts in each list of the Posts page; a sample spread evenly over all views. Changes no result"
+  },
+  "socio_sim/pictures/album.py::MOST_PIXELS": {
+    "classification": "security_limit",
+    "value": "40000000",
+    "justification": "a photo with more pixels is refused before it is decoded; phones save up to 12 to 48 megapixels, and the page makes a photo smaller first"
+  },
+  "socio_sim/pictures/album.py::AUTOMATIC_TRIES": {
+    "classification": "technical_constant",
+    "value": "3",
+    "justification": "drawings of one product before its name is shown instead, about 30 seconds each. Changes no result"
   }
 }
