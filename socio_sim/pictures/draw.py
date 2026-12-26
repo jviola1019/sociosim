@@ -14,9 +14,10 @@ from typing import IO, Protocol
 
 from PIL import Image
 
-STEPS = 8                       # what this model is made for
+STEPS = 8                       # what the picture model is made for
+SCENE_STEPS = 4                 # and the one for scenes
 LONGEST_S = 600                 # a picture takes about half a minute
-_STEP = re.compile(rf"(\d+)/{STEPS} - +[\d.]+(?:s/it|it/s)")
+_STEP = r"(\d+)/{} - +[\d.]+(?:s/it|it/s)"
 _MEMORY = re.compile("out of memory|failed to allocate|bad_alloc", re.IGNORECASE)
 
 
@@ -30,8 +31,9 @@ class CannotDraw(Exception):
 
 class Drawer(Protocol):
     def __call__(self, prompt: str, seed: int, stop: Callable[[], bool],
-                 step: Callable[[float], None]) -> Image.Image:
-        """Asks `stop` now and then, and tells `step` how much is done, from 0 to 1."""
+                 step: Callable[[float], None], photo: Image.Image | None = None) -> Image.Image:
+        """Asks `stop` now and then, and tells `step` how much is done, from 0 to 1.
+        With a `photo`: the product on it, in the scene of the prompt."""
 
 
 class LocalDrawer:
@@ -40,16 +42,21 @@ class LocalDrawer:
         self.program = [str(self._parts / "program" / "sd-cli.exe")]
 
     def __call__(self, prompt: str, seed: int, stop: Callable[[], bool],
-                 step: Callable[[float], None]) -> Image.Image:
+                 step: Callable[[float], None], photo: Image.Image | None = None) -> Image.Image:
+        model, vae, steps = (("z_image_turbo-Q4_K.gguf", "ae.safetensors", STEPS) if photo is None else
+                             ("flux-2-klein-4b-Q8_0.gguf", "flux2-vae.safetensors", SCENE_STEPS))
         command = [
             *self.program,
-            "--diffusion-model", str(self._parts / "z_image_turbo-Q4_K.gguf"),
-            "--vae", str(self._parts / "ae.safetensors"),
+            "--diffusion-model", str(self._parts / model),
+            "--vae", str(self._parts / vae),
             "--llm", str(self._parts / "Qwen3-4B-Q4_K_M.gguf"),
-            "-p", prompt, "--seed", str(seed), "--steps", str(STEPS), "--cfg-scale", "1.0",
+            "-p", prompt, "--seed", str(seed), "--steps", str(steps), "--cfg-scale", "1.0",
             "-W", "896", "-H", "1120", "--offload-to-cpu", "-o", "out.png"]
         with tempfile.TemporaryDirectory(prefix="sociosim-", ignore_cleanup_errors=True) as folder:
-            said = _run(command, folder, stop, step)
+            if photo is not None:
+                photo.save(Path(folder) / "photo.png")
+                command += ["-r", "photo.png"]
+            said = _run(command, steps, folder, stop, step)
             try:
                 with Image.open(Path(folder) / "out.png", formats=("PNG",)) as image:
                     return image.convert("RGB")
@@ -61,7 +68,8 @@ class LocalDrawer:
                     "The drawing program ended without a picture. Try again.") from why
 
 
-def _run(command: list[str], folder: str, stop: Callable[[], bool], step: Callable[[float], None]) -> str:
+def _run(command: list[str], steps: int, folder: str, stop: Callable[[], bool],
+         step: Callable[[float], None]) -> str:
     """Run the program to its end and return the last of what it said."""
     try:
         program = subprocess.Popen(
@@ -82,10 +90,10 @@ def _run(command: list[str], folder: str, stop: Callable[[], bool], step: Callab
                 over = True
             except subprocess.TimeoutExpired:
                 pass
-            steps = _STEP.findall(said[0])
-            if steps and int(steps[-1]) != done:
-                done = int(steps[-1])
-                step(done / STEPS)
+            passed = re.findall(_STEP.format(steps), said[0])
+            if passed and int(passed[-1]) != done:
+                done = int(passed[-1])
+                step(done / steps)
             if not over and stop():
                 raise Stopped
             if not over and time.monotonic() > ends:

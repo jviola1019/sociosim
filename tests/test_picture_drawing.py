@@ -13,10 +13,10 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 
 from socio_sim.pictures import draw
-from socio_sim.pictures.ask import Ask, fingerprint, prompt
+from socio_sim.pictures.ask import Ask, fingerprint, prompt, scene_prompt
 from socio_sim.pictures.draw import CannotDraw, LocalDrawer, Stopped
 from socio_sim.pictures.parts import load_parts
-from socio_sim.pictures.read import Reader, Seen, judge
+from socio_sim.pictures.read import Reader, Seen, judge, judge_scene
 
 SOURCE = Path(__file__).parents[1] / "socio_sim"
 SHEETS = Path(__file__).parents[1] / "docs/superpowers/specs/evidence/2026-12-26-pictures"
@@ -91,6 +91,23 @@ def test_the_picture_comes_back_and_nothing_stays_behind(fake_program, tmp_path)
     assert not list(fake_program.scratch.iterdir())
 
 
+def test_the_photo_reaches_the_program_and_its_folder_is_removed(fake_program, tmp_path):
+    draw_it = fake_program(
+        "from PIL import Image\n"
+        f"json.dump(sys.argv[1:], open({str(tmp_path / 'asked.json')!r}, 'w'))\n"
+        "say('\\r | 2/4 -   1.56s/it')\ntime.sleep(.8)\n"
+        "Image.open(sys.argv[sys.argv.index('-r') + 1]).rotate(180).save('out.png')")
+    photo, steps = Image.new("RGB", (400, 500), "blue"), []
+    image = draw_it(scene_prompt('at "home"'), 3, never, steps.append, photo)
+    assert image.size == (400, 500) and image.getpixel((5, 5)) == (0, 0, 255) and steps == [.5]
+    asked = json.loads((tmp_path / "asked.json").read_text())
+    assert asked[asked.index("--steps") + 1] == "4" and asked[asked.index("--cfg-scale") + 1] == "1.0"
+    parts = {p.to for p in (*load_parts(), *load_parts(photos=True))}
+    for option in ("--diffusion-model", "--vae", "--llm"):
+        assert Path(asked[asked.index(option) + 1]).name in parts
+    assert not list(fake_program.scratch.iterdir())
+
+
 def test_progress_follows_the_steps(fake_program):
     draw_it = fake_program(
         "say('\\r  |##   | 8/37 - 142.98MB/s\\x1b[K')\n"      # loading, not drawing
@@ -152,6 +169,15 @@ def test_a_missing_program_and_one_that_hangs(fake_program, tmp_path, monkeypatc
     ([Seen("GREEN CRATE", 1.), Seen("ORGANC", .8)], "Green Crate", False, "GREEN CRATE, ORGANC")])
 def test_judge(seen, words, fine, found):
     assert judge(seen, words) == (fine, found)
+
+
+@pytest.mark.parametrize("photo, scene, fine, differs", [
+    ([], [], True, ""), ([Seen("ACME", .9)], [Seen("Acme", .8)], True, ""),
+    ([Seen("ACME CO", .9), Seen("5", .9)], [Seen("co", .9), Seen("ACME!", .8)], True, ""),
+    ([Seen("ACME", .9)], [], False, "ACME on your photo, nothing in the scene"),
+    ([Seen("blur", .3)], [Seen("VAKA", .9)], False, "nothing on your photo, VAKA in the scene")])
+def test_judge_scene(photo, scene, fine, differs):
+    assert judge_scene(photo, scene) == (fine, differs)
 
 
 def test_reader_on_the_real_models():

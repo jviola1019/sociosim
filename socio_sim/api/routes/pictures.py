@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Path, Query
 
-from socio_sim.api.models import OwnPhoto, PictureData, PicturesSaved, Show
-from socio_sim.api.state import State
+from socio_sim.api.models import OwnPhoto, PictureData, PicturesSaved, Scene, Show
+from socio_sim.api.state import ServerState, State
 from socio_sim.pictures.album import Tries
-from socio_sim.pictures.ask import Ask
+from socio_sim.pictures.ask import Ask, plain
 from socio_sim.pictures.draw import CannotDraw
-from socio_sim.pictures.parts import PartsState
+from socio_sim.pictures.parts import Installer, PartsState
 from socio_sim.scenario.definition import PICTURE
 
 router = APIRouter(prefix="/api")
@@ -53,6 +53,19 @@ def own(state: State, of: Of, body: OwnPhoto) -> dict[str, str]:
         raise HTTPException(422, str(why)) from None
 
 
+@router.post("/pictures/of/{of}/scene", status_code=202)
+def scene(state: State, of: Of, body: Scene) -> dict[str, bool]:
+    if not plain(body.where):
+        raise HTTPException(422, "Say where the product should be, for example: on a mossy rock.")
+    try:
+        state.album.scene(of, body.photo, body.where)
+    except LookupError:
+        raise HTTPException(422, "Choose a photo of your own first.") from None
+    except CannotDraw as why:
+        raise HTTPException(409, str(why)) from None
+    return {"waiting": True}
+
+
 @router.get("/pictures/{picture}")
 def image(state: State, picture: str) -> PictureData:
     found = state.album.image(picture)
@@ -73,25 +86,33 @@ def delete_all(state: State) -> PicturesSaved:
     return saved(state)
 
 
-@router.get("/drawing")
-def parts(state: State) -> PartsState:
-    return state.album.installer.state()
+#: Two sets of parts: for pictures, and for scenes around a person's own photo.
+What = Literal["pictures", "scenes"]
 
 
-@router.post("/drawing")
-def install(state: State) -> PartsState:
+def _parts(state: ServerState, what: What) -> Installer:
+    return state.album.installer if what == "pictures" else state.album.scenes
+
+
+@router.get("/drawing/{what}")
+def parts(state: State, what: What) -> PartsState:
+    return _parts(state, what).state()
+
+
+@router.post("/drawing/{what}")
+def install(state: State, what: What) -> PartsState:
     """The only route besides today's rate that leads to another computer."""
-    state.album.installer.start()
-    return state.album.installer.state()
+    _parts(state, what).start()
+    return _parts(state, what).state()
 
 
-@router.post("/drawing/stop")
-def stop(state: State) -> PartsState:
-    state.album.installer.stop()
-    return state.album.installer.state()
+@router.post("/drawing/{what}/stop")
+def stop(state: State, what: What) -> PartsState:
+    _parts(state, what).stop()
+    return _parts(state, what).state()
 
 
-@router.delete("/drawing")
-def remove(state: State) -> PartsState:
-    state.album.remove_parts()
-    return state.album.installer.state()
+@router.delete("/drawing/{what}")
+def remove(state: State, what: What) -> PartsState:
+    state.album.remove_parts(_parts(state, what))
+    return _parts(state, what).state()

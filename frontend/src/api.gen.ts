@@ -535,6 +535,11 @@ export interface Scenario {
   run?: RunSize;
 }
 
+export interface Scene {
+  photo: string;
+  where: string;
+}
+
 export interface Settings {
   preferences: Preferences;
   folder: string;
@@ -573,7 +578,7 @@ export interface Tries {
 
 export interface Try {
   id: string;
-  made: "drawn" | "own" | "ours";
+  made: "drawn" | "own" | "ours" | "scene";
   letters: string;
   fine: boolean;
   earlier: boolean;

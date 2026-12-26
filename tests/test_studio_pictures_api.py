@@ -8,6 +8,7 @@ import pytest
 from PIL import Image
 
 from socio_sim.pictures.ask import Ask, fingerprint
+from socio_sim.pictures.parts import Installer, load_parts
 from socio_sim.storage import RunStore
 from tests.studio import FILE, JSON, Painter
 
@@ -49,7 +50,6 @@ def test_draw_another_look_at_it_and_choose_it(live):
     assert live.ok("GET", f"/api/pictures/{both[1]['id']}")["image"].startswith("data:image/webp;base64,UklG")
     live.ok("PUT", "/api/pictures/of/shoe", {"show": None})
     assert (tries(live)["show"], tries(live)["chosen"]) == (None, True)
-    assert live.server.album.installer.state().status == "ready"
 
 
 @pytest.mark.parametrize("method, path, body, status", [
@@ -60,7 +60,11 @@ def test_draw_another_look_at_it_and_choose_it(live):
     ("GET", "/api/pictures/of/shoe?asked=x", None, 422),
     ("POST", "/api/pictures/of/shoe/draw", {"kind": "app", "name": "x"}, 422),
     ("POST", "/api/pictures/of/shoe/draw", {"kind": "ship", "name": "x" * 500}, 422),
-    ("POST", "/api/pictures/of/shoe/own", {"image": "data:image/gif;base64,R0lGODlh"}, 422)])
+    ("POST", "/api/pictures/of/shoe/own", {"image": "data:image/gif;base64,R0lGODlh"}, 422),
+    ("POST", "/api/pictures/of/shoe/scene", {"photo": "x", "where": ""}, 422),
+    ("POST", "/api/pictures/of/shoe/scene", {"photo": "x", "where": " () "}, 422),
+    ("POST", "/api/pictures/of/shoe/scene", {"photo": "x", "where": "x" * 201}, 422),
+    ("GET", "/api/drawing/other", None, 422)])
 def test_what_makes_no_sense_is_refused(live, method, path, body, status):
     answer = live(method, path, body)
     assert answer[0] == status and answer[1]["error"]
@@ -80,11 +84,32 @@ def test_without_the_parts_drawing_answers_with_the_reason(start, monkeypatch):
     live = start()
     status, answer = live("POST", "/api/pictures/of/shoe/draw", SHOE.model_dump())
     assert status == 409 and "NVIDIA" in answer["error"]
-    state = live.ok("GET", "/api/drawing")
-    assert state["status"] == "none" and "NVIDIA" in state["why_not"] and state["download_bytes"] > 7e9
-    assert "NVIDIA" in live.ok("POST", "/api/drawing")["error"]             # nothing was downloaded
-    live.ok("POST", "/api/drawing/stop")
-    assert live.ok("DELETE", "/api/drawing")["status"] == "none"
+    for what, size in (("pictures", 7e9), ("scenes", 4e9)):
+        state = live.ok("GET", f"/api/drawing/{what}")
+        assert state["status"] == "none" and "NVIDIA" in state["why_not"] and state["download_bytes"] > size
+        assert "NVIDIA" in live.ok("POST", f"/api/drawing/{what}")["error"]     # nothing was downloaded
+        live.ok("POST", f"/api/drawing/{what}/stop")
+        assert live.ok("DELETE", f"/api/drawing/{what}")["status"] == "none"
+
+
+def test_a_scene_needs_a_photo_of_this_product(live):
+    live.ok("POST", "/api/pictures/of/shoe/draw", SHOE.model_dump())
+    [picture] = drawn(live)["tries"]
+    status, answer = live("POST", "/api/pictures/of/shoe/scene", {"photo": picture["id"], "where": "on a rock"})
+    assert (status, answer) == (422, {"error": "Choose a photo of your own first."})
+    own = live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})["id"]
+    live.ok("POST", "/api/pictures/of/shoe/scene", {"photo": own, "where": "on a rock"})
+    now = drawn(live)
+    assert [t["made"] for t in now["tries"]] == ["drawn", "own", "scene"] and now["show"] == own
+
+
+def test_a_scene_without_its_parts_says_what_is_missing(start, tmp_path, monkeypatch):
+    monkeypatch.setattr("socio_sim.pictures.parts.graphics_card", lambda: ("GeForce RTX 3070", 8192))
+    monkeypatch.setattr("socio_sim.pictures.parts.platform.system", lambda: "Windows")
+    live = start(painter=Painter(), scenes=Installer(tmp_path / "parts", load_parts(photos=True)))
+    own = live.ok("POST", "/api/pictures/of/shoe/own", {"image": photo()})["id"]
+    status, answer = live("POST", "/api/pictures/of/shoe/scene", {"photo": own, "where": "on a rock"})
+    assert status == 409 and "Set up scenes in Preferences" in answer["error"]
 
 
 def test_a_finished_run_draws_what_has_no_picture_yet(live):
@@ -150,8 +175,9 @@ def test_every_picture_route_needs_the_operators_token(start):
     live = start(painter=Painter(), token="s3cret", expose_token=False)
     routes = [("GET", "/api/pictures/of/shoe?asked="), ("POST", "/api/pictures/of/shoe/draw"),
               ("POST", "/api/pictures/of/shoe/own"), ("PUT", "/api/pictures/of/shoe"), ("GET", "/api/pictures/x"),
-              ("GET", "/api/pictures"), ("DELETE", "/api/pictures"), ("GET", "/api/drawing"), ("POST", "/api/drawing"),
-              ("DELETE", "/api/drawing"), ("POST", "/api/drawing/stop")]
+              ("POST", "/api/pictures/of/shoe/scene"), ("GET", "/api/pictures"), ("DELETE", "/api/pictures"),
+              ("GET", "/api/drawing/pictures"), ("POST", "/api/drawing/pictures"), ("DELETE", "/api/drawing/scenes"),
+              ("POST", "/api/drawing/scenes/stop")]
     for method, path in routes:
         assert live(method, path)[0] == 403, (method, path)
         assert live(method, path, headers=JSON | {"X-SocioSim-Token": "s3cret"})[0] != 403, (method, path)

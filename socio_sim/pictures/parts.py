@@ -42,6 +42,7 @@ class Part(BaseModel):
     disk: int                   # once unpacked
     to: str                     # a file; or, with a "/" at the end, the folder an archive goes to
     keep: list[str] | None = None       # only these files of the archive
+    photos: bool = False                # only for scenes around a person's own photo
 
 
 class PartInfo(BaseModel):
@@ -66,8 +67,10 @@ class _Problem(Exception):
     """Its text is for the user."""
 
 
-def load_parts() -> list[Part]:
-    return [Part.model_validate(p) for p in json.loads(_LIST.read_text(encoding="utf-8"))]
+def load_parts(photos: bool = False) -> list[Part]:
+    """What drawing needs; or, with `photos`, what scenes around a photo need besides."""
+    parts = [Part.model_validate(p) for p in json.loads(_LIST.read_text(encoding="utf-8"))]
+    return [p for p in parts if p.photos == photos]
 
 
 def graphics_card() -> tuple[str, int] | None:

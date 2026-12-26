@@ -1093,5 +1093,10 @@
     "classification": "technical_constant",
     "value": "3",
     "justification": "drawings of one product before its name is shown instead, about 30 seconds each. Changes no result"
+  },
+  "socio_sim/pictures/draw.py::SCENE_STEPS": {
+    "classification": "technical_constant",
+    "value": "4",
+    "justification": "steps the scene model FLUX.2 klein is made for. Changes no result"
   }
 }

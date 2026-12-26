@@ -7,6 +7,7 @@ A run that starts ends the drawing, and the same picture is begun again afterwar
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import json
 import logging
@@ -21,10 +22,10 @@ from typing import TYPE_CHECKING, Literal
 from PIL import Image, ImageOps
 from pydantic import BaseModel
 
-from socio_sim.pictures.ask import Ask, fingerprint, prompt
+from socio_sim.pictures.ask import Ask, fingerprint, plain, prompt, scene_prompt
 from socio_sim.pictures.draw import CannotDraw, Drawer, LocalDrawer, Stopped
 from socio_sim.pictures.parts import Installer
-from socio_sim.pictures.read import Reader, Seen, judge
+from socio_sim.pictures.read import Reader, Seen, judge, judge_scene
 from socio_sim.storage import RunStore
 
 if TYPE_CHECKING:
@@ -39,8 +40,8 @@ _WORDS = Path(__file__).parents[1] / "data" / "post_words.json"
 
 class Try(BaseModel):
     id: str
-    made: Literal["drawn", "own", "ours"]
-    letters: str                # the lettering found on it
+    made: Literal["drawn", "own", "ours", "scene"]
+    letters: str                # the lettering found on it; for a scene, what differs from the photo
     fine: bool
     earlier: bool               # drawn from an earlier description
 
@@ -57,17 +58,21 @@ class Tries(BaseModel):
 @dataclass(eq=False)
 class _Job:
     of: str
-    ask: Ask
+    asked: str                      # what it is made from; with `of`, this tells jobs apart
+    prompt: str
     tries: int
+    words: str | None = None        # to be printed on the product
+    photo: str | None = None        # the picture a scene is drawn around
     done: float | None = None       # None: in the line
 
 
 class Album:
-    """Safe to share between threads. `busy` says whether a simulation runs."""
+    """Safe to share between threads. `scenes` has the parts for scenes around a photo.
+    `busy` says whether a simulation runs."""
 
-    def __init__(self, store: RunStore, installer: Installer, busy: Callable[[], bool],
+    def __init__(self, store: RunStore, installer: Installer, scenes: Installer, busy: Callable[[], bool],
                  drawer: Drawer | None = None, reader: Callable[[Image.Image], list[Seen]] | None = None):
-        self.installer = installer
+        self.installer, self.scenes = installer, scenes
         self._store, self._busy = store, busy
         self._drawer, self._reader = drawer or LocalDrawer(installer.folder), reader
         self._change = threading.Condition()        # held for everything below
@@ -89,7 +94,8 @@ class Album:
                 for description, file in _ours().items() if description == asked or Path(file).stem == choice]
         kept = [Try(id=p["id"], made=p["made"], letters=p["letters"], fine=p["fine"],
                     earlier=p["made"] == "drawn" and p["asked"] != asked) for p in self._store.pictures(of)]
-        best = [*(t for t in kept if t.made == "own"), *ours, *(t for t in kept if t.fine and not t.earlier)]
+        best = [*(t for t in kept if t.made == "own"), *ours,
+                *(t for t in kept if t.made == "drawn" and t.fine and not t.earlier)]
         return Tries(tries=ours + kept, show=choice if chosen else best[0].id if best else None, chosen=chosen,
                      drawing=drawing, waiting=job is not None and drawing is None, error=error)
 
@@ -119,14 +125,25 @@ class Album:
         return picture
 
     # -- the line ----------------------------------------------------------
-    def draw(self, of: str, ask: Ask, tries: int = 1) -> None:
-        """Before all that nobody asked for."""
-        parts = self.installer.state()
-        if parts.status != "ready":
-            raise CannotDraw(parts.why_not or "SocioSim can't draw yet. Set up pictures in Preferences first.")
+    def draw(self, of: str, ask: Ask) -> None:
+        """One more try, before all that nobody asked for."""
+        _need(self.installer, "pictures")
+        self._first(_Job(of, fingerprint(ask), prompt(ask), 1, ask.words))
+
+    def scene(self, of: str, photo: str, where: str) -> None:
+        """Draw a person's own photo of this product in another place. It is never shown before
+        somebody chose it. LookupError if `photo` is something else."""
+        if not any(p["id"] == photo and p["made"] == "own" for p in self._store.pictures(of)):
+            raise LookupError(photo)
+        _need(self.installer, "pictures")
+        _need(self.scenes, "scenes")
+        asked = hashlib.sha256(f"{photo} {plain(where)}".encode()).hexdigest()[:16]
+        self._first(_Job(of, asked, scene_prompt(where), 1, photo=photo))
+
+    def _first(self, job: _Job) -> None:
         with self._change:
-            if not self._is_drawing(of, ask):
-                self._add(_Job(of, ask, tries), 0)
+            if not self._is_drawing(job):
+                self._add(job, 0)
 
     def draw_missing(self, cards: Iterable[Card]) -> None:
         """What has no picture and no choice yet. Does nothing without the parts."""
@@ -136,14 +153,13 @@ class Album:
             now = self.tries(card.picture, card.asked)
             if card.ask is None or now.chosen or any(not t.earlier for t in now.tries):
                 continue
+            job = _Job(card.picture, card.asked, prompt(card.ask), AUTOMATIC_TRIES, card.ask.words)
             with self._change:
-                waiting = any(j.of == card.picture and fingerprint(j.ask) == card.asked for j in self._line)
-                if not waiting and not self._is_drawing(card.picture, card.ask):
-                    self._add(_Job(card.picture, card.ask, AUTOMATIC_TRIES), len(self._line))
+                if not self._is_drawing(job) and (job.of, job.asked) not in [(j.of, j.asked) for j in self._line]:
+                    self._add(job, len(self._line))
 
-    def _is_drawing(self, of: str, ask: Ask) -> bool:
-        return (self._now is not None and self._now.of == of
-                and fingerprint(self._now.ask) == fingerprint(ask))
+    def _is_drawing(self, job: _Job) -> bool:
+        return self._now is not None and (self._now.of, self._now.asked) == (job.of, job.asked)
 
     def _add(self, job: _Job, place: int) -> None:
         if self._closed:
@@ -165,11 +181,11 @@ class Album:
             self._errors.clear()
             self._store.clear_pictures()
 
-    def remove_parts(self) -> None:
+    def remove_parts(self, parts: Installer) -> None:
         with self._change:
             self._forget()
         with self._pen:             # Windows deletes no program that runs
-            self.installer.remove()
+            parts.remove()
 
     def close(self) -> None:
         with self._change:
@@ -197,7 +213,7 @@ class Album:
             except CannotDraw as why:
                 error = str(why)
             except Exception:
-                logging.getLogger(__name__).exception("The picture of %r failed", job.ask.name)
+                logging.getLogger(__name__).exception("Drawing failed: %s", job.prompt)
                 error = "SocioSim hit a problem while drawing. Try again."
             with self._change:
                 if self._now is job:
@@ -217,23 +233,35 @@ class Album:
             return self._now
 
     def _draw(self, job: _Job) -> None:
-        asked = fingerprint(job.ask)
+        photo = None
+        if job.photo:
+            data = self._store.picture(job.photo)
+            if data is None:                    # deleted while it waited
+                raise Stopped
+            photo = Image.open(io.BytesIO(data), formats=("WEBP",)).convert("RGB")
 
         def step(done: float) -> None:
             job.done = done
         while job.tries:
-            seed = 1 + max((p["seed"] for p in self._store.pictures(job.of) if p["asked"] == asked), default=0)
-            image = self._drawer(prompt(job.ask), seed, lambda: self._now is not job or self._busy(), step)
+            seed = 1 + max((p["seed"] for p in self._store.pictures(job.of) if p["asked"] == job.asked), default=0)
+            image = self._drawer(job.prompt, seed, lambda: self._now is not job or self._busy(), step, photo)
             if self._reader is None:
                 self._reader = Reader(self.installer.folder)
-            fine, letters = judge(self._reader(image), job.ask.words)
+            fine, letters = (judge_scene(self._reader(photo), self._reader(image)) if photo else
+                             judge(self._reader(image), job.words))
             data = _as_webp(image)
             with self._change:
                 if self._now is not job:        # deleted while it was read
                     raise Stopped
-                self._store.save_picture(job.of, asked=asked, made="drawn", seed=seed, letters=letters, fine=fine,
-                                         image=data)
+                self._store.save_picture(job.of, asked=job.asked, made="scene" if photo else "drawn", seed=seed,
+                                         letters=letters, fine=fine, image=data)
                 job.tries, job.done = 0 if fine else job.tries - 1, 0
+
+
+def _need(parts: Installer, what: str) -> None:
+    state = parts.state()
+    if state.status != "ready":
+        raise CannotDraw(state.why_not or f"SocioSim can't draw this yet. Set up {what} in Preferences first.")
 
 
 @cache

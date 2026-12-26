@@ -245,12 +245,27 @@ def test_a_redirect_to_another_kind_of_address_is_refused(installer, files):
     assert [path for path, _ in files.asked].count("/model.bin") == 1
 
 
+def test_the_parts_for_scenes_come_and_go_on_their_own(files, tmp_path):
+    pictures = Installer(tmp_path / "parts", files.parts()[:2], only=files.base)
+    scenes = Installer(tmp_path / "parts", files.parts()[2:], only=files.base)
+    assert install(pictures).status == "ready" and scenes.state().status == "none"
+    assert install(scenes).status == "ready"
+    scenes.remove()
+    assert (pictures.state().status, scenes.state().status) == ("ready", "none")
+    install(scenes)
+    pictures.remove()
+    assert (pictures.state().status, scenes.state().status) == ("none", "ready")
+    scenes.remove()
+    assert not (tmp_path / "parts").exists()
+
+
 def test_every_part_has_a_pinned_address_a_checksum_and_a_known_license():
-    parts = load_parts()
-    for p in parts:
+    parts, scenes = load_parts(), load_parts(photos=True)
+    for p in (*parts, *scenes):
         assert p.url.startswith("https://") and p.source.startswith("https://")
         assert re.fullmatch("[0-9a-f]{64}", p.sha256)
         assert p.license in {"MIT", "Apache 2.0", "NVIDIA CUDA"}
         # An address that names a version, so its file does not change.
         assert re.search(r"/resolve/[0-9a-f]{40}/|/releases/download/master-1300-43c763e/|-3\.10\.1-", p.url)
     assert [f"{sum(p.bytes for p in parts) / 1e9:.1f}", f"{sum(p.disk for p in parts) / 1e9:.1f}"] == ["7.7", "8.1"]
+    assert len(scenes) == 2 and f"{sum(p.bytes for p in scenes) / 1e9:.1f}" == "4.6"

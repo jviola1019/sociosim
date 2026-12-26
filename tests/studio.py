@@ -77,12 +77,14 @@ class Painter:
 
     def __init__(self, *letters):
         self.letters, self.drawn = list(letters), []        # (prompt, seed) of every picture begun
+        self.photos = []                                    # the photo each was made from
         self.stopped = 0
         self.go, self.begun = threading.Event(), threading.Event()
         self.go.set()           # clear it, and a picture stays at 3 of 8 steps
 
-    def __call__(self, prompt, seed, stop, step):
+    def __call__(self, prompt, seed, stop, step, photo=None):
         self.drawn.append((prompt, seed))
+        self.photos.append(photo)
         step(3 / 8)
         self.begun.set()
         while not self.go.wait(.01):

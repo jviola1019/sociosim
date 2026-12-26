@@ -49,6 +49,12 @@ def prompt(ask: Ask) -> str:
     return f"{start}. {_UNBRANDED[ask.kind]} {_END[ask.kind]}"
 
 
+def scene_prompt(where: str) -> str:
+    """For a new scene around a photo of the product."""
+    return (f"Place this exact product {plain(where)}. Keep its shape, colors, materials and lettering exactly "
+            "as in the photo. Realistic commercial product photography, soft light, sharp focus.")
+
+
 def fingerprint(ask: Ask) -> str:
     """The same for every request that would be drawn the same way."""
     same = [ask.kind, plain(ask.looks) or plain(ask.name), plain(ask.words)]

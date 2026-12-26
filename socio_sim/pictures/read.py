@@ -85,6 +85,15 @@ def judge(seen: list[Seen], words: str | None) -> tuple[bool, str]:
     return fine, ", ".join(texts)
 
 
+def judge_scene(photo: list[Seen], scene: list[Seen]) -> tuple[bool, str]:
+    """Is the lettering of the photo in the scene, and no other? Otherwise: what differs."""
+    on_photo, in_scene = ([s for s in seen if s.score >= MIN_SCORE and _letters(s.text) >= MIN_LETTERS]
+                          for seen in (photo, scene))
+    fine, _ = judge(scene, " ".join(s.text for s in on_photo))
+    said = [", ".join(s.text for s in seen) or "nothing" for seen in (on_photo, in_scene)]
+    return fine, "" if fine else f"{said[0]} on your photo, {said[1]} in the scene"
+
+
 def _signs_only(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKC", text).casefold() if c.isalnum())
 

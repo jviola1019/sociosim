@@ -68,5 +68,29 @@
       "rapidocr/models/PP-OCRv6_det_small.onnx",
       "rapidocr/models/PP-OCRv6_rec_small.onnx"
     ]
+  },
+  {
+    "what": "Scene model",
+    "name": "FLUX.2 klein 4B",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+    "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q8_0.gguf",
+    "sha256": "0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28",
+    "bytes": 4300629440,
+    "disk": 4300629440,
+    "to": "flux-2-klein-4b-Q8_0.gguf",
+    "photos": true
+  },
+  {
+    "what": "Scene model",
+    "name": "FLUX.2 image decoder",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/Comfy-Org/flux2-klein-4B",
+    "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors",
+    "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+    "bytes": 336211292,
+    "disk": 336211292,
+    "to": "flux2-vae.safetensors",
+    "photos": true
   }
 ]

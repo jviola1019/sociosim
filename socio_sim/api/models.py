@@ -173,6 +173,11 @@ class OwnPhoto(BaseModel):
     image: str                      # a data: address
 
 
+class Scene(BaseModel):
+    photo: str
+    where: Annotated[str, Field(max_length=200)]
+
+
 class PictureData(BaseModel):
     image: str                      # a data: address
 

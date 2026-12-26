@@ -14,7 +14,7 @@ from socio_sim.api.security import MAX_BODY_BYTES, RateLimiter
 from socio_sim.api.server import make_server
 from socio_sim.api.state import ServerState
 from socio_sim.pictures.album import Album
-from socio_sim.pictures.parts import Installer
+from socio_sim.pictures.parts import Installer, load_parts
 from socio_sim.storage import RunStore
 
 
@@ -37,12 +37,16 @@ def start_live_server(*, token: str | None = None, expose_token: bool = True,
                       store: RunStore | None = None,
                       max_body_bytes: int | None = None,
                       rate_limiter: RateLimiter | None = None,
-                      port: int = 0, painter=None, installer: Installer | None = None) -> LiveServer:
+                      port: int = 0, painter=None, installer: Installer | None = None,
+                      scenes: Installer | None = None) -> LiveServer:
     """`painter` draws and reads in place of the real programs. Without it there are no parts."""
     store = store or RunStore()
     jobs = JobRunner(store)
-    album = Album(store, installer or Installer(store.path.parent / "parts", [] if painter else None), jobs.busy,
-                  painter, painter and painter.read)
+    parts = store.path.parent / "parts"
+    none_needed = [] if painter else None
+    album = Album(store, installer or Installer(parts, none_needed),
+                  scenes or Installer(parts, load_parts(photos=True) if none_needed is None else none_needed),
+                  jobs.busy, painter, painter and painter.read)
     server = make_server(ServerState(
         store=store, jobs=jobs, album=album, access_token=token,
         expose_token=expose_token, max_body_bytes=max_body_bytes or MAX_BODY_BYTES,

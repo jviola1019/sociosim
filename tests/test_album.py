@@ -12,7 +12,7 @@ from socio_sim.pictures import album as album_module
 from socio_sim.pictures.album import Album
 from socio_sim.pictures.ask import Ask, fingerprint
 from socio_sim.pictures.draw import CannotDraw
-from socio_sim.pictures.parts import Installer
+from socio_sim.pictures.parts import Installer, load_parts
 from socio_sim.scenario import Scenario
 from socio_sim.scenario.feed import cards_of
 from socio_sim.storage import RunStore
@@ -26,7 +26,7 @@ BOX = Ask(kind="subscription", name="Box")
 class Studio:
     def __init__(self, folder):
         self.store, self.painter, self.running = RunStore(folder / "studio.db"), Painter(), threading.Event()
-        self.album = Album(self.store, Installer(folder / "parts", []), self.running.is_set,
+        self.album = Album(self.store, Installer(folder / "parts", []), Installer(folder / "parts", []), self.running.is_set,
                            self.painter, self.painter.read)
 
     def tries(self, of="shoe", ask=SHOE):
@@ -124,7 +124,8 @@ def test_the_first_fine_try_is_shown_and_ends_it(studio):
 def test_draw_another_uses_the_next_seed_even_after_a_restart(studio):
     studio.album.draw("shoe", SHOE)
     studio.drawn()
-    again = Album(studio.store, studio.album.installer, studio.running.is_set, studio.painter, studio.painter.read)
+    again = Album(studio.store, studio.album.installer, studio.album.scenes, studio.running.is_set, studio.painter,
+                  studio.painter.read)
     again.draw("shoe", SHOE)
     studio.wait(lambda t: len(t.tries) == 2)
     again.close()
@@ -213,7 +214,8 @@ def test_a_failed_drawing_says_why_and_the_next_one_goes_on(studio, caplog):
 def test_without_the_parts_nothing_is_drawn_and_it_says_what_to_do(tmp_path, monkeypatch):
     monkeypatch.setattr("socio_sim.pictures.parts.graphics_card", lambda: ("GeForce RTX 3070", 8192))
     monkeypatch.setattr("socio_sim.pictures.parts.platform.system", lambda: "Windows")
-    album = Album(RunStore(tmp_path / "studio.db"), Installer(tmp_path / "parts"), lambda: False)
+    album = Album(RunStore(tmp_path / "studio.db"), Installer(tmp_path / "parts"), Installer(tmp_path / "parts"),
+                  lambda: False)
     album.draw_missing(cards())
     with pytest.raises(CannotDraw, match="Set up pictures in Preferences"):
         album.draw("shoe", SHOE)
@@ -289,6 +291,77 @@ def test_what_is_not_a_picture_is_refused_with_a_reason(studio, bad, why):
     assert studio.tries().tries == []
 
 
+# -- a scene around an own photo -------------------------------------------------
+RED_PHOTO = as_url(saved(Image.new("RGB", (400, 500), "red"), "PNG"))
+
+
+def test_a_scene_is_shown_only_after_it_was_chosen(studio):
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.album.scene("shoe", photo, "on a <mossy> rock")
+    now = studio.drawn()
+    assert [(t.made, t.fine, t.letters, t.earlier) for t in now.tries] == [
+        ("own", True, "", False), ("scene", True, "", False)]
+    [(asked, seed)], [given] = studio.painter.drawn, studio.painter.photos
+    assert asked.startswith("Place this exact product on a mossy rock. Keep its shape") and seed == 1
+    assert given.size == (400, 500) and given.getpixel((9, 9))[0] > 200
+    assert now.show == photo
+    studio.album.choose("shoe", now.tries[1].id)
+    assert studio.tries(ask=RED).show == now.tries[1].id
+    studio.album.scene("shoe", photo, "on a mossy rock")
+    studio.wait(lambda t: len(t.tries) == 3)
+    assert [seed for _, seed in studio.painter.drawn] == [1, 2]             # another one of the same place
+
+
+def test_a_scene_alone_is_not_shown_by_itself(studio):
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.album.scene("shoe", photo, "on a rock")
+    studio.drawn()
+    studio.store._change("DELETE FROM chosen")
+    assert studio.tries().show == photo
+    studio.store._change("DELETE FROM pictures WHERE made = 'own'")
+    assert studio.tries().show is None
+
+
+def test_a_scene_that_changed_the_lettering_says_what_differs(studio):
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.painter.letters = ["ACME", "ACHE"]
+    studio.album.scene("shoe", photo, "on a rock")
+    scene = studio.drawn().tries[1]
+    assert (scene.fine, scene.letters) == (False, "ACME on your photo, ACHE in the scene")
+
+
+def test_a_scene_needs_a_photo_of_this_product(studio):
+    studio.album.draw("shoe", SHOE)
+    [drawn] = studio.drawn().tries
+    other = studio.album.own("box", RED_PHOTO)
+    for photo in (drawn.id, other, "none"):
+        with pytest.raises(LookupError):
+            studio.album.scene("shoe", photo, "on a rock")
+
+
+def test_a_run_goes_before_a_scene(studio):
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.painter.go.clear()
+    studio.album.scene("shoe", photo, "on a rock")
+    studio.painter.begun.wait(10)
+    studio.running.set()
+    studio.wait(lambda t: t.waiting)
+    studio.painter.go.set()
+    studio.running.clear()
+    assert studio.drawn().tries[1].made == "scene" and [seed for _, seed in studio.painter.drawn] == [1, 1]
+
+
+def test_a_scene_without_its_parts_says_what_is_missing(studio, tmp_path, monkeypatch):
+    monkeypatch.setattr("socio_sim.pictures.parts.graphics_card", lambda: ("GeForce RTX 3070", 8192))
+    monkeypatch.setattr("socio_sim.pictures.parts.platform.system", lambda: "Windows")
+    photo = studio.album.own("shoe", RED_PHOTO)
+    studio.album.scenes = Installer(tmp_path / "parts", load_parts(photos=True))
+    with pytest.raises(CannotDraw, match="Set up scenes in Preferences"):
+        studio.album.scene("shoe", photo, "on a rock")
+    studio.album.draw("shoe", SHOE)                             # the rest goes on without them
+    assert studio.drawn().tries[1].made == "drawn"
+
+
 # -- deleting --------------------------------------------------------------------
 def test_deleting_all_ends_the_drawing_and_empties_the_line(studio):
     studio.album.own("box", as_url(saved(Image.new("RGB", (40, 50), "red"), "PNG")))
@@ -323,5 +396,5 @@ def test_the_parts_are_removed_after_the_drawing_has_ended(studio):
     studio.painter.go.clear()
     studio.album.draw_missing(cards())
     studio.painter.begun.wait(10)
-    studio.album.remove_parts()
+    studio.album.remove_parts(studio.album.installer)
     assert order == [1] and not studio.tries("vaka", cards()[1].ask).waiting
