@@ -11,9 +11,26 @@ Branch `feat/studio-04-build`. Decisions made on the way are listed in the pull 
 |----|-----|-------|-----|--------|
 | ST4-01 | P2 | Started from another folder, the studio showed no plans or runs (ST3-13 only explained it) | One fixed folder; what is in `out/` of the start folder is copied over once | **DONE** |
 | ST4-02 | P1 | Found while planning ST4-01: `--cleanup` dropped the history of every run whose folder it did not find. With one history for all start folders it would have dropped runs that still exist | It forgets only the folders it has just deleted, tested | **DONE** |
+| ST4-03 | P2 | Drawn pictures missed two of three marks set before the trial: 44 of 50 show the product rightly (45 needed), 14 of 50 have visible lettering (5 allowed), 10 of 10 requested words are right | No drawn picture is shown before a person has looked at it and pressed "Use this picture" | **DONE**, the marks stay missed |
+| ST4-04 | P2 | Found in the first browser run: "Use this picture", pressed while a photo was still being prepared, dropped the photo without a word | The button waits, tested | **DONE** |
+| ST4-05 | P3 | On a phone, the dialog's close button lay half on the picture; in the dark theme the dialog had no edge | A background and an edge, tested in both themes | **DONE** |
 
 **The owner's own data file, copied into a scratch folder:** 11 runs came over in 0.07 seconds, a second start copied
 nothing, and the original and its earlier copy kept their SHA-256.
+
+**The real drawing program, 2026-12-26** (RTX 3070 Laptop, 8 GB; a bottle and a rival's bottle, 300 people, two weeks):
+
+| | Measured |
+|---|---|
+| The run alone | 20.9 s |
+| Both products drawn, by themselves, after the run | 88 s, three drawings: lettering was found on the first |
+| A run started while a picture was at 3 of 8 steps: first progress after | 0.21 s |
+| That run | 18.1 s |
+| The interrupted picture begun again by itself, and done after | 27 s |
+| "Remove" right after a drawing | 0.1 s; Windows refused nothing, and the four pictures stayed |
+
+The counts of 50 drawn pictures and 20 scenes around real photos are in
+`docs/superpowers/specs/evidence/2026-12-26-pictures/`. Claude counted them; no person has.
 
 ## Session 2026-12-25: SocioSim Studio, plan 3
 
