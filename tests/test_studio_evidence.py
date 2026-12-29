@@ -317,14 +317,27 @@ def test_printed_report_has_every_campaign(studio):
     assert page.evaluate("[...document.querySelectorAll('[id]')].map(e => e.id).filter((x, i, all) => all.indexOf(x) !== i)") == []
 
 
+# Whether the ring around one person is drawn in this ink.
+RING_IS = """ink => {
+    const c = document.querySelector(".plot canvas"), copy = new OffscreenCanvas(c.width, c.height).getContext("2d", { willReadFrequently: true });
+    copy.drawImage(c, 0, 0);
+    const dots = copy.getImageData(0, 0, c.width, c.height).data;
+    for (let i = 0; i < dots.length; i += 4) if (dots[i + 3] > 250 && ink.every((part, k) => Math.abs(dots[i + k] - part) < 4)) return true;
+    return false;
+}"""
+
+
 def test_every_page_prints_dark_on_white(studio):
     keep(studio.live.store, trail_report())
     page = studio.open("/runs/trail/marketing", theme="dark")
-    dark = page.locator(".plot canvas").evaluate("c => c.toDataURL()")
+    light_ink, dark_ink = [238, 241, 255], [17, 22, 58]
+    assert [page.evaluate(RING_IS, ink) for ink in (light_ink, dark_ink)] == [True, False]
     page.emulate_media(media="print", color_scheme="dark")
     expect(page.locator(".top")).to_be_hidden()
     assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(255, 255, 255)"
-    assert page.locator(".plot canvas").evaluate("c => c.toDataURL()") != dark
+    # The browser tells the page about print view with its next frame, so this may take a moment.
+    page.wait_for_function(RING_IS, arg=dark_ink)
+    assert not page.evaluate(RING_IS, light_ink)
 
 
 @pytest.mark.parametrize("theme, width", [("light", 1280), ("dark", 1280), ("light", 390), ("dark", 320)])

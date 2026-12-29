@@ -19,6 +19,7 @@ Branch `feat/studio-04-build`. Decisions made on the way are listed in the pull 
 | ST4-08 | P3 | Found in review: nothing said that SocioSim's copy of a person's photo is deleted with the last plan or run that uses it | Said in `docs/usage.md` | **DONE** |
 | ST4-09 | P3 | Found in review: the drawing program is checked when it arrives, not before every drawing | Stays, and `SECURITY.md` says so: whoever can swap that file can change SocioSim itself | **ACCEPTED** |
 | ST4-10 | P3 | Found by the whole suite: two tests still asked the old page, one failed | One now tests the same on the studio, the other went with the page | **DONE** |
+| ST4-11 | P3 | GitHub's `test` failed twice on `7cf95a8`, a commit of documents only: `test_every_page_prints_dark_on_white` looked before the browser had told the page about print view. It was also too weak: it passed with the redraw for print taken out, because the picture's width changes too. A real print was right all along | It waits for the redraw and looks at the color of the ink. It fails when the redraw is taken out | **DONE** |
 
 **The owner's own data file, copied into a scratch folder:** 11 runs came over in 0.07 seconds, a second start copied
 nothing, and the original and its earlier copy kept their SHA-256.
@@ -41,6 +42,7 @@ nothing, and the original and its earlier copy kept their SHA-256.
 | Every test, on commit `a618526` | 1,616 passed, 2 skipped, 2 failed (ST4-10); 95% of the code covered |
 | Every test again, after the review's fixes, `42cb7c3` | 1,619 passed, 2 skipped, none failed; 95% covered |
 | GitHub on `42cb7c3` | `test`, `controls`, `windows` and `interface` passed |
+| GitHub on `7cf95a8` (documents only) | `test` failed on one test that looked too early (ST4-11); the other three passed |
 | ruff, bandit, and the evidence, claim, secret and number scans | nothing found |
 | `seed_protocol_eval.py --verify-committed`; the three locked fingerprints | unchanged |
 | Known weaknesses in 22 packages | one, in a part of Pillow that SocioSim does not use; no release fixes it yet |
