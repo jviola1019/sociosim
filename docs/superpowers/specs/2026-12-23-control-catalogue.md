@@ -81,7 +81,7 @@ Of the 69 controls, 26 are kept with clearer names, 20 merge into fewer choices,
 | Unfollow rate | Weak | **Merge** | Same field | 2 Adv |
 | Churn rate | Real | **Redesign** | "People leaving per month", which also feeds the audience model | 2 Adv |
 | Benchmark | Comparison only | **Retire** | One sourced set. The three others are labelled unsupported by the project itself | - |
-| Text generator | Not tested | **Keep** | "Who writes the posts?" Built-in, or a local AI model | 5 Adv |
+| Text generator | Not tested | **Retire** with plan 4, 2026-12-26 | "Who writes the posts?" Built-in, or a local AI model. The words change no result | 5 Adv |
 | Model name | Not tested | **Redesign** | List of models found on this computer | 5 Adv |
 | Server address | Not tested | **Keep** | Shown only for a local AI model | 5 Adv |
 | Moderation classifier | Broken | **Retire** | The text option caught none of 501 harmful posts across US, EU and China | - |

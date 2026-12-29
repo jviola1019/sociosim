@@ -1,20 +1,21 @@
 """Regression test for the CI ordering bug that broke PR #4.
 
 Root cause: the "Tests (pytest + coverage gate)" step ran the full pytest
-suite -- including tests/test_e2e_playwright.py, which launches a Chromium
-browser -- before any step installed Playwright's browser binaries. A clean
-GitHub Actions runner has no cached browser, so the embedded e2e test failed
+suite -- including tests that launch a Chromium browser -- before any step
+installed Playwright's browser binaries. A clean
+GitHub Actions runner has no cached browser, so the browser test failed
 there even though it passed on developer machines with a pre-existing
-Playwright cache. All later gates (asset QA, security scans, license
+Playwright cache. All later gates (security scans, license
 inventory, wheel build) were then skipped because the failed step aborted
 the job.
 
 This test parses the workflow file directly (not by running CI) and asserts
-the install step appears before the first step that runs pytest without
-excluding the e2e test, so the ordering bug cannot silently regress.
+the install step appears before the first step that runs pytest, so the
+ordering bug cannot silently regress.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -42,16 +43,14 @@ def test_playwright_browsers_installed_before_full_pytest_run():
         if "playwright install" in run and install_idx is None:
             install_idx = idx
         if pytest_idx is None and "pytest" in run and "--ignore" not in run:
-            # The first unscoped pytest invocation is the one that would
-            # implicitly pick up tests/test_e2e_playwright.py.
+            # The first unscoped pytest invocation picks up the browser tests.
             pytest_idx = idx
 
     assert install_idx is not None, "no step installs Playwright browsers"
     assert pytest_idx is not None, "no step runs the pytest suite"
     assert install_idx < pytest_idx, (
-        "Playwright browser install must happen before the first pytest run "
-        "that is not scoped away from tests/test_e2e_playwright.py, or a "
-        "clean CI runner will fail with 'Executable doesn't exist' the way "
+        "Playwright browser install must happen before the first pytest run, "
+        "or a clean CI runner will fail with 'Executable doesn't exist' the way "
         "PR #4's CI run did"
     )
 
@@ -160,7 +159,7 @@ def test_windows_behaviour_is_tested_on_windows():
     jobs = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))["jobs"]
     runs = " ".join(_step_runs(step) for job in jobs.values()
                     if job["runs-on"].startswith("windows") for step in job["steps"])
-    for name in ("server_start", "live_server", "api_guard", "security", "store", "ops",
+    for name in ("server_start", "live_server", "api_guard", "security", "storage", "ops",
                  "llm_cache", "determinism_regression"):
         assert f"tests/test_{name}.py" in runs, name
 
@@ -170,3 +169,9 @@ def test_the_controls_test_runs_in_its_own_job():
     jobs = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))["jobs"]
     assert any("pytest" in _step_runs(step) and "tests/test_controls_live.py" in _step_runs(step)
                for step in jobs["controls"]["steps"])
+
+
+def test_requirements_txt_names_what_the_package_needs():
+    needs = tomllib.loads((WORKFLOW_DIR.parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+    lines = (WORKFLOW_DIR.parents[1] / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    assert [x for x in lines if x and not x.startswith("#")] == needs

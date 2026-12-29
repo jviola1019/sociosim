@@ -1,6 +1,6 @@
 // What the pages work out about a plan. A plan is kept exactly as typed, finished
 // or not, so any value in it can be missing or be text nobody could read.
-import type { ControlInfo, Input, Job, Report } from "./api.gen.ts";
+import type { Card, ControlInfo, Input, Job, Report } from "./api.gen.ts";
 import { count, currencyName, decimals, money, plain, rate } from "./format.ts";
 
 export type PlanFile = Record<string, unknown>;
@@ -108,6 +108,21 @@ export function itemName(file: PlanFile, kind: string, i: number): string {
   return typeof name === "string" && name ? name : `${kind === "rivals" ? "Rival" : "Product"} ${i + 1}`;
 }
 
+/** An ad with the words that are typed right now. The server's answer, a moment later, has the rest. */
+export function asTyped(card: Card, file: PlanFile, buttons: { value: string; name: string }[]): Card {
+  const at = `campaigns.${card.place}`, product = `products.${get(file, `${at}.product`) ?? 0}`;
+  const said = (path: string) => { const v = get(file, path); return typeof v === "string" ? v.trim() : ""; };
+  const name = said(`${product}.name`) || "Your product", price = get(file, `${product}.price_minor`);
+  return {
+    ...card, by: said("business") || name, headline: said(`${at}.headline`) || name, text: said(`${at}.text`),
+    button: buttons.find((b) => b.value === get(file, `${at}.button`))?.name ?? card.button,
+    price_minor: typeof price === "number" && price > 0 ? price : null, ask: card.ask && { ...card.ask, name },
+  };
+}
+
+/** The name a new product or rival keeps its pictures under, also after it is renamed. */
+export const newId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => n.toString(16).padStart(2, "0")).join("");
+
 /* ---- A plan in words ---- */
 
 export interface Row { name: string; words: string; path?: string }
@@ -205,7 +220,7 @@ export function inWords(file: PlanFile, controls: ControlInfo[], full = file): S
   });
 
   const eu = Array.isArray(where) && where.includes("EU");
-  const changed = controls.filter((c) => c.advanced && c.step < 5 && (eu || c.path !== "platform.eu_opt_out"))
+  const typed = (which: (c: ControlInfo) => boolean) => controls.filter((c) => which(c) && c.step < 5 && (eu || c.path !== "platform.eu_opt_out"))
     .flatMap((c) => placesOf(file, c.path).map((path) => ({ c, path })))
     .filter(({ c, path }) => !told.has(path) && get(file, path) !== undefined && JSON.stringify(get(file, path)) !== JSON.stringify(c.default))
     .map(({ c, path }): Row => {
@@ -213,11 +228,13 @@ export function inWords(file: PlanFile, controls: ControlInfo[], full = file): S
       const whose = items(file, kind).length > 1 ? `, ${itemName(file, kind, Number(i))}` : "";
       return { name: c.label + whose, words: say(c, get(file, path), currency), path };
     });
+  const looks = typed((c) => c.looks), changed = typed((c) => c.advanced && !c.looks);
   return [
     { title: "Product", step: "product", rows: [{ name: "Goal", words: words("goal") }, ...product] },
     { title: "Audience", step: "audience", rows: audience },
     ...(campaigns.length > 1 ? [{ title: "Advertising", step: "advertising" as const, rows: [worth, ...rivals] }] : []),
     ...each,
+    ...(looks.length ? [{ title: "How the ads look", rows: looks }] : []),
     ...(changed.length ? [{ title: "Changed under advanced", rows: changed }] : []),
   ];
 }
@@ -249,7 +266,8 @@ export function basisInWords({ path }: Basis, value: Input["value"], scenario: R
 
 /* ---- Two plans, or two runs of one ---- */
 
-export interface Difference { label: string; a: string; b: string }
+/** `ad`: only in how an ad looks, which changes no result. */
+export interface Difference { label: string; a: string; b: string; ad?: true }
 
 const LISTS = ["products", "campaigns", "rivals"];
 const LABELS: Record<string, string> = { "run.simulated_people": "Simulated people" };
@@ -278,7 +296,7 @@ export function differences(a: PlanFile, b: PlanFile, controls: ControlInfo[]): 
       const [kind = "", i] = path.split(".");
       const words = (file: PlanFile) => (c.path === "campaigns[].product" ? itemName(file, "products", Number(value(file) ?? 0))
         : say(c, value(file), String(file.currency), amount));
-      found.push({ label: (LABELS[c.path] ?? c.label) + (both.has(kind) ? `, ${itemName(b, kind, Number(i))}` : ""), a: words(a), b: words(b) });
+      found.push({ label: (LABELS[c.path] ?? c.label) + (both.has(kind) ? `, ${itemName(b, kind, Number(i))}` : ""), a: words(a), b: words(b), ...(c.looks && { ad: true }) });
     }
   }
   return found;

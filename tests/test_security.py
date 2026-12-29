@@ -8,23 +8,20 @@ import urllib.request
 
 import pytest
 
-from socio_sim.api import run_request, security
+from socio_sim.api import security
 from socio_sim.api.server import build_state
 from socio_sim.security import validate_llm_url
 from socio_sim.storage import RunStore
 from tests.live_server import start_live_server
+from tests.old_run import save_old_run
+from tests.studio import FILE
 
 
-
-
-
-
-def _post(base, path="/api/run", body=None, headers=None):
-    data = json.dumps(body or {"profile": "test", "n_agents": 40, "n_ticks": 6,
-                               "jurisdictions": ["EU"]}).encode()
+def _post(base, headers=None):
+    data = json.dumps({"file": FILE}).encode()
     h = {"Content-Type": "application/json"}
     h.update(headers or {})
-    req = urllib.request.Request(base + path, data=data, headers=h)
+    req = urllib.request.Request(base + "/api/plans", data=data, headers=h)
     try:
         r = urllib.request.urlopen(req)
         return r.status, json.loads(r.read())
@@ -68,7 +65,7 @@ def test_oversized_body_rejected_before_reading_it():
     srv = start_live_server()
     try:
         conn = http.client.HTTPConnection("127.0.0.1", srv.port)
-        conn.request("POST", "/api/run", body=b"{}", headers={
+        conn.request("POST", "/api/plans", body=b"{}", headers={
             "Content-Type": "application/json",
             "Content-Length": str(security.MAX_BODY_BYTES + 1),
         })
@@ -82,11 +79,11 @@ def test_malformed_json_returns_controlled_4xx():
     srv = start_live_server()
     try:
         conn = http.client.HTTPConnection("127.0.0.1", srv.port)
-        conn.request("POST", "/api/run", body=b"{not json",
+        conn.request("POST", "/api/plans", body=b"{not json",
                      headers={"Content-Type": "application/json"})
         r = conn.getresponse()
-        assert r.status == 400
-        assert json.loads(r.read())["error"] == "invalid JSON"
+        assert r.status == 422
+        assert "JSON" in json.loads(r.read())["error"]
         conn.close()
     finally:
         srv.stop()
@@ -125,15 +122,24 @@ def test_static_path_never_looks_outside_the_folder(suffix, monkeypatch):
     assert set(looked_at) <= {STATIC_DIR}
 
 
-def test_unknown_run_export_is_rejected():
-    srv = start_live_server()
-    base = srv.base
-    try:
-        with pytest.raises(urllib.error.HTTPError) as exc:
-            urllib.request.urlopen(base + "/api/runs/deadbeef/export?fmt=report")
-        assert exc.value.code == 404
-    finally:
-        srv.stop()
+def test_every_file_of_the_page_has_a_type():
+    """Without one a browser refuses it, because of X-Content-Type-Options: nosniff."""
+    from socio_sim.api.static_files import CONTENT_TYPES, STATIC_DIR
+    assert {f.suffix for f in STATIC_DIR.rglob("*") if f.is_file()} <= set(CONTENT_TYPES)
+
+
+def test_a_burst_of_requests_is_stopped_and_may_go_on_later(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(security.time, "monotonic", lambda: clock[0])
+    limiter = security.RateLimiter(rate_per_min=600.0, burst=3)      # ten a second
+    assert [limiter.allow() for _ in range(4)] == [True, True, True, False]
+    clock[0] += .15
+    assert [limiter.allow(), limiter.allow()] == [True, False]
+
+
+@pytest.mark.parametrize("host, allowed", [("[::1]", True), ("[::1]:8765", True), ("[2001:db8::1]:8765", False)])
+def test_hosts_written_as_ipv6(host, allowed):
+    assert security.host_allowed({"Host": host}) is allowed
 
 
 def test_job_ids_are_high_entropy_and_unique():
@@ -158,11 +164,8 @@ def test_api_key_and_token_never_persisted_or_logged(monkeypatch, tmp_path):
     assert secret not in blob
     assert "tok-secret-value" not in blob
     store = RunStore(tmp_path / "s.db")
-    store.save("r1", {"summary": a.summary, "config": cfg.to_dict(),
-                      "manifest": a.result.manifest.__dict__,
-                      "report_md": a.report_md, "content_mode": "template",
-                      "replay": {"checked": False, "ok": None, "msg": ""}})
-    assert secret not in json.dumps(store.payload("r1"))
+    save_old_run(store, "r1", {"summary": a.summary, "config": cfg.to_dict(), "report_md": a.report_md})
+    assert secret not in json.dumps(store.run("r1"))
 
 
 def test_security_headers_on_every_response():
@@ -190,7 +193,7 @@ def test_access_token_required_when_server_sets_one():
         code, _ = _post(base)                                   # no token
         assert code == 403
         code, payload = _post(base, headers={"X-SocioSim-Token": "s3cret-token"})
-        assert code == 200 and "job_id" in payload              # correct token
+        assert code == 201 and payload["id"]              # correct token
         code, _ = _post(base, headers={"X-SocioSim-Token": "wrong"})
         assert code == 403
     finally:
@@ -204,7 +207,7 @@ def test_cross_origin_post_rejected():
         code, _ = _post(base, headers={"Origin": "http://evil.example"})
         assert code == 403                                      # CSRF guard
         code, payload = _post(base, headers={"Origin": base})   # same-origin ok
-        assert code == 200 and "job_id" in payload
+        assert code == 201 and payload["id"]
     finally:
         srv.stop()
 
@@ -223,16 +226,7 @@ def test_get_rejects_non_loopback_host_header():
 
 def test_delete_requires_token_when_server_sets_one(tmp_path):
     store = RunStore(tmp_path / "db.sqlite")
-    store.save("r1", {
-        "summary": {"harmful_exposure": {}, "moderation": {}},
-        "config": {"jurisdictions": ["EU"], "n_agents": 1, "n_ticks": 1},
-        "manifest": {"config_hash": "cfg", "stream_hash": "stream"},
-        "content_mode": "template",
-        "n_events": 0,
-        "elapsed_s": 0.0,
-        "implausibility": 0.0,
-        "replay": {"ok": True},
-    })
+    save_old_run(store, "r1", {})
     srv = start_live_server(token="s3cret-token", store=store)
     base = srv.base
     try:
@@ -250,16 +244,7 @@ def test_delete_requires_token_when_server_sets_one(tmp_path):
 
 def test_remote_mode_protects_history_gets(tmp_path):
     store = RunStore(tmp_path / "db.sqlite")
-    store.save("r1", {
-        "summary": {"harmful_exposure": {}, "moderation": {}},
-        "config": {"jurisdictions": ["EU"], "n_agents": 1, "n_ticks": 1},
-        "manifest": {"config_hash": "cfg", "stream_hash": "stream"},
-        "content_mode": "template",
-        "n_events": 0,
-        "elapsed_s": 0.0,
-        "implausibility": 0.0,
-        "replay": {"ok": True},
-    })
+    save_old_run(store, "r1", {})
     srv = start_live_server(token="s3cret-token", store=store, expose_token=False)
     base = srv.base
     try:
@@ -270,31 +255,12 @@ def test_remote_mode_protects_history_gets(tmp_path):
         assert e.value.code == 403
         req = urllib.request.Request(base + "/api/runs",
                                      headers={"X-SocioSim-Token": "s3cret-token"})
-        assert json.loads(urllib.request.urlopen(req).read())["count"] == 1
-        with pytest.raises(urllib.error.HTTPError) as e:
-            urllib.request.urlopen(base + "/api/runs/r1/export?fmt=json&token=s3cret-token")
+        assert len(json.loads(urllib.request.urlopen(req).read())["saved"]) == 1
+        with pytest.raises(urllib.error.HTTPError) as e:       # never in an address, where it would be logged
+            urllib.request.urlopen(base + "/api/backup?token=s3cret-token")
         assert e.value.code == 403
-        req = urllib.request.Request(
-            base + "/api/runs/r1/export?fmt=json",
-            headers={"X-SocioSim-Token": "s3cret-token"})
-        assert json.loads(urllib.request.urlopen(req).read())["config"]
-    finally:
-        srv.stop()
-
-
-def test_remote_mode_protects_creative_endpoint():
-    srv = start_live_server(token="s3cret-token", expose_token=False)
-    base = srv.base
-    try:
-        with pytest.raises(urllib.error.HTTPError) as e:
-            urllib.request.urlopen(base + "/api/creative?key=x&w=1024&h=512")
-        assert e.value.code == 403
-        req = urllib.request.Request(
-            base + "/api/creative?key=x&w=1024&h=512",
-            headers={"X-SocioSim-Token": "s3cret-token"})
-        r = urllib.request.urlopen(req)
-        assert r.headers.get("Content-Type") == "image/png"
-        assert r.read(8) == b"\x89PNG\r\n\x1a\n"
+        req = urllib.request.Request(base + "/api/backup", headers={"X-SocioSim-Token": "s3cret-token"})
+        assert urllib.request.urlopen(req).read(6) == b"SQLite"
     finally:
         srv.stop()
 
@@ -337,7 +303,7 @@ def test_invalid_content_length_rejected():
     host, port = base.replace("http://", "").split(":")
     try:
         conn = http.client.HTTPConnection(host, int(port), timeout=2)
-        conn.putrequest("POST", "/api/run")
+        conn.putrequest("POST", "/api/plans")
         conn.putheader("Content-Type", "application/json")
         conn.putheader("Content-Length", "abc")
         conn.endheaders()
@@ -346,7 +312,7 @@ def test_invalid_content_length_rejected():
         conn.close()
 
         conn = http.client.HTTPConnection(host, int(port), timeout=2)
-        conn.putrequest("POST", "/api/run")
+        conn.putrequest("POST", "/api/plans")
         conn.putheader("Content-Type", "application/json")
         conn.putheader("Content-Length", "-1")
         conn.endheaders()
@@ -376,12 +342,6 @@ def test_ssrf_guard_requires_private_host_allowlist(monkeypatch):
     validate_llm_url("http://192.168.1.10:11434")
 
 
-def test_build_config_rejects_ssrf_llm_url():
-    with pytest.raises(Exception):
-        run_request.build_config({"profile": "test", "jurisdictions": ["EU"],
-                           "llm_base_url": "http://169.254.169.254"})
-
-
 def test_f01_expose_token_hidden_when_access_token_env_set(monkeypatch):
     """F-01: expose_token must be False when SOCIOSIM_ACCESS_TOKEN is in env.
 
@@ -395,36 +355,9 @@ def test_f01_expose_token_hidden_when_access_token_env_set(monkeypatch):
         "expose_token must be False when SOCIOSIM_ACCESS_TOKEN env var is set")
 
 
-def _build_fake_asset_tree(tmp_path):
-    """92 placeholder assets + correct sha256s so the count check passes."""
-    import json
-    import hashlib
-
-    asset_dir = tmp_path / "socio_sim" / "web" / "static" / "assets" / "v4"
-    asset_dir.mkdir(parents=True)
-    assets = []
-    for i in range(92):
-        name = f"feed-cover-v4-{i:02d}.png"
-        content = f"asset {i}".encode()
-        (asset_dir / name).write_bytes(content)
-        assets.append({
-            "asset_id": f"feed-cover-v4-{i:02d}",
-            "file_path": f"socio_sim/web/static/assets/v4/{name}",
-            "sha256": hashlib.sha256(content).hexdigest(),
-            "accessibility_alt_template":
-                "Synthetic decorative artwork for a SocioSim {role}; not evidence.",
-        })
-
-    def write_registry():
-        (asset_dir / "registry.json").write_text(
-            json.dumps({"assets": assets}), encoding="utf-8")
-
-    return asset_dir, assets, write_registry
-
-
 def _load_evidence_gate(tmp_path, name):
     """Import scripts/evidence_gate.py with ROOT redirected to tmp_path and
-    registry-schema validation stubbed out (asset checks are the focus)."""
+    registry-schema validation stubbed out."""
     import importlib.util
     from pathlib import Path
 
@@ -435,40 +368,6 @@ def _load_evidence_gate(tmp_path, name):
     mod.ROOT = tmp_path
     mod.validate_registry = lambda: []
     return mod
-
-
-def test_h01_evidence_gate_sha_detects_tampered_asset(tmp_path):
-    """H-01: sha() must now be called and catch a tampered asset file.
-
-    Before the fix, sha() was defined but never called — a tampered PNG
-    would pass the evidence gate silently.  After the fix, a mismatch
-    between the file's actual sha256 and the registry's stored sha256
-    must surface as an error.
-    """
-    asset_dir, assets, write_registry = _build_fake_asset_tree(tmp_path)
-    # Tamper one asset AFTER recording its hash
-    (asset_dir / "feed-cover-v4-00.png").write_bytes(b"TAMPERED CONTENT")
-    write_registry()
-
-    mod = _load_evidence_gate(tmp_path, "evidence_gate_h01")
-    rc = mod.main()
-    assert rc == 1, "evidence gate should fail when an asset is tampered"
-
-
-def test_g01_evidence_gate_flags_missing_alt_template(tmp_path, capsys):
-    """G-01: every registered asset must carry a non-empty
-    accessibility_alt_template (WCAG 2.2 SC 1.1.1 text alternative); a
-    registry entry without one must fail the gate."""
-    asset_dir, assets, write_registry = _build_fake_asset_tree(tmp_path)
-    assets[0]["accessibility_alt_template"] = "  "
-    del assets[1]["accessibility_alt_template"]
-    write_registry()
-
-    mod = _load_evidence_gate(tmp_path, "evidence_gate_g01")
-    rc = mod.main()
-    out = capsys.readouterr().out
-    assert rc == 1
-    assert "accessibility_alt_template" in out
 
 
 def test_e05_validate_llm_url_returns_pinned_ip(monkeypatch):
@@ -491,8 +390,6 @@ def test_c03_evidence_gate_scans_reports_with_full_claim_vocabulary(tmp_path, ca
     """C-03: a regenerated report saying 'fully validated' must fail the
     gate -- the stale-claim check now reuses the claim scanner's risky-term
     vocabulary, not a private two-phrase list."""
-    _, _, write_registry = _build_fake_asset_tree(tmp_path)
-    write_registry()
     (tmp_path / "BENCHMARK_REPORT.md").write_text(
         "The classifier is fully validated against production data.",
         encoding="utf-8")
@@ -512,21 +409,3 @@ def test_f04_remote_bind_error_names_cleartext_token_risk(monkeypatch):
     monkeypatch.delenv("SOCIOSIM_ALLOWED_HOSTS", raising=False)
     with pytest.raises(RuntimeError, match="cleartext"):
         build_state("0.0.0.0")
-
-
-def test_h02_evidence_gate_fails_closed_on_missing_sha_or_file(tmp_path, capsys):
-    """H-02: the gate must FAIL CLOSED -- an asset with no sha256 in the
-    registry, or whose registered file is missing from disk, is a hard
-    error, not a silent skip. Before the fix `if expected_sha and
-    fp.is_file():` silently passed both cases."""
-    asset_dir, assets, write_registry = _build_fake_asset_tree(tmp_path)
-    assets[0]["sha256"] = ""                             # unverifiable
-    (asset_dir / "feed-cover-v4-01.png").unlink()        # deleted asset
-    write_registry()
-
-    mod = _load_evidence_gate(tmp_path, "evidence_gate_h02")
-    rc = mod.main()
-    out = capsys.readouterr().out
-    assert rc == 1, "gate must fail when an asset cannot be verified"
-    assert "no sha256" in out, f"empty-sha256 asset must be reported, got: {out}"
-    assert "missing" in out, f"missing-file asset must be reported, got: {out}"

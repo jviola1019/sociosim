@@ -103,7 +103,7 @@ def test_only_the_button_goes_online(live, no_network):
     reads = [path for path, does in create_app(None).openapi()["paths"].items() if "get" in does]
     assert "/api/preferences" in reads and "/api/backup" in reads
     for path in reads:
-        status, _ = live.raw("GET", path.replace("{run_id}", run) + "?campaign=0&click=0&buy=0", headers={})
+        status, _ = live.raw("GET", path.replace("{run_id}", run).replace("{of}", "shoe").replace("{what}", "scenes") + "?campaign=0&click=0&buy=0", headers={})
         assert status in (200, 404), path           # 404: made-up plan, job or file name
     live.ok("PUT", "/api/preferences", {"theme": "dark"})
     assert no_network == []
@@ -173,7 +173,11 @@ def test_clear_needs_the_words_and_no_run_going(live, tmp_path):
     live.ok("PUT", "/api/preferences", {"theme": "dark"})
     copy = tmp_path / "studio.db.before-studio.bak"
     copy.write_text("an older copy")
-    assert live.ok("POST", "/api/clear", {"confirm": "delete everything"}) == {"still_there": [str(copy)]}
+    old = RunStore(tmp_path / "out" / "sociosim.db")
+    old.save_plan({"name": "From before"})
+    live.store.bring_over(old.path)
+    assert live.ok("POST", "/api/clear", {"confirm": "delete everything"}) == {
+        "still_there": [str(copy), str(old.path)]}
     assert live.ok("GET", "/api/plans")["plans"] == live.ok("GET", "/api/runs")["saved"] == []
     assert live.ok("GET", "/api/preferences")["preferences"]["theme"] == "system"
     assert b"Small" not in (tmp_path / "studio.db").read_bytes()
@@ -187,13 +191,11 @@ def test_a_backup_leaves_no_copy_on_the_computer(live, tmp_path, monkeypatch):
     assert set(tmp_path.rglob("*")) == before
 
 
-def test_clear_waits_for_a_run_of_the_old_page_too(live):
-    job = live.ok("POST", "/api/run", {"profile": "test", "n_agents": 60, "n_ticks": 48})["job_id"]
-    assert live("POST", "/api/clear", {"confirm": "delete everything"}) == (
-        409, {"error": "A simulation is still running. Stop it first, or wait until it is done."})
-    assert live.finish({"id": job})["status"] == "done"
+def test_clear_forgets_a_finished_run_that_was_still_in_memory(live):
+    job = live.ok("POST", f"/api/plans/{live.plan(FILE)['id']}/run")
+    live.finish(job)
     live.ok("POST", "/api/clear", {"confirm": "delete everything"})
-    assert live("GET", f"/api/job/{job}")[0] == 404             # its result was still in memory
+    assert live("GET", f"/api/job/{job['id']}")[0] == 404
 
 
 def test_no_run_starts_while_everything_is_being_deleted(tmp_path):

@@ -10,8 +10,8 @@ import pytest
 
 from socio_sim.api.guard import Guard
 from tests.live_server import start_live_server
+from tests.studio import FILE
 
-SMALL_RUN = {"profile": "test", "n_agents": 40, "n_ticks": 6, "verify_replay": False}
 JSON = {"Content-Type": "application/json"}
 
 
@@ -51,7 +51,7 @@ def test_crash_hides_detail_and_keeps_headers(request_, monkeypatch):
     {"Transfer-Encoding": "chunked", "Content-Length": "2"},   # the size is a lie
 ])
 def test_upload_without_a_trustworthy_size_is_refused(request_, framing):
-    status, headers, body = request_("POST", "/api/run", JSON | framing, b"2\r\n{}\r\n0\r\n\r\n")
+    status, headers, body = request_("POST", "/api/plans", JSON | framing, b"2\r\n{}\r\n0\r\n\r\n")
     assert status in (400, 411)
     assert (status, body) == (411, {"error": "Content-Length required"})
     assert headers["X-Frame-Options"] == "DENY"
@@ -65,7 +65,7 @@ def test_upload_without_a_trustworthy_size_is_refused(request_, framing):
     ("GET", "/api/runs/", 404, "not found"),
     ("GET", "/api/runs/none", 404, "unknown run"),
     ("GET", "/api/job/none", 404, "unknown job"),
-    ("GET", "/api/run", 405, "method not allowed"),
+    ("GET", "/api/plans/x/run", 405, "method not allowed"),
 ])
 def test_wrong_addresses_get_a_plain_json_error(request_, method, path, status, error):
     got, headers, body = request_(method, path)
@@ -77,7 +77,7 @@ def test_wrong_addresses_get_a_plain_json_error(request_, method, path, status, 
 def test_other_loopback_names_can_read_and_write(request_, host):
     h = {"Host": f"{host}:8765", "Origin": f"http://{host}:8765"}
     assert request_("GET", "/api/health", h)[0] == 200
-    assert request_("POST", "/api/run", h | JSON, json.dumps(SMALL_RUN))[0] == 200
+    assert request_("POST", "/api/plans", h | JSON, json.dumps({"file": FILE}))[0] == 201
 
 
 @pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
@@ -85,7 +85,7 @@ def test_interactive_docs_are_off(request_, path):
     assert request_("GET", path)[0] == 404
 
 
-@pytest.mark.parametrize("path", ["/api/runs", "/api/%72uns", "/api/job/x", "/api/creative"])
+@pytest.mark.parametrize("path", ["/api/runs", "/api/%72uns", "/api/job/x", "/api/pictures/x"])
 def test_private_reads_need_the_token_however_the_path_is_spelled(request_, path):
     status, _, body = request_("GET", path, token="s3cret", expose_token=False)
     assert (status, body) == (403, {"error": "missing or invalid access token"})
@@ -99,19 +99,20 @@ def test_every_changing_method_is_guarded(request_, method):
 
 
 def test_a_token_with_odd_characters_is_wrong_not_a_crash(request_):
-    status, _, _ = request_("POST", "/api/run", JSON | {"X-SocioSim-Token": "caf\xe9"}, b"{}",
+    status, _, _ = request_("POST", "/api/plans", JSON | {"X-SocioSim-Token": "caf\xe9"}, b"{}",
                             token="s3cret")
     assert status == 403
 
 
-@pytest.mark.parametrize("body", [b"{not json", b"\xff\xfe", b"[" * 100_000],
+@pytest.mark.parametrize("body, status", [(b"{not json", 422), (b"\xff\xfe", 422), (b"[" * 100_000, 400)],
                          ids=["cut short", "not text", "nested too deep"])
-def test_unreadable_json_is_the_senders_problem(request_, body):
-    assert request_("POST", "/api/run", JSON, body)[::2] == (400, {"error": "invalid JSON"})
+def test_unreadable_json_is_the_senders_problem(request_, body, status):
+    got, _, answer = request_("POST", "/api/plans", JSON, body)
+    assert got == status and list(answer) == ["error"] and "Traceback" not in answer["error"]
 
 
 @pytest.mark.parametrize("path, headers, status", [
-    ("/api/run", {"Content-Type": "text/plain"}, 415),
+    ("/api/plans", {"Content-Type": "text/plain"}, 415),
     ("/api/nowhere", JSON, 404),
 ])
 def test_the_answer_survives_an_upload_nobody_wanted(path, headers, status):

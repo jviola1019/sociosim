@@ -4,7 +4,7 @@ import type { Check } from "./api.gen.ts";
 import { ApiError } from "./api.ts";
 import { Draft } from "./draft.ts";
 
-const check = (updated_at: number): Check => ({ problems: [], minutes: 1, gigabytes: 1, size_minutes: [], can_repeat: true, assumed: [], updated_at });
+const check = (updated_at: number): Check => ({ problems: [], minutes: 1, gigabytes: 1, size_minutes: [], can_repeat: true, assumed: [], cards: [], updated_at });
 const soon = () => new Promise((done) => setTimeout(done, 5));
 
 test("a change made while saving is saved too, one at a time", async () => {

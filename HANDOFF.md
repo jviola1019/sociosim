@@ -1,16 +1,37 @@
 # SocioSim Handoff
 
+## Context-Reset Packet — 2026-12-26 PICTURES AND FEED (plan 4, branch feat/studio-04-build, from main @ 5ec93ec)
+
+- **Plan 3 is merged** (PR #16, owner's word of 2026-12-26). `main` now requires `test`, `controls`, `windows` and `interface`.
+- **Plan 4 is built:** `docs/superpowers/plans/2026-12-26-studio-04-pictures-and-feed.md`, all 13 tasks. Checks, measurements and the
+  independent review: `AUDIT_LOG.md`, session 2026-12-26. Every decision: PR #17. The owner decides on the merge.
+- **What is new:** one fixed data folder (`~/SocioSim`, or `SOCIOSIM_DATA`); a feed of posts with words and photos; headline, text
+  and button of an ad; a picture for every product and rival (own photo, drawn, scene around a photo, or the name).
+- **The old page is gone,** with its routes, its tests and 178 MB of stock pictures. What each deleted test covered, and where that is tested
+  now, is in `AUDIT_LOG.md`. Runs saved there open as text.
+- **Where things are:** `socio_sim/pictures/` (`parts.py` downloads, `ask.py` words the request, `draw.py` runs the program,
+  `read.py` looks for lettering, `album.py` keeps the pictures and the queue); `socio_sim/scenario/feed.py` builds the feed and the ad cards;
+  `frontend/src/{picture,card}.tsx`, `pages/posts.tsx`; the posts' words and photos: `socio_sim/data/post_words.json`, `scripts/draw_photos.py`.
+- **Not to be lost:** drawn pictures missed two of three quality marks, so none shows before "Use this picture". Tests never
+  draw for real; `SOCIOSIM_TEST_PARTS` names a folder with the parts for the one that can. Never run other heavy work beside a drawing.
+- **On the owner's PC only:** the drawing parts are in `~/.cache/sociosim-image-test` (13 GB). `data/` in it is a complete data folder:
+  `SOCIOSIM_DATA=~/.cache/sociosim-image-test/data` starts the studio with them.
+- **Next:** the merge, then 3b (people and segments), 5, 6, 7.
+- **Working on it:** after a change in `frontend/src`, run `npm run build` in `frontend/` and commit the result; after a change in
+  `socio_sim/api/models.py`, `python scripts/build_types.py`; after a change to the engine, the report or the posts' words,
+  `python -m tests.test_report`. Look at GitHub's result after every push.
+
 ## Context-Reset Packet — 2026-12-25 STUDIO INTERFACE (plan 3, branch feat/studio-03-build, from main @ 7ddd8f5)
 
 - **Done:** all 20 tasks of `docs/superpowers/plans/2026-12-24-studio-03-interface.md`. `python run.py --web`
   opens SocioSim Studio: setup in four steps, runs, Compare, Summary, Feed, Marketing, Evidence, reports, Preferences.
-  Checks, measurements and the independent review: `AUDIT_LOG.md`, session 2026-12-25. The pull request waits for the owner's word.
+  Checks, measurements and the independent review: `AUDIT_LOG.md`, session 2026-12-25. Merged 2026-12-26 as PR #16.
 - **The old page is at `/old`** with its own routes (`/api/run`, `/api/compare`, `/api/creative`, `/api/runs/{id}` for old runs)
   and its picture feed. Owner's decision of 2026-12-25: it goes when the picture feed of plan 4 works.
 - **Next:** plan 4, pictures and feed (design sections 7 and 8): a scrolling feed of post cards with text, and a picture for
   every product and rival, made on the user's computer. Then 3b (people and segments), 5, 6, 7.
 - **Not to be lost:** ads never wear out in the engine (plan 5); the 5% purchase rate, the $8.00 price and "right half the time" are ours,
-  without a measured source; no screen reader review yet; `out/sociosim.db` holds people's plans, so never delete it.
+  without a measured source; no screen reader review yet; `~/SocioSim/sociosim.db` holds people's plans (before plan 4: `out/sociosim.db`), so never delete either.
 - **Working on it:** after a change in `frontend/src`, run `npm run build` in `frontend/` and commit the result; after a change in
   `socio_sim/api/models.py`, run `python scripts/build_types.py`; after a change to the engine or the report, run
   `python -m tests.test_report`. Look at GitHub's result after every push: Linux has found faults that Windows did not.

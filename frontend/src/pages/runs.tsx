@@ -131,7 +131,7 @@ export function RunsPage({ going, folder }: { going: string | undefined; folder:
           rename={(id, name) => act(async () => { await send("PUT", `/api/runs/${id}`, { name }); await again(); focus(id); })} />
       )}
       {answer && !plans.length && !runs.length && (
-        <p className="note">Plans and runs are read from <span className="path">{folder}</span>. If yours are missing, start SocioSim from the folder you used before.</p>
+        <p className="note">Plans and runs are read from <span className="path">{folder}</span>. If yours are missing, start SocioSim once from the folder you used before. They are then copied here.</p>
       )}
     </>
   );

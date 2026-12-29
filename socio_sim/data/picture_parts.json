@@ -1,0 +1,96 @@
+[
+  {
+    "what": "Drawing program",
+    "name": "stable-diffusion.cpp",
+    "license": "MIT",
+    "source": "https://github.com/leejet/stable-diffusion.cpp",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1300-43c763e/sd-master-43c763e-bin-win-cuda12-x64.zip",
+    "sha256": "c0449c418a16f41142dd1846a4511e32bb277765861b7ae6c56169893d6f478d",
+    "bytes": 450326547,
+    "disk": 617556108,
+    "to": "program/"
+  },
+  {
+    "what": "Drawing program",
+    "name": "CUDA runtime",
+    "license": "NVIDIA CUDA",
+    "source": "https://docs.nvidia.com/cuda/eula/index.html",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1300-43c763e/cudart-sd-bin-win-cu12-x64.zip",
+    "sha256": "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d",
+    "bytes": 563452046,
+    "disk": 788957696,
+    "to": "program/"
+  },
+  {
+    "what": "Picture model",
+    "name": "Z-Image-Turbo",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+    "url": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/c61c0e422dc8b541b7548cf33a4ef8302b0f8085/z_image_turbo-Q4_K.gguf",
+    "sha256": "14b375ab4f226bc5378f68f37e899ef3c2242b8541e61e2bc1aff40976086fbd",
+    "bytes": 3864250304,
+    "disk": 3864250304,
+    "to": "z_image_turbo-Q4_K.gguf"
+  },
+  {
+    "what": "Picture model",
+    "name": "Qwen3 4B",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/Qwen/Qwen3-4B",
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q4_K_M.gguf",
+    "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a",
+    "bytes": 2497281312,
+    "disk": 2497281312,
+    "to": "Qwen3-4B-Q4_K_M.gguf"
+  },
+  {
+    "what": "Picture model",
+    "name": "Z-Image autoencoder",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/Comfy-Org/z_image_turbo",
+    "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/vae/ae.safetensors",
+    "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+    "bytes": 335304388,
+    "disk": 335304388,
+    "to": "ae.safetensors"
+  },
+  {
+    "what": "Lettering check",
+    "name": "PP-OCRv6",
+    "license": "Apache 2.0",
+    "source": "https://github.com/RapidAI/RapidOCR",
+    "url": "https://files.pythonhosted.org/packages/95/6b/9867b4316ef83931a631470c9a79145a4f1206866085363b012b7bf58c75/rapidocr-3.10.1-py3-none-any.whl",
+    "sha256": "2ee479ab844a802aaffb22b8dd3ae05b5a5f73094578cfdd533c16bf8431a31d",
+    "bytes": 27292350,
+    "disk": 31163977,
+    "to": "reader/",
+    "keep": [
+      "rapidocr/models/PP-OCRv6_det_small.onnx",
+      "rapidocr/models/PP-OCRv6_rec_small.onnx"
+    ]
+  },
+  {
+    "what": "Scene model",
+    "name": "FLUX.2 klein 4B",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+    "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q8_0.gguf",
+    "sha256": "0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28",
+    "bytes": 4300629440,
+    "disk": 4300629440,
+    "to": "flux-2-klein-4b-Q8_0.gguf",
+    "photos": true
+  },
+  {
+    "what": "Scene model",
+    "name": "FLUX.2 image decoder",
+    "license": "Apache 2.0",
+    "source": "https://huggingface.co/Comfy-Org/flux2-klein-4B",
+    "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors",
+    "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+    "bytes": 336211292,
+    "disk": 336211292,
+    "to": "flux2-vae.safetensors",
+    "photos": true
+  }
+]

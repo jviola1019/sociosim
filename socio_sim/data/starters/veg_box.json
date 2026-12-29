@@ -8,6 +8,8 @@
   "products": [
     {
       "name": "Weekly veg box",
+      "kind": "subscription",
+      "looks": "a wooden crate full of fresh vegetables",
       "price_minor": 3200,
       "unit_cost_minor": 1900
     }
@@ -20,6 +22,9 @@
   "campaigns": [
     {
       "product": 0,
+      "headline": "Vegetables at your door every week",
+      "text": "Fresh, in season, and a little different each time.",
+      "button": "sign_up",
       "budget_minor": 300000,
       "budget_is": "total",
       "weeks": 4

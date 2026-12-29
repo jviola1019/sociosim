@@ -1,5 +1,5 @@
 // A field of the plan. What it is called, accepts and says comes from the server.
-import { type ReactNode, createContext, useContext, useId, useState } from "react";
+import { type ChangeEvent, type ReactNode, createContext, useContext, useId, useState } from "react";
 import type { ControlInfo } from "./api.gen.ts";
 import { LOCALE, amountInField, decimals, inField, plain, readNumber, symbol, toMinor } from "./format.ts";
 import { type PlanFile, get } from "./model.ts";
@@ -67,14 +67,17 @@ function Typed({ path, kind, unit = "", owner = path, input, disabled = false }:
   const entered = get(file, path), start = entered ?? ours(path);
   const isOurs = typing === null && (entered ?? null) === null && typeof start === "number";
   const about = [input["aria-describedby"], unit && `${id}-unit`, isOurs && `${id}-ours`].filter(Boolean).join(" ");
-  const box = (
-    <input {...input} aria-describedby={about || undefined} disabled={disabled} autoComplete="off"
-      className={[kind === "text" && "text", isOurs && "ours"].filter(Boolean).join(" ") || undefined}
-      inputMode={kind === "text" ? undefined : "decimal"} maxLength={info(owner).max_length ?? undefined}
-      value={typing ?? write(start, kind, unit, currency)}
-      onChange={(e) => { setTyping(e.target.value); change(path, read(e.target.value, kind, currency)); }}
-      onBlur={() => { setTyping(null); leave(owner); }} />
-  );
+  const { looks, max_length: most } = info(owner);
+  const same = {
+    ...input, "aria-describedby": about || undefined, disabled, autoComplete: "off",
+    className: [kind === "text" && "text", isOurs && "ours"].filter(Boolean).join(" ") || undefined,
+    value: typing ?? write(start, kind, unit, currency),
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setTyping(e.target.value); change(path, read(e.target.value, kind, currency)); },
+    onBlur: () => { setTyping(null); leave(owner); },
+  };
+  // The wording of an ad is often pasted. It is not cut, so nothing is lost without a word.
+  const box = looks && (most ?? 0) > 100 ? <textarea {...same} rows={3} />
+    : <input {...same} inputMode={kind === "text" ? undefined : "decimal"} maxLength={looks ? undefined : most ?? undefined} />;
   if (kind === "text") return box;
   return (
     <div className="box">
@@ -115,11 +118,14 @@ export function Control({ path, label, help, only = () => true, off = false }: {
       ))}
     </Group>
   );
+  const long = info.looks && typeof value === "string" ? [...value].length : 0, most = info.max_length ?? 0;
   if (info.kind === "switch") return <Switch path={path} label={named} help={about} error={error} on={value === true && !off} off={off} />;
   return (
-    <Field id={path} label={named} help={about} error={error}>
+    <Field id={path} label={named} help={about} error={error}
+      beside={long > 0 && <span className={long > most ? "count over-long" : "count"} id={`${path}-count`}>{long} of {most}</span>}>
       {(input) => {
-        const typed = <Typed path={path} kind={info.kind} unit={info.unit} input={input} disabled={off} />;
+        const described = [input["aria-describedby"], long > 0 && `${path}-count`].filter(Boolean).join(" ") || undefined;
+        const typed = <Typed path={path} kind={info.kind} unit={info.unit} input={{ ...input, "aria-describedby": described }} disabled={off} />;
         if (info.kind !== "percent") return typed;
         return (
           <div className="slide">

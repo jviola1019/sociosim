@@ -2,7 +2,7 @@
 # each target is a thin alias, no target has hidden behavior).
 PY ?= python
 
-.PHONY: lint test e2e a11y security asset-qa gates build wheel-qa verify
+.PHONY: lint test security gates build wheel-qa verify
 
 lint:
 	$(PY) -m ruff check socio_sim tests run.py scripts examples
@@ -16,18 +16,9 @@ gates:
 test:
 	$(PY) -m pytest -q --cov=socio_sim --cov-report=term-missing --cov-fail-under=85
 
-e2e:
-	$(PY) -m pytest -q tests/test_e2e_playwright.py
-
-a11y:
-	$(PY) -m pytest -q tests/test_a11y_axe.py
-
 security:
 	bandit -q -r socio_sim -ll
 	pip-audit --skip-editable
-
-asset-qa:
-	$(PY) scripts/asset_qa.py
 
 build:
 	$(PY) -m build --wheel
@@ -51,5 +42,5 @@ installed-wheel-smoke:
 	assert build_asgi(build_state('127.0.0.1')); print('installed wheel smoke OK')"
 
 # Everything CI runs, in CI order.
-verify: lint gates test e2e a11y asset-qa security build wheel-qa installed-wheel-smoke
+verify: lint gates test security build wheel-qa installed-wheel-smoke
 	$(PY) scripts/license_inventory.py

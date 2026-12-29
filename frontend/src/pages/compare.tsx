@@ -5,7 +5,7 @@ import type { Against, Headline, Launches, Report, RunDetail } from "../api.gen.
 import { AsTable, LaunchLine, useOpening, usePlaying } from "../charts.tsx";
 import { count, currencyName, moment, money, oneOf, percent, roughly } from "../format.ts";
 import { ORDER } from "../launches.ts";
-import { type PlanFile, amount, differences, filledIn, plannedSpend, salesOf } from "../model.ts";
+import { type Difference, type PlanFile, amount, differences, filledIn, plannedSpend, salesOf } from "../model.ts";
 import { Title, Trouble, Wide, useAnswer, useStudio } from "../ui.tsx";
 import { back } from "./runs.tsx";
 import { wording } from "./summary.tsx";
@@ -34,7 +34,13 @@ export function Compare({ a, b }: { a: string; b: string }) {
       <p><a href="#/">Back to runs</a></p>
     </>
   );
-  const different = differences(first.file, second.file, controls);
+  const all = differences(first.file, second.file, controls), different = all.filter((d) => !d.ad), ad = all.filter((d) => d.ad);
+  const table = (rows: Difference[], id: string) => (
+    <table className="cmp" aria-labelledby={id}>
+      <thead><tr><th scope="col">Setting</th><Names a={first} b={second} /></tr></thead>
+      <tbody>{rows.map((d, i) => <tr key={i}><th scope="row">{d.label}</th><td>{d.a}</td><td>{d.b}</td></tr>)}</tbody>
+    </table>
+  );
   const reseeded = first.headline.random_seed !== second.headline.random_seed;
   return (
     <>
@@ -43,12 +49,13 @@ export function Compare({ a, b }: { a: string; b: string }) {
       {against && <Pairs a={first} b={second} against={against} />}
       <section aria-labelledby="different">
         <h2 id="different">What is different</h2>
-        {different.length > 0 ? (
-          <table className="cmp" aria-labelledby="different">
-            <thead><tr><th scope="col">Setting</th><Names a={first} b={second} /></tr></thead>
-            <tbody>{different.map((d, i) => <tr key={i}><th scope="row">{d.label}</th><td>{d.a}</td><td>{d.b}</td></tr>)}</tbody>
-          </table>
-        ) : <p>{reseeded ? "Only the random seed. The gaps below are chance." : "Nothing. These are two runs of the same plan."}</p>}
+        {different.length > 0 ? table(different, "different")
+          : <p>{reseeded ? "Only the random seed. The gaps below are chance." : ad.length ? "Nothing that changes a result." : "Nothing. These are two runs of the same plan."}</p>}
+        {ad.length > 0 && <>
+          <h3 id="ad">Ad</h3>
+          <p className="note">These change the ad, not its results.</p>
+          {table(ad, "ad")}
+        </>}
       </section>
       <section aria-labelledby="happened">
         <h2 id="happened">What happened</h2>

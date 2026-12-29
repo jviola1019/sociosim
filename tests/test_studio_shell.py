@@ -1,6 +1,5 @@
 """What surrounds every page, and Preferences, in a real browser."""
 
-import re
 import sqlite3
 import urllib.request
 
@@ -44,20 +43,6 @@ def test_home_page_is_the_studio(live):
         words, policy = get(path)
         assert "<title>SocioSim Studio</title>" in words
         assert "style-src 'self';" in policy and "unsafe" not in policy
-    # The old page stays until the studio shows posts with pictures. Its styles are written in its HTML.
-    words, policy = get("/old")
-    assert "Research Studio" in words
-    assert "style-src 'self' 'unsafe-inline';" in policy and "script-src 'self';" in policy
-
-
-def test_the_old_page_is_one_link_away_and_leads_back(studio):
-    page = studio.open()
-    panel(page).get_by_role("link", name="The old page, with its picture feed").click()
-    page.wait_for_url("**/old")
-    expect(page).to_have_title("SocioSim")
-    page.get_by_role("link", name="Back to the new studio").click()
-    expect(page).to_have_title("Runs | SocioSim Studio")
-    assert re.fullmatch(r"http://[^/]+/(#/)?", page.url)
 
 
 COLORS = {      # section 6 of the new look design: light, dark

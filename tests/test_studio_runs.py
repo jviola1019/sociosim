@@ -8,15 +8,16 @@ from functools import cache
 import pytest
 
 from socio_sim.scenario import Scenario
-from tests.studio import FILE, HOME, accessible, keep, trail, trail_report
+from tests.old_run import save_old_run
+from tests.studio import FILE, HOME, accessible, as_typed, keep, trail, trail_report
 from tests.test_report import report
 from tests.test_studio_running import begin
-from tests.test_studio_setup import THREE, heading, is_saved
+from tests.test_studio_setup import THREE, bare, heading, is_saved
 
 expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
 
 STARTERS = {"trail_shoe": "Trail shoe", "veg_box": "Weekly veg box", "bike_repair": "Bike repair"}
-OLD = {"config": {}, "report_md": "# Report\nAll the text.", "manifest": {"config_hash": "a", "stream_hash": "b"}}
+OLD = {"config": {}, "report_md": "# Report\nAll the text."}
 SHOWN = {"currency": "USD", "verdict": "The ads pay for themselves", "tone": "good", "views": 620_000,
          "saw": 38_000, "spend_minor": 500_000, "sales": 196.2, "sales_value_minor": 2_530_980,
          "return_on_spend": 5.06, "kept_minor": 971_500, "simulated_people": 300, "random_seed": 7,
@@ -70,7 +71,7 @@ def test_empty_list_invites_a_first_plan(studio):
     expect(page.get_by_text("No runs yet. Start a plan above.")).to_be_visible()
     # Started from another folder, SocioSim finds nothing. It has to say where it looked.
     folder = studio.live.ok("GET", "/api/preferences")["folder"]
-    where = page.get_by_text(f"Plans and runs are read from {folder}. If yours are missing, start SocioSim from the folder you used before.")
+    where = page.get_by_text(f"Plans and runs are read from {folder}. If yours are missing, start SocioSim once from the folder you used before. They are then copied here.")
     expect(where).to_be_visible()
     expect(page.get_by_role("table")).to_have_count(0)
     expect(page.get_by_role("heading", name="Not run yet")).to_have_count(0)
@@ -79,7 +80,7 @@ def test_empty_list_invites_a_first_plan(studio):
     heading(page, "What are you selling?")
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
     file = studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]
-    assert file == {"currency": "EUR", "products": [{}], "audience": {}, "campaigns": [{}]}
+    assert bare(file) == {"currency": "EUR", "products": [{}], "audience": {}, "campaigns": [{}]}
 
 
 @pytest.mark.parametrize("starter", STARTERS)
@@ -90,7 +91,7 @@ def test_starter_opens_a_filled_in_plan(studio, starter):
     given = next(s["file"] for s in studio.live.ok("GET", "/api/controls")["starters"] if s["id"] == starter)
     expect(page.get_by_label("Product name")).to_have_value(given["products"][0]["name"])
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
-    assert studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"] == given
+    assert as_typed(studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]) == given
 
 
 def test_pressing_twice_starts_one_plan(studio):
@@ -280,7 +281,7 @@ def test_names_are_only_ever_text(studio):
 
 
 def test_old_run_can_be_read_but_not_run_again(studio):
-    studio.live.store.save("old", OLD, label="Last year")
+    save_old_run(studio.live.store, "old", OLD)
     saved(studio.live.store, "a", "Trail shoe launch")
     page = studio.open()
     old = row(page, "Last year")
@@ -336,7 +337,7 @@ def test_plan_saved_to_a_file_opens_again_unchanged(studio, tmp_path):
     page.get_by_label("Open a file").set_input_files(path)
     heading(page, "What are you selling?")
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
-    assert studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"] == file
+    assert as_typed(studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]) == file
 
 
 @pytest.mark.parametrize(("content", "why"), [
@@ -492,6 +493,16 @@ def test_compare_two_runs_of_one_plan(studio, seed, said):
     expect(page.get_by_role("table", name="What is different")).to_have_count(0)
 
 
+def test_compare_shows_another_wording_apart_from_what_changes_a_result(studio):
+    keep(studio.live.store, trail_report(), "a")
+    keep(studio.live.store, trail(name="Other words", campaign={"headline": "Never slip again"}), "b")
+    page = studio.open("/compare/a/b")
+    expect(page.get_by_text("Nothing that changes a result.")).to_be_visible()
+    expect(page.get_by_text("These change the ad, not its results.")).to_be_visible()
+    assert table(page, "Ad") == [["Headline", "Made for muddy trails", "Never slip again"]]
+    accessible(page)
+
+
 def test_compare_with_plans_of_different_length(studio):
     saved(studio.live.store, "a", "Three", THREE, return_on_spend=None, spend_minor=0, views=0)
     saved(studio.live.store, "b", "One", {**FILE, "products": THREE["products"][:1], "campaigns": [{"budget_minor": 100, "weeks": 1}]})
@@ -524,7 +535,7 @@ def test_runs_and_compare_are_accessible(studio, page, theme, width):
         return accessible(shown)
     saved(studio.live.store, "a", "Trail shoe launch with a rather long name", budget(500_000))
     saved(studio.live.store, "b", "Double", budget(1_000_000), spend_minor=999_999_999, kept_minor=-123_456_789)
-    studio.live.store.save("old", OLD, label="Last year")
+    save_old_run(studio.live.store, "old", OLD)
     studio.live.plan(FILE)
     shown = studio.open(theme=theme, width=width)
     expect(shown.get_by_role("rowheader")).to_have_count(3)

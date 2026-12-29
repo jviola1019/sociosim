@@ -17,6 +17,9 @@ dependencies = [
     "fastapi>=0.168,<1",
     "uvicorn>=0.58,<1",
     "pydantic>=2.14,<3",
+    "pillow>=12.2",
+    # Reads lettering in drawn pictures. SocioSim draws only on Windows for now.
+    "onnxruntime>=1.32; platform_system == 'Windows'",
 ]
 
 [project.optional-dependencies]
@@ -25,7 +28,6 @@ e2e = ["pytest-playwright>=0.5", "axe-playwright-python>=0.1.7"]
 viz = ["matplotlib>=3.8"]
 llm = ["anthropic>=0.40"]
 security = ["bandit>=1.7", "pip-audit>=2.7"]
-asset = ["pillow>=12.2.0"]
 # Source-evidence re-verification (scripts/verify_sources.py): PDF text
 # extraction is REQUIRED for quote verification -- the verifier fails
 # closed without it rather than skipping.
@@ -51,12 +53,8 @@ include = ["socio_sim*"]
     "data/benchmarks/moderation/*.jsonl.gz",
 ]
 "socio_sim.web" = [
-    "static/*.html",
-    "static/*.css",
-    "static/*.js",
     "static/app/*",
-    "static/assets/v4/*.png",
-    "static/assets/v4/*.json",
+    "static/photos/*",
 ]
 
 [tool.pytest.ini_options]

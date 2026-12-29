@@ -13,7 +13,7 @@ from tests.live_server import start_live_server
 
 def test_stop_closes_the_port(tmp_path):
     srv = start_live_server(store=RunStore(tmp_path / "db.sqlite"))
-    assert json.loads(urllib.request.urlopen(srv.base + "/api/runs").read())["count"] == 0
+    assert json.loads(urllib.request.urlopen(srv.base + "/api/runs").read())["saved"] == []
     srv.stop()
     srv.stop()
     with pytest.raises(urllib.error.URLError):

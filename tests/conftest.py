@@ -1,9 +1,9 @@
-"""Tests must never open the user's own runs in out/sociosim.db, so a store
-without a path gets a temporary one."""
+"""Tests must never open the user's own plans and runs, so SocioSim's folder is a
+temporary one here and in every process the tests start."""
 
+import os
 import socket
 import tempfile
-from pathlib import Path
 
 import pytest
 
@@ -13,9 +13,21 @@ pytest.register_assert_rewrite("tests.studio")          # so a failed check ther
 
 
 def pytest_configure(config):
-    folder = Path(tempfile.mkdtemp(prefix="sociosim_test_"))
-    original = RunStore.__init__
-    RunStore.__init__ = lambda self, path=None: original(self, path or folder / "test.db")
+    os.environ["SOCIOSIM_DATA"] = tempfile.mkdtemp(prefix="sociosim_test_")
+
+
+@pytest.fixture(scope="session")
+def trail_run():
+    """The example plan, simulated."""
+    from tests.test_report import EXAMPLE, read_scenario, simulated
+    return simulated(read_scenario(EXAMPLE), verify_replay=False)
+
+
+@pytest.fixture(scope="session")
+def trail(trail_run):
+    """Its report."""
+    from tests.test_report import EXAMPLE, read_scenario, told
+    return told(read_scenario(EXAMPLE), trail_run)
 
 
 @pytest.fixture

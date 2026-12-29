@@ -48,7 +48,7 @@ export function Evidence({ run, report, actions, edit, another }: ResultProps) {
 
 /* ---- Guesses against luck ---- */
 
-function Doubt({ run, report, launches, actions, edit, another }: Omit<ResultProps, "campaign"> & { launches: Launches }) {
+function Doubt({ run, report, launches, actions, edit, another }: Omit<ResultProps, "campaign" | "view"> & { launches: Launches }) {
   const { currency, target_cost_minor } = report.scenario, { measure } = launches, w = wording(report);
   const write = (v: number | null) => (measure === "sales" ? salesOf(v ?? 0) : v === null ? w("no sale") : money(v, currency, measure === "kept" ? 0 : undefined));
   const same = repeatsOf(run), n = same.length, uncounted = run.same_plan.some((r) => r.headline?.simulated_people !== run.headline?.simulated_people);

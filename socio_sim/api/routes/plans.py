@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from dataclasses import replace
 from functools import cache
 from pathlib import Path
+from secrets import token_hex
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
@@ -23,6 +24,7 @@ from socio_sim.config import RunConfig
 from socio_sim.scenario import Control, Scenario, iter_controls
 from socio_sim.scenario.compile import compile_scenario
 from socio_sim.scenario.definition import Problem, check_file
+from socio_sim.scenario.feed import cards_of
 from socio_sim.scenario.money import CURRENCIES
 from socio_sim.scenario.report import inputs
 from socio_sim.scenario.run_size import expected_load, is_repeated
@@ -86,7 +88,7 @@ def _info(path: str, c: Control, field: dict, required: bool) -> ControlInfo:
     above = limits.get("exclusiveMinimum")              # used for whole numbers only
     return ControlInfo(
         path=path, label=c.label, step=c.step, advanced=c.advanced, unit=c.unit, when=c.when,
-        help=c.help, kind=kind, required=required, default=default,
+        help=c.help, kind=kind, required=required, looks=c.looks, default=default,
         choices=[Choice(value=v, name=n) for v, n in zip(values, c.names or values, strict=True)],
         low=limits.get("minimum") if above is None else above + 1, high=limits.get("maximum"),
         multiple_of=limits.get("multipleOf"), max_length=field.get("maxLength"))
@@ -113,7 +115,8 @@ def _check(read: tuple[list[Problem], Scenario], updated_at: float) -> Check:
                  size_minutes=[expected_load(replace(config, n_agents=n), repeat)[0]
                                for n, _, _ in _RUN_SIZES],
                  can_repeat=is_repeated(config),
-                 assumed=[i for i in inputs(plan) if i.source != "entered"])
+                 assumed=[i for i in inputs(plan) if i.source != "entered"],
+                 cards=cards_of(plan, {p.path for p in problems}))
 
 
 def _found(state: ServerState, plan_id: str) -> dict:
@@ -137,6 +140,8 @@ def list_plans(state: State) -> Plans:
 @router.post("/plans", status_code=201)
 def new_plan(state: State, body: NewPlan) -> Plan:
     _read(body.file)                # refused before it is saved
+    for part in (*body.file["products"], *body.file.get("rivals", ())):
+        part["picture"] = part.get("picture") or token_hex(8)
     return _answer(state.store.save_plan(body.file))
 
 
@@ -182,7 +187,7 @@ def run_plan(state: State, plan_id: str) -> Job:
     try:
         job_id = state.jobs.start_plan(plan, plan_id)
     except Busy as busy:
-        going = state.jobs.current()        # None: it was started on the old page
+        going = state.jobs.current()        # None: it ended a moment ago
         return _refused(409, RunRefused(error=str(busy), job=going and Job.model_validate(going)))
     return Job.model_validate(state.jobs.snapshot(job_id))
 

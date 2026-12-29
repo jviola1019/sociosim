@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from tests.studio import accessible, judged_again, keep, trail, trail_report
+from tests.studio import accessible, as_typed, judged_again, keep, trail, trail_report
 from tests.test_studio_setup import heading
 
 expect = pytest.importorskip("playwright.sync_api", reason="playwright not installed").expect
@@ -479,7 +479,7 @@ def test_edit_and_run_again_makes_one_new_plan(studio):
     page.get_by_role("button", name="Edit and run again").dblclick()
     heading(page, "What are you selling?")
     plan, = studio.live.ok("GET", "/api/plans")["plans"]
-    assert studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"] == trail_report()["scenario"]
+    assert as_typed(studio.live.ok("GET", f"/api/plans/{plan['id']}")["file"]) == trail_report()["scenario"]
 
 
 def test_save_report_keeps_everything(studio):

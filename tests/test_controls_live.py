@@ -21,6 +21,7 @@ from socio_sim.config import HARMFUL_CATEGORIES, _default_base_rates
 from socio_sim.engine import Simulation
 from socio_sim.scenario import Scenario, iter_controls
 from socio_sim.scenario.compile import compile_scenario
+from socio_sim.scenario.feed import cards_of
 from socio_sim.scenario.judge import judge_plan, lead_figure
 from socio_sim.scenario.results import real_size_results
 
@@ -145,6 +146,15 @@ CASES = [
     ads("rivals[].budget_minor", 0, AMPLE, "ad views", "down"),
     ads("rivals[].max_cpm_minor", 400, 3_200, "ad views", "down",
         given={"campaigns[].max_cpm_minor": 1_600}),
+    # How the ads look
+    ads("business", "Hill & Co", "Stone & Co", "ads as shown", "changes"),
+    ads("products[].kind", "ship", "service", "ads as shown", "changes"),
+    ads("products[].looks", "a red shoe", "a blue shoe", "ads as shown", "changes"),
+    ads("products[].words", "Hill", "Stone", "ads as shown", "changes"),
+    ads("campaigns[].headline", "Old", "New", "ads as shown", "changes"),
+    ads("campaigns[].text", "Old", "New", "ads as shown", "changes"),
+    ads("campaigns[].button", "shop", "learn", "ads as shown", "changes"),
+    ads("rivals[].sells", "shoes", "boots", "ads as shown", "changes"),
     # The run
     Case("run.simulated_people", 100, 400, "posts", "up"),
     Case("run.random_seed", 1, 2, "event fingerprint", "changes"),
@@ -184,6 +194,7 @@ def _outcome(scenario_file: str) -> dict:
         "normal sales": sum(e["data"]["campaign_id"] == "c0"
                             for e in result.log.by_kind("organic_conversion")),
         "disclosure": [measured["disclosure_present"], measured["ftc_disclosure_inserted"]],
+        "ads as shown": [c.model_dump() for c in cards_of(s)],
         "event fingerprint": result.log.stream_hash()}
 
 
@@ -205,6 +216,15 @@ def test_every_control_has_a_case():
     # check is not part of the simulation; test_studio_jobs.py covers it.
     exempt = {"name", "currency", "products[].name", "rivals[].name", "run.repeat_check"}
     assert {p for p, _ in iter_controls()} - exempt == {c.path for c in CASES}
+
+
+def test_how_an_ad_looks_never_changes_the_run():
+    controls = dict(iter_controls())
+    looks = [c for c in CASES if controls[c.path].looks]
+    assert len(looks) == 8
+    for case in looks:
+        a, b = (compile_scenario(Scenario.model_validate_json(case.scenarios(v)[0])) for v in (case.low, case.high))
+        assert a == b, case.path
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)

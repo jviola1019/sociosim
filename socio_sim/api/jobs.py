@@ -6,17 +6,12 @@ import logging
 import threading
 import time
 import uuid
-from typing import Literal
+from collections.abc import Callable
 
-from socio_sim.api.results import build_payload, jsonable
-from socio_sim.api.run_request import build_config, campaigns_fn
-from socio_sim.experiments.compare import compare
-from socio_sim.llm_bootstrap import (DEFAULT_HOST, ensure_model,
-                                     ensure_server, server_up)
-from socio_sim.pipeline import _headline_metrics, run_and_analyze
+from socio_sim.pipeline import run_and_analyze
 from socio_sim.scenario.compile import CompiledRun, compile_scenario
 from socio_sim.scenario.definition import Scenario
-from socio_sim.scenario.report import build_report, headline, plan_hash
+from socio_sim.scenario.report import Report, build_report, headline, plan_hash
 from socio_sim.scenario.results import real_size_results
 from socio_sim.scenario.run_size import expected_load, is_repeated
 from socio_sim.storage import RunStore
@@ -37,6 +32,7 @@ class _Stopped(Exception):
 class JobRunner:
     def __init__(self, store: RunStore):
         self.store = store
+        self.on_saved: Callable[[Report], None] = lambda report: None       # told of each finished plan
         self._jobs: dict[str, dict] = {}
         self._current: str | None = None        # the plan being run
         self._lock = threading.Lock()
@@ -60,10 +56,10 @@ class JobRunner:
         return job_id
 
     def _refuse_if_busy(self) -> None:
-        """Call it with the lock held. Runs of the old page have no name."""
+        """Call it with the lock held."""
         for job_id, job in self._jobs.items():
             if job["status"] == "running":
-                raise Busy(job_id, job.get("name", "A simulation"))
+                raise Busy(job_id, job["name"])
 
     def stop(self, job_id: str) -> bool:
         """Ask a plan's run to stop. False if it is over, or already being saved."""
@@ -73,6 +69,10 @@ class JobRunner:
                 return False
             job["_stop"] = True
             return True
+
+    def busy(self) -> bool:
+        with self._lock:
+            return any(job["status"] == "running" for job in self._jobs.values())
 
     def current(self) -> dict | None:
         """The plan being run."""
@@ -84,12 +84,12 @@ class JobRunner:
         with self._lock:
             self._refuse_if_busy()
             self.store.clear()
-            self._jobs.clear()          # results of the old page
+            self._jobs.clear()          # they carry the names of plans
 
     def _run_plan(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> None:
-        end = {"status": "done", "run_id": job_id, "progress": 1.0}
+        end, report = {"status": "done", "run_id": job_id, "progress": 1.0}, None
         try:
-            self._simulate_and_save(job_id, s, c, plan)
+            report = self._simulate_and_save(job_id, s, c, plan)
         except _Stopped:
             end = {"status": "stopped"}
         except MemoryError:
@@ -104,8 +104,10 @@ class JobRunner:
             job = self._jobs[job_id]
             job.update(end, elapsed_s=time.monotonic() - job.pop("_started"))
             self._current = None
+        if report:
+            self.on_saved(report)
 
-    def _simulate_and_save(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> None:
+    def _simulate_and_save(self, job_id: str, s: Scenario, c: CompiledRun, plan: dict | None) -> Report:
         job, repeat = self._jobs[job_id], is_repeated(c.config, s.run.repeat_check)
 
         def step(**fields) -> None:
@@ -130,18 +132,7 @@ class JobRunner:
             report=report.model_dump(mode="json"), elapsed_s=time.monotonic() - job["_started"])
         if plan:
             self.store.plan_was_run(plan["id"], job_id, seen=plan["updated_at"])
-
-    def start(self, kind: Literal["run", "compare"], body: dict) -> str:
-        """For the old page. `Busy` while anything else runs."""
-        job_id = uuid.uuid4().hex[:12]
-        with self._lock:
-            self._refuse_if_busy()
-            self._jobs[job_id] = {"status": "running", "progress": 0.0,
-                                  "tick": 0, "phase": "queued"}
-        target = self._compare if kind == "compare" else self._run
-        threading.Thread(target=self._guarded, args=(target, job_id, body),
-                         daemon=True).start()
-        return job_id
+        return report
 
     def snapshot(self, job_id: str) -> dict | None:
         """A copy taken under the lock (F-03): workers insert keys, and
@@ -154,66 +145,3 @@ class JobRunner:
             if "_started" in job:
                 now["elapsed_s"] = time.monotonic() - job["_started"]
             return now
-
-    def _set(self, job_id: str, **fields) -> None:
-        with self._lock:
-            self._jobs[job_id].update(fields)
-
-    def _guarded(self, target, job_id: str, body: dict) -> None:
-        try:
-            target(job_id, body)
-            self._set(job_id, status="done", progress=1.0)
-        except Exception as exc:
-            self._set(job_id, status="error", error=f"{type(exc).__name__}: {exc}")
-
-    def _run(self, job_id: str, body: dict) -> None:
-        cfg = build_config(body)
-        self._set(job_id, n_ticks=cfg.n_ticks)
-        # Preview (1) vs Research (N replicates -> Monte Carlo intervals).
-        n_replicates = max(1, min(int(body.get("n_replicates", 1) or 1), 200))
-
-        def on_phase(phase):
-            self._set(job_id, phase=phase)
-
-        # On-demand local LLM bootstrap so the dashboard's ollama mode works
-        # without separate setup (skip for user-supplied openai_compatible).
-        if cfg.content_mode == "ollama" and not server_up(DEFAULT_HOST):
-            on_phase("starting local LLM")
-            ensure_server(DEFAULT_HOST, log=on_phase)
-            on_phase("loading model")
-            ensure_model(cfg.llm_model or "qwen2.5:0.5b", DEFAULT_HOST, log=on_phase)
-        started = time.time()
-
-        # Same run → analyze → verify pipeline the CLI and examples use.
-        analysis = run_and_analyze(
-            cfg, verify_replay=bool(body.get("verify_replay", cfg.n_agents <= 2000)),
-            n_replicates=n_replicates, campaigns_fn=campaigns_fn(body),
-            progress_callback=lambda tick, total: self._set(
-                job_id, progress=tick / total, tick=tick),
-            on_phase=on_phase)
-        payload = build_payload(analysis, cfg, body, n_replicates,
-                                time.time() - started)
-        self._set(job_id, result=payload)
-        # Persist to the run database so it appears in History and can be
-        # reopened, compared, or exported later.
-        try:
-            self.store.save(job_id, payload, label=body.get("label", ""))
-        except Exception as exc:
-            self._set(job_id, history_warning=f"{type(exc).__name__}: {exc}")
-
-    def _compare(self, job_id: str, body: dict) -> None:
-        """Baseline-vs-intervention experiment (common random numbers).
-        `body` is a normal run config; `body["intervention"]` holds the overrides
-        that define the intervention arm; `compare_replicates` sets N."""
-        n = max(2, min(int(body.get("compare_replicates", 10) or 10), 100))
-        self._set(job_id, phase="comparing (baseline vs intervention)")
-        base = build_config(body)
-        interv = build_config({**body, **(body.get("intervention") or {})})
-        res = compare(base, interv, n, _headline_metrics,
-                      campaigns_fn=campaigns_fn(body))
-        self._set(job_id, result=jsonable({
-            "compare": res, "n_replicates": n,
-            "baseline_jurisdictions": list(base.jurisdictions),
-            "intervention_jurisdictions": list(interv.jurisdictions),
-            "provenance": "crn-paired-monte-carlo",
-        }))

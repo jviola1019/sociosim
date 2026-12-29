@@ -10,8 +10,6 @@ Surfaces scanned (the places a number becomes a default a user inherits):
 - Python dataclass/class-body field defaults        (socio_sim/**, run.py)
 - module-level UPPERCASE constants, incl. numeric dict values
 - argparse add_argument(default=...) in run.py and scripts/
-- HTML <input> value/min/max/step attributes         (web/static/*.html)
-- JS `?? <number>` fallbacks                         (web/static/*.js)
 - UPPERCASE constants and `?? <number>` fallbacks    (frontend/src/*.ts, *.tsx)
 
 Deliberately out of scope, with reasons (not silent exemptions):
@@ -99,35 +97,17 @@ def _scan_python(path: Path, rel: str, found: dict) -> None:
                     found[f"{rel}::argparse.{flag}"] = ast.unparse(kw.value)
 
 
-_HTML_ATTR = re.compile(
-    r'<input\b[^>]*\bid="([^"]+)"[^>]*>', re.IGNORECASE)
-_ATTR_NUM = re.compile(r'\b(value|min|max|step)="(-?\d+(?:\.\d+)?)"')
-_JS_FALLBACK = re.compile(r'([A-Za-z_$][\w.$]*)\s*\?\?\s*(-?\d+(?:\.\d+)?)')
-
-
-def _scan_html(path: Path, rel: str, found: dict) -> None:
-    for m in _HTML_ATTR.finditer(path.read_text(encoding="utf-8",
-                                                errors="replace")):
-        for attr, num in _ATTR_NUM.findall(m.group(0)):
-            found[f"{rel}::input#{m.group(1)}.{attr}"] = num
-
-
-def _scan_js(path: Path, rel: str, found: dict) -> None:
-    for m in _JS_FALLBACK.finditer(path.read_text(encoding="utf-8",
-                                                  errors="replace")):
-        name = m.group(1).split(".")[-1]
-        found[f"{rel}::{name}??"] = m.group(2)
-
-
+_TS_FALLBACK = re.compile(r'([A-Za-z_$][\w.$]*)\s*\?\?\s*(-?\d+(?:\.\d+)?)')
 _TS_LINE = re.compile(r"^\s*(?:export )?const (?=[A-Z][A-Z_\d]* = )(.*)", re.MULTILINE)
 _TS_CONST = re.compile(r"\b([A-Z][A-Z_\d]*) = (-?\d[\d_]*(?:\.\d+)?)\s*(?=[,;])")
 
 
 def _scan_ts(path: Path, rel: str, found: dict) -> None:
-    fallbacks: dict = {}
-    _scan_js(path, rel, fallbacks)
-    found.update((k, v) for k, v in fallbacks.items() if float(v))
-    for line in _TS_LINE.finditer(path.read_text(encoding="utf-8")):
+    text = path.read_text(encoding="utf-8")
+    for name, number in _TS_FALLBACK.findall(text):
+        if float(number):
+            found[f"{rel}::{name.split('.')[-1]}??"] = number
+    for line in _TS_LINE.finditer(text):
         for name, number in _TS_CONST.findall(line.group(1)):
             found[f"{rel}::{name}"] = number
 
@@ -146,11 +126,6 @@ def collect() -> dict:
                 continue  # the scanner's own regex/scaffolding numbers
             _scan_python(path, rel, found)
     _scan_python(ROOT / "run.py", "run.py", found)
-    static = ROOT / "socio_sim" / "web" / "static"
-    for path in sorted(static.glob("*.html")):
-        _scan_html(path, path.relative_to(ROOT).as_posix(), found)
-    for path in sorted(static.glob("*.js")):
-        _scan_js(path, path.relative_to(ROOT).as_posix(), found)
     for path in sorted((ROOT / "frontend" / "src").rglob("*.ts*")):
         if not path.name.endswith((".test.ts", ".gen.ts")):
             _scan_ts(path, path.relative_to(ROOT).as_posix(), found)

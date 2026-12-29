@@ -35,7 +35,8 @@ def leaf_fields(model, prefix=""):
 
 def test_every_field_is_a_labelled_control():
     paths = [p for p, _ in iter_controls()]
-    assert len(paths) == len(set(paths)) == len(list(leaf_fields(Scenario))) - 1  # schema_version
+    assert set(leaf_fields(Scenario)) - {re.sub(r"\[\]", "", p) for p in paths} == {
+        "schema_version", "products.picture", "rivals.picture"} and len(paths) == len(set(paths))
     assert "audience.people" in paths and "products[].price_minor" in paths
     assert not [c.label for _, c in iter_controls() if not c.label
                 or re.search(r"tick|agent|ctr|cpm", c.label, re.I)]
